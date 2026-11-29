@@ -1,5 +1,6 @@
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/log.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:zai_x/models/db/comic_history.dart';
 import 'package:zai_x/models/db/local_favorite.dart';
 import 'package:zai_x/models/db/novel_history.dart';
@@ -21,26 +22,28 @@ class DBService extends GetxService {
   /// ComicHistory 只留得住最后一话，无法回答「哪些话看过了」，所以单独存一份。
   late Box comicReadChapterBox;
   Future init() async {
-    var dir = await getApplicationSupportDirectory();
+    // [WEB_UI_PLACEHOLDER] Hive uses browser storage instead of a native path.
+    final path =
+        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
     newsLikeBox = await Hive.openBox(
       "ZaiNewsLike",
-      path: dir.path,
+      path: path,
     );
     comicHistoryBox = await Hive.openBox(
       "ZaiComicHistory",
-      path: dir.path,
+      path: path,
     );
     novelHistoryBox = await Hive.openBox(
       "ZaiNovelHistory",
-      path: dir.path,
+      path: path,
     );
     localFavoriteBox = await Hive.openBox(
       "ZaiLocalFavorite",
-      path: dir.path,
+      path: path,
     );
     comicReadChapterBox = await Hive.openBox(
       "ZaiComicReadChapter",
-      path: dir.path,
+      path: path,
     );
   }
 

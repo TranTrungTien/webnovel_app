@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:zai_x/app/platform_info.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_refresh/easy_refresh.dart';
@@ -35,7 +35,9 @@ class ComicReaderPage extends GetView<ComicReaderController> {
   const ComicReaderPage({super.key});
 
   Widget _readerBody(Widget child) {
-    return Platform.isWindows ? ExcludeSemantics(child: child) : child;
+    return AppPlatformInfo.isWindows
+        ? ExcludeSemantics(child: child)
+        : child;
   }
 
   @override

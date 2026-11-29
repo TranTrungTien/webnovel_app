@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:universal_io/io.dart';
+import 'package:zai_x/app/platform_info.dart';
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -138,7 +139,7 @@ class NovelReaderController extends BaseController {
     try {
       //没有电池的Mac似乎会闪退,暂时屏蔽Mac
       //https://github.com/xiaoyaocz/zai_x/discussions/146
-      if (Platform.isMacOS) {
+      if (AppPlatformInfo.isMacOS) {
         showBattery.value = false;
         return;
       }
@@ -1055,13 +1056,13 @@ class NovelReaderController extends BaseController {
     }
     if (key == LogicalKeyboardKey.arrowLeft ||
         key == LogicalKeyboardKey.pageUp ||
-        (!Platform.isAndroid &&
+        (!AppPlatformInfo.isAndroid &&
             settings.readerVolumeKeyTurnPage.value &&
             key == LogicalKeyboardKey.audioVolumeUp)) {
       forwardPageByInput();
     } else if (key == LogicalKeyboardKey.arrowRight ||
         key == LogicalKeyboardKey.pageDown ||
-        (!Platform.isAndroid &&
+        (!AppPlatformInfo.isAndroid &&
             settings.readerVolumeKeyTurnPage.value &&
             key == LogicalKeyboardKey.audioVolumeDown)) {
       nextPageByInput();

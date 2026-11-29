@@ -1,5 +1,6 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 class LocalImage extends StatefulWidget {
@@ -28,7 +29,8 @@ class _LocalImageState extends State<LocalImage> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.path.isEmpty) {
+    // [WEB_UI_PLACEHOLDER] Local filesystem images are unavailable in browsers.
+    if (kIsWeb || widget.path.isEmpty) {
       return Container(
         decoration: BoxDecoration(
           color: Colors.grey.withValues(alpha: .1),

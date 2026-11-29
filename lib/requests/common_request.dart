@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:zai_x/app/platform_info.dart';
 
 import 'package:dio/dio.dart';
 import 'package:zai_x/models/version_model.dart';
@@ -48,8 +48,8 @@ class CommonRequest {
         }
         return parseRelease(
           data,
-          android: Platform.isAndroid,
-          windows: Platform.isWindows,
+          android: AppPlatformInfo.isAndroid,
+          windows: AppPlatformInfo.isWindows,
         );
       } catch (_) {
         if (i == sources.length - 1) rethrow;

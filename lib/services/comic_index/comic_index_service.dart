@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'package:universal_io/io.dart';
 import 'dart:isolate';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -12,6 +12,7 @@ import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:zai_x/app/log.dart';
+import 'package:zai_x/app/platform_info.dart';
 import 'package:zai_x/requests/common/github_proxy.dart';
 import 'package:zai_x/services/comic_index/comic_index.dart';
 import 'package:zai_x/services/local_storage_service.dart';
@@ -426,7 +427,7 @@ class ComicIndexService {
   }
 
   static Future<bool> _isUnmetered() async {
-    if (!(Platform.isAndroid || Platform.isIOS)) return true;
+    if (!(AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS)) return true;
     try {
       final result = await Connectivity().checkConnectivity();
       return result.contains(ConnectivityResult.wifi) ||

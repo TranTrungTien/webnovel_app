@@ -22,6 +22,7 @@ dependencies:
   fixnum: ^1.1.1 #protobuf 生成碼用到的 Int64
   intl: any
   universal_html: ^2.2.4 #HTML解析
+  universal_io: ^2.3.1 #Web UI 构建时兼容 dart:io 类型
   html_unescape: ^2.0.0 #HTML解码
   html: ^0.15.6
   csslib: ^1.0.0 #CSS解析

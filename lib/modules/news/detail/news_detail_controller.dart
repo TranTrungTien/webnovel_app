@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'package:zai_x/app/platform_info.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +40,9 @@ class NewsDetailController extends BaseController {
     }
   }
   WebViewController? webViewController =
-      (Platform.isAndroid || Platform.isIOS) ? WebViewController() : null;
+      (AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS)
+          ? WebViewController()
+          : null;
 
   /// 评论数
   var commentAmount = 0.obs;
@@ -76,7 +78,8 @@ class NewsDetailController extends BaseController {
   /// 行動平台預設走 WebView（版面貼近官網），但那是遠端原始網頁，
   /// 無法套用簡繁轉換；顯示繁體時改用 App 內建 HTML 渲染，內文才會轉換。
   late final bool useWebView =
-      (Platform.isAndroid || Platform.isIOS) && !AppI18n.useTraditional;
+      (AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS) &&
+          !AppI18n.useTraditional;
 
   var currentUrl = "";
   void initWebView() {
@@ -121,7 +124,7 @@ function getImgLinks(){
     }
   });
   console.log(imgLinks);
-  return ${Platform.isIOS ? "JSON.stringify(imgLinks)" : "imgLinks"};
+  return ${AppPlatformInfo.isIOS ? "JSON.stringify(imgLinks)" : "imgLinks"};
 }
 getImgLinks();
 ''');

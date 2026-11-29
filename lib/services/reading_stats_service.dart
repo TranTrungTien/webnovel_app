@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:zai_x/app/app_constant.dart';
@@ -52,8 +53,10 @@ class ReadingStatsService extends GetxService {
   final revision = 0.obs;
 
   Future init() async {
-    var dir = await getApplicationSupportDirectory();
-    statsBox = await Hive.openBox("ZaiReadingStats", path: dir.path);
+    // [WEB_UI_PLACEHOLDER] Hive uses browser storage instead of a native path.
+    final path =
+        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
+    statsBox = await Hive.openBox("ZaiReadingStats", path: path);
     await _cleanup();
   }
 

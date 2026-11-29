@@ -1,4 +1,5 @@
 import 'package:extended_image/extended_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/services/app_settings_service.dart';
@@ -61,7 +62,8 @@ class _NetImageState extends State<NetImage>
   Widget build(BuildContext context) {
     var picUrl = widget.picUrl;
 
-    if (picUrl.isEmpty) {
+    // [WEB_UI_PLACEHOLDER] Avoid cross-origin image failures in browser review.
+    if (kIsWeb || picUrl.isEmpty) {
       return Container(
         decoration: BoxDecoration(
           color: Colors.grey.withValues(alpha: .1),

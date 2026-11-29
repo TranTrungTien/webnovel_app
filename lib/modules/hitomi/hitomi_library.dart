@@ -1,6 +1,7 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:zai_x/app/platform_info.dart';
 
 /// Isolated from Zaimanhua IDs, account synchronization and recent reading.
 class HitomiLibrary {
@@ -16,8 +17,10 @@ class HitomiLibrary {
     Future<Directory> Function() supportDirectory =
         getApplicationSupportDirectory,
   }) async {
-    final useSupport =
-        desktop ?? (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+    final useSupport = desktop ??
+        (AppPlatformInfo.isWindows ||
+            AppPlatformInfo.isLinux ||
+            AppPlatformInfo.isMacOS);
     final path = useSupport ? (await supportDirectory()).path : null;
     return HitomiLibrary(await Hive.openBox(boxName, path: path));
   }

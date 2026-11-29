@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:zai_x/app/platform_info.dart';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:path/path.dart' as p;
@@ -194,6 +195,11 @@ class ComicDownloadedDetailController extends GetxController {
   /// 下載檔案放在 App 私有目錄，桌面版讓使用者選資料夾直接寫出去，
   /// 行動版先產生在 App 目錄再走系統分享，讓使用者自己決定存哪。
   void exportCbz() async {
+    // [WEB_UI_PLACEHOLDER] Archive export requires native filesystem access.
+    if (kIsWeb) {
+      SmartDialog.showToast('Web预览暂不支持导出'.i18n);
+      return;
+    }
     if (selectItems.isEmpty) {
       SmartDialog.showToast('请先选择章节'.i18n);
       return;
@@ -210,7 +216,7 @@ class ComicDownloadedDetailController extends GetxController {
       SmartDialog.showToast('没有可导出的章节'.i18n);
       return;
     }
-    var mobile = Platform.isAndroid || Platform.isIOS;
+    var mobile = AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS;
     String outputDir;
     if (mobile) {
       var dir = await getApplicationDocumentsDirectory();

@@ -1,6 +1,7 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:zai_x/app/log.dart';
 import 'package:get/get.dart';
@@ -49,6 +50,8 @@ class NovelFontService extends GetxService {
   }
 
   List<String> filterAvailableFontPaths(Iterable<String> fontPaths) {
+    // [WEB_UI_PLACEHOLDER] Imported native font files are unavailable online.
+    if (kIsWeb) return const [];
     final fontKeys = <String>{};
     final result = <String>[];
     for (final fontPath in fontPaths) {
@@ -74,6 +77,8 @@ class NovelFontService extends GetxService {
   Future<String?> pickAndInstallFont({
     Iterable<String> existingFontPaths = const [],
   }) async {
+    // [WEB_UI_PLACEHOLDER] Keep the font picker native-only.
+    if (kIsWeb) return null;
     final file = await openFile(
       acceptedTypeGroups: const [
         XTypeGroup(

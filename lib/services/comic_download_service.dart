@@ -1,6 +1,7 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:universal_io/io.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:zai_x/app/log.dart';
@@ -38,11 +39,18 @@ class ComicDownloadService extends GetxService {
   var currentNum = 0;
 
   Future init() async {
-    var dir = await getApplicationSupportDirectory();
+    // [WEB_UI_PLACEHOLDER] Initialize browser storage but do not touch native
+    // download folders or start file-based download tasks.
+    final path =
+        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
     box = await Hive.openBox(
       "ZaiComicDownload",
-      path: dir.path,
+      path: path,
     );
+    if (kIsWeb) {
+      savePath = "";
+      return;
+    }
     savePath = await getSavePath();
     //监听网络状态
     initConnectivity();

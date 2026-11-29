@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -13,7 +13,9 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/app/log.dart';
-import 'package:zai_x/app/single_instance.dart';
+import 'package:zai_x/app/platform_info.dart';
+import 'package:zai_x/app/single_instance.dart'
+    if (dart.library.html) 'package:zai_x/app/single_instance_web.dart';
 import 'package:zai_x/app/utils.dart';
 import 'package:zai_x/models/version_model.dart';
 import 'package:zai_x/requests/common/github_proxy.dart';
@@ -40,7 +42,8 @@ class AppUpdateService {
   static CancelToken? _cancelToken;
 
   /// 只有这两个平台会出正式包
-  static bool get supported => Platform.isAndroid || Platform.isWindows;
+  static bool get supported =>
+      AppPlatformInfo.isAndroid || AppPlatformInfo.isWindows;
 
   static Future<void> download(VersionModel version) async {
     if (downloading.value) {
@@ -57,10 +60,10 @@ class AppUpdateService {
       );
       return;
     }
-    if (Platform.isAndroid && !await _ensureInstallPermission()) {
+    if (AppPlatformInfo.isAndroid && !await _ensureInstallPermission()) {
       return;
     }
-    if (Platform.isWindows) {
+    if (AppPlatformInfo.isWindows) {
       var updater = WindowsSelfUpdate.forCurrentApp();
       if (await _canSelfUpdate(updater, version)) {
         await _selfUpdate(updater, version);
@@ -178,7 +181,7 @@ class AppUpdateService {
 
   /// Windows：显示上次覆盖更新的结果（启动时呼叫）
   static Future<void> showWindowsUpdateOutcome() async {
-    if (!Platform.isWindows) {
+    if (!AppPlatformInfo.isWindows) {
       return;
     }
     try {
@@ -287,20 +290,20 @@ class AppUpdateService {
   /// 下载位置：Android 用 App 专属外部目录（安装器读得到），Windows 用下载资料夹
   static Future<File> _targetFile(VersionModel version) async {
     Directory? dir;
-    if (Platform.isWindows) {
+    if (AppPlatformInfo.isWindows) {
       dir = await getDownloadsDirectory();
     } else {
       dir = await getExternalStorageDirectory();
     }
     dir ??= await getApplicationSupportDirectory();
-    var name = Platform.isAndroid
+    var name = AppPlatformInfo.isAndroid
         ? "ZAI-X-${version.version}.apk"
         : "ZAI-X-${version.version}-windows-x64.zip";
     return File(p.join(dir.path, name));
   }
 
   static Future<void> _open(File file) async {
-    if (Platform.isAndroid) {
+    if (AppPlatformInfo.isAndroid) {
       var result = await OpenFilex.open(
         file.path,
         type: "application/vnd.android.package-archive",

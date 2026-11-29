@@ -1,5 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
+import 'package:universal_io/io.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:zai_x/app/platform_info.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -123,9 +125,12 @@ class TaskCenterController extends BaseController {
     }
     var text = const JsonEncoder.withIndent('  ').convert(rawResponse);
     Utils.copyText(text);
+    // [WEB_UI_PLACEHOLDER] Clipboard copy remains available; native file save
+    // is skipped in the browser.
+    if (kIsWeb) return;
     try {
       // iOS 没有外部存储；放在“文件”App 看得到的 Documents 目录
-      var dir = Platform.isAndroid
+      var dir = AppPlatformInfo.isAndroid
           ? (await getExternalStorageDirectory() ??
               await getApplicationSupportDirectory())
           : await getApplicationDocumentsDirectory();

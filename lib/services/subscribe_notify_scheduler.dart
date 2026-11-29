@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:zai_x/app/platform_info.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:zai_x/app/log.dart';
 import 'package:zai_x/services/app_settings_service.dart';
@@ -11,7 +10,8 @@ import 'package:zai_x/services/user_service.dart';
 class SubscribeNotifyScheduler {
   SubscribeNotifyScheduler._();
 
-  static bool get platformSupported => Platform.isAndroid || Platform.isIOS;
+  static bool get platformSupported =>
+      AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS;
 
   /// 依目前設定與登入狀態，同步狀態檔並註冊／取消背景任務
   static Future<void> apply() async {

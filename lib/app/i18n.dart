@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:zai_x/app/i18n_dict.g.dart';
@@ -40,7 +39,7 @@ class AppI18n {
           hantRegions.contains(locale.countryCode)) {
         return true;
       }
-      final name = Platform.localeName;
+      final name = locale.toString();
       if (name.startsWith('zh') &&
           (name.contains('Hant') ||
               hantRegions.any((r) => name.contains(r)))) {

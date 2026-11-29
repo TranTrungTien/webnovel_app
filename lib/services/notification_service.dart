@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:zai_x/app/log.dart';
+import 'package:zai_x/app/platform_info.dart';
 
 /// 通知渠道
 class NotifyChannel {
@@ -31,7 +30,9 @@ class AppNotification {
 
   /// 支援通知的平台（Windows 走系統快顯通知）
   static bool get supported =>
-      Platform.isAndroid || Platform.isIOS || Platform.isWindows;
+      AppPlatformInfo.isAndroid ||
+      AppPlatformInfo.isIOS ||
+      AppPlatformInfo.isWindows;
 
   /// 签到结果通知的固定 id（同一天只会有一条）
   static const int kSignInNotifyId = 90001;
@@ -68,11 +69,11 @@ class AppNotification {
     }
     await init();
     try {
-      if (Platform.isWindows) {
+      if (AppPlatformInfo.isWindows) {
         // Windows 不需要额外授权
         return true;
       }
-      if (Platform.isAndroid) {
+      if (AppPlatformInfo.isAndroid) {
         final android = _plugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
         return await android?.requestNotificationsPermission() ?? false;

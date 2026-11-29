@@ -1,11 +1,13 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 
 import 'package:extended_image/extended_image.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/app/log.dart';
+import 'package:zai_x/app/platform_info.dart';
 import 'package:zai_x/requests/common_request.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -134,7 +136,12 @@ class Utils {
 
   /// 保存图片
   static void saveImage(String url) async {
-    if (Platform.isIOS && !await Utils.checkPhotoPermission()) {
+    // [WEB_UI_PLACEHOLDER] Browser preview does not write to device storage.
+    if (kIsWeb) {
+      SmartDialog.showToast("Web预览暂不支持保存图片".i18n);
+      return;
+    }
+    if (AppPlatformInfo.isIOS && !await Utils.checkPhotoPermission()) {
       return;
     }
     try {
@@ -150,7 +157,9 @@ class Utils {
         SmartDialog.showToast("图片保存失败".i18n);
         return;
       }
-      if (Platform.isMacOS || Platform.isWindows || Platform.isLinux) {
+      if (AppPlatformInfo.isMacOS ||
+          AppPlatformInfo.isWindows ||
+          AppPlatformInfo.isLinux) {
         saveImageDetktop(p.basename(url), data);
       } else {
         var cacheDir = await getTemporaryDirectory();
@@ -171,6 +180,8 @@ class Utils {
 
   /// 保存图片-桌面平台
   static void saveImageDetktop(String fileName, Uint8List list) async {
+    // [WEB_UI_PLACEHOLDER] Native file selector is disabled in browsers.
+    if (kIsWeb) return;
     final FileSaveLocation? location =
         await getSaveLocation(suggestedName: fileName);
     if (location == null) {

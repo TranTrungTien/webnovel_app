@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/event_bus.dart';
 import 'package:zai_x/app/log.dart';
+import 'package:zai_x/app/platform_info.dart';
 import 'package:zai_x/app/utils.dart';
 import 'package:zai_x/models/db/comic_history.dart';
 import 'package:zai_x/models/db/novel_history.dart';
@@ -429,7 +428,7 @@ class UserService extends GetxService {
   }
 
   void updateCookie() async {
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS) {
       final WebViewCookieManager cookieManager = WebViewCookieManager();
       for (var item in getCookies()) {
         await cookieManager.setCookie(item);

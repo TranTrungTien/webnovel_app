@@ -1,8 +1,9 @@
 import 'package:zai_x/app/log.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
-import 'dart:io';
+import 'package:universal_io/io.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path/path.dart' as p;
 
@@ -184,10 +185,12 @@ class LocalStorageService extends GetxService {
 
   late Box settingsBox;
   Future init() async {
-    var dir = await getApplicationSupportDirectory();
+    // [WEB_UI_PLACEHOLDER] Hive uses browser storage instead of a native path.
+    final path =
+        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
     settingsBox = await Hive.openBox(
       "LocalStorage",
-      path: dir.path,
+      path: path,
     );
   }
 
@@ -227,6 +230,8 @@ class LocalStorageService extends GetxService {
     required int chapterId,
     required String content,
   }) async {
+    // [WEB_UI_PLACEHOLDER] Reader content is fetched on demand in the browser.
+    if (kIsWeb) return;
     try {
       var novelDir = await getNovelCacheDirectory();
 
@@ -240,6 +245,8 @@ class LocalStorageService extends GetxService {
 
   Future<String?> getNovelContent(
       {required int volumeId, required int chapterId}) async {
+    // [WEB_UI_PLACEHOLDER] Browser reader has no native filesystem cache.
+    if (kIsWeb) return null;
     try {
       var novelDir = await getNovelCacheDirectory();
       var fileName = p.join(novelDir.path, "${volumeId}_$chapterId.txt");
@@ -257,6 +264,8 @@ class LocalStorageService extends GetxService {
   }
 
   Future<int> getNovelCacheSize() async {
+    // [WEB_UI_PLACEHOLDER] No local filesystem cache exists in the browser.
+    if (kIsWeb) return 0;
     var novelDir = await getNovelCacheDirectory();
     var size = 0;
     await for (var item in novelDir.list()) {
@@ -266,6 +275,8 @@ class LocalStorageService extends GetxService {
   }
 
   Future<bool> cleanNovelCacheSize() async {
+    // [WEB_UI_PLACEHOLDER] There is no native cache to clear in the browser.
+    if (kIsWeb) return true;
     try {
       var novelDir = await getNovelCacheDirectory();
 

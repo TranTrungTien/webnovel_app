@@ -1,10 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/app/platform_info.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/models/db/comic_download_info.dart';
 import 'package:zai_x/models/db/download_status.dart';
@@ -30,7 +31,8 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:workmanager/workmanager.dart';
-import 'package:zai_x/app/single_instance.dart';
+import 'package:zai_x/app/single_instance.dart'
+    if (dart.library.html) 'package:zai_x/app/single_instance_web.dart';
 import 'package:zai_x/services/subscribe_notify_service.dart';
 import 'package:zai_x/services/subscribe_notify_scheduler.dart';
 
@@ -51,7 +53,9 @@ void callbackDispatcher() {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // 已经有视窗开着（或前一个还在关闭）时，这个进程直接结束，不再初始化
-  if (Platform.isWindows && !await ensureSingleInstance()) {
+  if (!kIsWeb &&
+      AppPlatformInfo.isWindows &&
+      !await ensureSingleInstance()) {
     return;
   }
   await Hive.initFlutter();
@@ -66,7 +70,7 @@ void main() async {
   );
   SystemChrome.setSystemUIOverlayStyle(systemUiOverlayStyle);
 
-  if (Platform.isAndroid || Platform.isIOS) {
+  if (AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS) {
     try {
       await Workmanager().initialize(callbackDispatcher);
     } catch (e) {

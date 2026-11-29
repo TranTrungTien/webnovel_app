@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:zai_x/app/platform_info.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/app/log.dart';
@@ -604,7 +603,8 @@ class AppSettingsService extends GetxController {
   /// 阅读器屏幕亮度（0.05-1.0，-1 表示跟随系统）
   /// 仅 Android/iOS；应用级亮度，退出阅读器自动还原
   RxDouble readerBrightness = (-1.0).obs;
-  bool get brightnessSupported => Platform.isAndroid || Platform.isIOS;
+  bool get brightnessSupported =>
+      AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS;
   void setReaderBrightness(double value) {
     if (value < 0.05) value = 0.05;
     if (value > 1.0) value = 1.0;

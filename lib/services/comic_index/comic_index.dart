@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:zai_x/app/t2s_chars.g.dart';
 
 /// 本地漫画索引的旗标位元，与 tools/comic_index/build_comic_index.dart 的
@@ -194,7 +194,7 @@ class ComicIndex {
 
   /// 解析 gzip 压缩的索引档
   factory ComicIndex.decodeGzip(List<int> bytes) =>
-      ComicIndex.parse(utf8.decode(gzip.decode(bytes)));
+      ComicIndex.parse(utf8.decode(GZipDecoder().decodeBytes(bytes)));
 
   factory ComicIndex.parse(String text) {
     final lines = const LineSplitter().convert(text);

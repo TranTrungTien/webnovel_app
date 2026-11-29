@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:zai_x/app/platform_info.dart';
 
 class ReaderVolumeKeyService {
   ReaderVolumeKeyService._() {
@@ -43,7 +42,7 @@ class ReaderVolumeKeyService {
   }
 
   Future<void> _setEnabled(bool enabled) async {
-    if (!Platform.isAndroid) {
+    if (!AppPlatformInfo.isAndroid) {
       return;
     }
     try {

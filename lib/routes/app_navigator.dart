@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:zai_x/app/platform_info.dart';
 import 'package:zai_x/app/log.dart';
 import 'package:zai_x/models/comic/detail_info.dart';
 import 'package:zai_x/models/comment/comment_item.dart';
@@ -133,7 +132,7 @@ class AppNavigator {
   /// 打开WebView
   static void toWebView(String url) {
     url = url.trimRight().trimLeft();
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS) {
       toContentPage(RoutePath.kWebView, arg: url);
     } else {
       launchUrlString(url);
