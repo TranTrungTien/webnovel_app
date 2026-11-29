@@ -28,19 +28,19 @@ class ComicSubscribeController
   late final repository =
       ComicShelfRepository(LocalStorageService.instance.settingsBox);
 
-  Map<int, String> get types => {1: '全部订阅'.i18n, 2: '连载中'.i18n, 3: '已完结'.i18n};
+  Map<int, String> get types => {1: '全部订阅'.ui, 2: '连载中'.ui, 3: '已完结'.ui};
   final type = 1.obs;
   Map<int, String> get sorts => {
-        0: '订阅时间 ↓'.i18n,
-        1: '订阅时间 ↑'.i18n,
-        2: '更新时间 ↓'.i18n,
-        3: '更新时间 ↑'.i18n,
+        0: '订阅时间 ↓'.ui,
+        1: '订阅时间 ↑'.ui,
+        2: '更新时间 ↓'.ui,
+        3: '更新时间 ↑'.ui,
       };
   late final sort = AppSettingsService.instance.subscribeSort.value.obs;
   Map<int, String> get readFilters => {
-        0: '全部进度'.i18n,
-        1: '有未读更新'.i18n,
-        2: '已追平'.i18n,
+        0: '全部进度'.ui,
+        1: '有未读更新'.ui,
+        2: '已追平'.ui,
       };
   final readFilter = 0.obs;
   final tag = ''.obs;
@@ -303,7 +303,7 @@ class ComicSubscribeController
   }
 
   Map<String, String> get tagOptions => {
-        '': '全部标签'.i18n,
+        '': '全部标签'.ui,
         for (final value in tags) value: value,
       };
 
@@ -328,7 +328,7 @@ class ComicSubscribeController
           title: item.title, cover: item.cover, comicId: item.id);
     }
     cancelEdit();
-    SmartDialog.showToast('已添加至本机收藏'.i18n);
+    SmartDialog.showToast('已添加至本机收藏'.ui);
   }
 
   @override

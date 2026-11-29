@@ -51,7 +51,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
                             Remix.checkbox_line,
                             size: 20,
                           ),
-                          label: Text("选择".i18n),
+                          label: Text("选择".ui),
                         ),
                       ),
                       Expanded(
@@ -64,7 +64,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
                             Remix.information_line,
                             size: 20,
                           ),
-                          label: Text("详情".i18n),
+                          label: Text("详情".ui),
                         ),
                       ),
                       Expanded(
@@ -77,7 +77,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
                             Remix.add_line,
                             size: 20,
                           ),
-                          label: Text("追加".i18n),
+                          label: Text("追加".ui),
                         ),
                       ),
                       Expanded(
@@ -90,7 +90,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
                             Remix.play_line,
                             size: 20,
                           ),
-                          label: Text("阅读".i18n),
+                          label: Text("阅读".ui),
                         ),
                       ),
                     ],
@@ -110,7 +110,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
                             Remix.checkbox_line,
                             size: 20,
                           ),
-                          label: Text("全选".i18n),
+                          label: Text("全选".ui),
                         ),
                       ),
                       Expanded(
@@ -123,7 +123,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
                             Remix.delete_bin_line,
                             size: 20,
                           ),
-                          label: Text("删除".i18n),
+                          label: Text("删除".ui),
                         ),
                       ),
                       Expanded(
@@ -136,7 +136,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
                             Remix.close_line,
                             size: 20,
                           ),
-                          label: Text("取消".i18n),
+                          label: Text("取消".ui),
                         ),
                       ),
                     ],
@@ -159,7 +159,7 @@ class NovelDownloadedDetailPage extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Text(
-                "${item.volumeName}(共${item.chapters.length}话)".i18n,
+                "${item.volumeName}(共${item.chapters.length}话)".ui,
                 style: Get.textTheme.titleSmall,
               ),
             ),

@@ -89,7 +89,7 @@ class NovelSelectChapterController extends BaseController {
       chapterIds.addAll(item);
     }
     if (chapterIds.isEmpty) {
-      SmartDialog.showToast("请选择需要下载的章节".i18n);
+      SmartDialog.showToast("请选择需要下载的章节".ui);
       return;
     }
     for (var id in chapterIds) {
@@ -122,6 +122,6 @@ class NovelSelectChapterController extends BaseController {
       );
     }
     cleanAll();
-    SmartDialog.showToast("已添加到下载列表，下载过程中请保持APP在前台运行".i18n);
+    SmartDialog.showToast("已添加到下载列表，下载过程中请保持APP在前台运行".ui);
   }
 }

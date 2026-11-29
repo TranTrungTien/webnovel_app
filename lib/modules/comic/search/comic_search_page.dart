@@ -36,9 +36,8 @@ class ComicSearchPage extends StatelessWidget {
               controller: controller.searchController,
               autofocus: true,
               decoration: InputDecoration(
-                hintText: controller.ai.enabled.value
-                    ? "用一句话描述想看的漫画".i18n
-                    : "搜索漫画".i18n,
+                hintText:
+                    controller.ai.enabled.value ? "用一句话描述想看的漫画".ui : "搜索漫画".ui,
                 contentPadding: AppStyle.edgeInsetsH12,
                 border: const OutlineInputBorder(),
                 prefixIcon: SizedBox(
@@ -170,7 +169,7 @@ class ComicSearchPage extends StatelessWidget {
                 AppStyle.hGap8,
                 Expanded(
                   child: Text(
-                    "官方搜索没有收录的作品 · ${hits.length} 部".i18n,
+                    "官方搜索没有收录的作品 · ${hits.length} 部".ui,
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
@@ -180,7 +179,7 @@ class ComicSearchPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(38, 2, 12, 4),
             child: Text(
-              "神隐、下架等作品，来自每日更新的本地漫画索引".i18n,
+              "神隐、下架等作品，来自每日更新的本地漫画索引".ui,
               style: const TextStyle(color: Colors.grey, fontSize: 12),
             ),
           ),
@@ -192,7 +191,7 @@ class ComicSearchPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Text(
-                "还有 ${hits.length - kExpandedLimit} 部，请输入更完整的关键字".i18n,
+                "还有 ${hits.length - kExpandedLimit} 部，请输入更完整的关键字".ui,
                 style: const TextStyle(color: Colors.grey, fontSize: 12),
               ),
             ),
@@ -201,13 +200,13 @@ class ComicSearchPage extends StatelessWidget {
               onPressed: controller.hiddenExpanded.toggle,
               icon: Icon(expanded ? Icons.expand_less : Icons.expand_more,
                   size: 18),
-              label: Text(expanded ? "收起".i18n : "展开全部 ${hits.length} 部".i18n),
+              label: Text(expanded ? "收起".ui : "展开全部 ${hits.length} 部".ui),
             ),
           if (!onlyLocal) ...[
             Container(height: 8, color: Colors.grey.withValues(alpha: .08)),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
-              child: Text("官方搜索结果".i18n, style: theme.textTheme.titleSmall),
+              child: Text("官方搜索结果".ui, style: theme.textTheme.titleSmall),
             ),
           ],
         ],
@@ -272,7 +271,7 @@ class ComicSearchPage extends StatelessWidget {
                   Obx(() {
                     final last = brief.value?.lastChapterName ?? "";
                     return Text(
-                      (last.isNotEmpty ? last : _statusText(hit.status)).i18n,
+                      last.isNotEmpty ? last.i18n : _statusText(hit.status).ui,
                       style: grey,
                     );
                   }),
@@ -294,7 +293,7 @@ class ComicSearchPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
-        (hit.isHidden ? "神隐" : "未收录").i18n,
+        (hit.isHidden ? "神隐" : "未收录").ui,
         style: TextStyle(fontSize: 11, color: color),
       ),
     );

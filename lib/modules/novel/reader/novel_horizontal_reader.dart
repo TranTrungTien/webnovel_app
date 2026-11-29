@@ -130,8 +130,8 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
         spaceWidth: spaceCharSize.width,
       ),
     );
-    Log.d("耗时:${DateTime.now().millisecondsSinceEpoch - startTime}ms".i18n);
-    Log.d("页数:${pages.length}".i18n);
+    Log.d("耗时:${DateTime.now().millisecondsSinceEpoch - startTime}ms".ui);
+    Log.d("页数:${pages.length}".ui);
     widget.onPageChanged?.call(index, pages.length);
     setState(() {
       textPages = pages;
@@ -147,7 +147,7 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
   ) {
     var str = parameter.content;
 
-    Log.w("字数:${str.length}".i18n);
+    Log.w("字数:${str.length}".ui);
 
     // 定义正则表达式（匹配中文字符、英文单词、符号、全角符号、数字串）
     //RegExp reg = RegExp(r"([\u4e00-\u9fa5]|\b\w+\b|\x20|　|\S|\p{Han}|\n)");
@@ -282,7 +282,7 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
     return textPages.isEmpty
         ? Center(
             child: Text(
-              "加载中...".i18n,
+              "加载中...".ui,
               style: widget.style,
             ),
           )
@@ -343,7 +343,7 @@ class NovelTextPainter extends CustomPainter {
 
       i++;
     }
-    Log.d("绘制单页耗时:${DateTime.now().millisecondsSinceEpoch - startTime}ms".i18n);
+    Log.d("绘制单页耗时:${DateTime.now().millisecondsSinceEpoch - startTime}ms".ui);
   }
 
   @override

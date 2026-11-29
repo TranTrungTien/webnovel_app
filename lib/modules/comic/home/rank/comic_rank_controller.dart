@@ -8,22 +8,22 @@ import 'package:zai_x/app/i18n.dart';
 class ComicRankController extends BasePageController<ComicRankListItemModel> {
   final ComicRequest request = ComicRequest();
   RxMap<int, String> tags = {
-    0: "全部分类".i18n,
+    0: "全部分类".ui,
   }.obs;
   var tag = 0.obs;
 
   Map<int, String> byTimes = {
-    0: "日排行".i18n,
-    1: "周排行".i18n,
-    2: "月排行".i18n,
-    3: "总排行".i18n,
+    0: "日排行".ui,
+    1: "周排行".ui,
+    2: "月排行".ui,
+    3: "总排行".ui,
   };
   var byTime = 0.obs;
 
   Map<int, String> rankTypes = {
-    0: "人气排行".i18n,
-    1: "吐槽排行".i18n,
-    2: "订阅排行".i18n,
+    0: "人气排行".ui,
+    1: "吐槽排行".ui,
+    2: "订阅排行".ui,
   };
   var rankType = 0.obs;
 

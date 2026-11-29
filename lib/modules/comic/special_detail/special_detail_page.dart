@@ -46,7 +46,7 @@ class SpecialDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: Obx(
           () => Text(
-            (controller.detail.value?.title ?? "专题").i18n,
+            controller.detail.value?.title.i18n ?? "专题".ui,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -121,7 +121,7 @@ class SpecialDetailPage extends StatelessWidget {
             ),
           ],
           AppStyle.vGap8,
-          Text("收录 ${detail.comics.length} 部漫画".i18n, style: grey),
+          Text("收录 ${detail.comics.length} 部漫画".ui, style: grey),
           AppStyle.vGap4,
           Row(
             children: [
@@ -129,14 +129,14 @@ class SpecialDetailPage extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: controller.openList,
                   icon: const Icon(Remix.list_unordered, size: 20),
-                  label: Text("全部专题".i18n),
+                  label: Text("全部专题".ui),
                 ),
               ),
               Expanded(
                 child: TextButton.icon(
                   onPressed: controller.subscribeAll,
                   icon: const Icon(Remix.heart_line, size: 20),
-                  label: Text("订阅全部".i18n),
+                  label: Text("订阅全部".ui),
                 ),
               ),
             ],
@@ -200,10 +200,10 @@ class SpecialDetailPage extends StatelessWidget {
               ),
             ),
             Obx(() {
-              final subscribed =
-                  UserService.instance.subscribedComicIds.contains(item.comicId);
+              final subscribed = UserService.instance.subscribedComicIds
+                  .contains(item.comicId);
               return IconButton(
-                tooltip: (subscribed ? "取消订阅" : "订阅").i18n,
+                tooltip: (subscribed ? "取消订阅" : "订阅").ui,
                 icon: Icon(subscribed ? Icons.favorite : Icons.favorite_border),
                 onPressed: () => subscribed
                     ? UserService.instance.cancelSubscribe(

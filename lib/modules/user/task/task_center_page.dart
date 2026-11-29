@@ -22,16 +22,16 @@ class TaskCenterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("任务中心".i18n),
+        title: Text("任务中心".ui),
         actions: [
           IconButton(
-            tooltip: "复制原始资料".i18n,
+            tooltip: "复制原始资料".ui,
             onPressed: controller.copyRaw,
             icon: const Icon(Icons.copy_all, size: 20),
           ),
           TextButton(
             onPressed: controller.claimAll,
-            child: Text("全部领取".i18n),
+            child: Text("全部领取".ui),
           ),
         ],
       ),
@@ -51,8 +51,8 @@ class TaskCenterPage extends StatelessWidget {
             children: [
               Obx(
                 () => SwitchListTile(
-                  title: Text("任务达成后自动领取".i18n),
-                  subtitle: Text("启动 App 并登录后会自动领一次".i18n),
+                  title: Text("任务达成后自动领取".ui),
+                  subtitle: Text("启动 App 并登录后会自动领一次".ui),
                   value: AppSettingsService.instance.autoClaimTask.value,
                   onChanged: AppSettingsService.instance.setAutoClaimTask,
                 ),
@@ -63,7 +63,7 @@ class TaskCenterPage extends StatelessWidget {
                 Padding(
                   padding: AppStyle.edgeInsetsA24,
                   child: Text(
-                    "没有取得任务列表".i18n,
+                    "没有取得任务列表".ui,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.grey, fontSize: 14),
                   ),
@@ -86,12 +86,12 @@ class TaskCenterPage extends StatelessWidget {
     }
     var lines = <String>[];
     if (credits != null) {
-      lines.add('${"当前积分".i18n}：$credits');
+      lines.add('${"当前积分".ui}: $credits');
     }
     if (!sign.isEmpty) {
       lines.add(
-        '${"连续签到".i18n} ${sign.continuousDays} ${"天".i18n}'
-        '  ${"累计".i18n} ${sign.totalDays} ${"天".i18n}',
+        '${"连续签到".ui} ${sign.continuousDays} ${"天".ui}'
+        '  ${"累计".ui} ${sign.totalDays} ${"天".ui}',
       );
     }
     return Padding(
@@ -122,7 +122,7 @@ class TaskCenterPage extends StatelessWidget {
           ListTile(
             title: Text(group.title.i18n, style: Get.textTheme.titleSmall),
             subtitle: Text(
-              '${group.tasks.length} ${"项全部已领取".i18n}',
+              '${group.tasks.length} ${"项全部已领取".ui}',
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             trailing: const Icon(Icons.expand_more, color: Colors.grey),
@@ -163,17 +163,17 @@ class TaskCenterPage extends StatelessWidget {
       onLongPress: () => controller.showRaw(task),
       trailing: task.received
           ? Text(
-              "已领取".i18n,
+              "已领取".ui,
               style: const TextStyle(color: Colors.grey, fontSize: 13),
             )
           : task.claimable
               ? ElevatedButton(
                   style: ElevatedButton.styleFrom(elevation: 0),
                   onPressed: () => controller.claim(task),
-                  child: Text("领取".i18n),
+                  child: Text("领取".ui),
                 )
               : Text(
-                  "进行中".i18n,
+                  "进行中".ui,
                   style: const TextStyle(color: Colors.grey, fontSize: 13),
                 ),
     );
@@ -185,7 +185,7 @@ class TaskCenterPage extends StatelessWidget {
       parts.add(task.description.i18n);
     }
     if (task.credits > 0) {
-      parts.add('+${task.credits} ${"积分".i18n}');
+      parts.add('+${task.credits} ${"积分".ui}');
     }
     if (task.target > 0 && !task.received) {
       parts.add('${task.progress}/${task.target}');

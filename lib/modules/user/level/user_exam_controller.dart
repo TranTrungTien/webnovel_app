@@ -107,15 +107,15 @@ class UserExamController extends GetxController {
     if (empty > 0) {
       final ok = await Get.dialog<bool>(
         AlertDialog(
-          content: Text("还有 $empty 题没有作答，确定交卷吗？".i18n),
+          content: Text("还有 $empty 题没有作答，确定交卷吗？".ui),
           actions: [
             TextButton(
               onPressed: () => Get.back(result: false),
-              child: Text("继续作答".i18n),
+              child: Text("继续作答".ui),
             ),
             FilledButton(
               onPressed: () => Get.back(result: true),
-              child: Text("交卷".i18n),
+              child: Text("交卷".ui),
             ),
           ],
         ),
@@ -159,15 +159,15 @@ class UserExamController extends GetxController {
     if (busy) {
       final ok = await Get.dialog<bool>(
         AlertDialog(
-          content: Text("离开后这次作答会作废（不会记录成绩），确定离开吗？".i18n),
+          content: Text("离开后这次作答会作废（不会记录成绩），确定离开吗？".ui),
           actions: [
             TextButton(
               onPressed: () => Get.back(result: false),
-              child: Text("留下".i18n),
+              child: Text("留下".ui),
             ),
             TextButton(
               onPressed: () => Get.back(result: true),
-              child: Text("离开".i18n),
+              child: Text("离开".ui),
             ),
           ],
         ),
@@ -188,7 +188,7 @@ class UserExamController extends GetxController {
       secondsLeft.value = left < 0 ? 0 : left;
       if (left <= 0 && stage.value == UserExamStage.reviewing) {
         _timer?.cancel();
-        errorText.value = "已经超过作答时间，这份考卷作废了，请重新开始".i18n;
+        errorText.value = "已经超过作答时间，这份考卷作废了，请重新开始".ui;
         stage.value = UserExamStage.failed;
       }
     }

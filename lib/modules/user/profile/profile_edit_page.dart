@@ -19,7 +19,7 @@ class ProfileEditPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("个人资料".i18n)),
+      appBar: AppBar(title: Text("个人资料".ui)),
       body: Obx(() {
         if (controller.pageLoadding.value) {
           return const AppLoaddingWidget();
@@ -33,8 +33,8 @@ class ProfileEditPage extends StatelessWidget {
         return ListView(
           children: [
             ListTile(
-              title: Text("头像".i18n),
-              subtitle: Text("官方接口不开放换头像，请在官方 App 更换".i18n),
+              title: Text("头像".ui),
+              subtitle: Text("官方接口不开放换头像，请在官方 App 更换".ui),
               trailing: controller.photo.value.isEmpty
                   ? null
                   : NetImage(
@@ -46,46 +46,46 @@ class ProfileEditPage extends StatelessWidget {
             ),
             const Divider(height: 1),
             ListTile(
-              title: Text("昵称".i18n),
+              title: Text("昵称".ui),
               subtitle: Text(
                 controller.canModifyName.value
                     ? controller.nickname.value
-                    : '${controller.nickname.value}  ${"（官方暂不开放修改）".i18n}',
+                    : '${controller.nickname.value}  ${"（官方暂不开放修改）".ui}',
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
               onTap: controller.editNickname,
             ),
             ListTile(
-              title: Text("个性签名".i18n),
+              title: Text("个性签名".ui),
               subtitle: Text(
                 controller.description.value.isEmpty
-                    ? "还没有填写".i18n
+                    ? "还没有填写".ui
                     : controller.description.value.i18n,
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
               onTap: controller.editDescription,
             ),
             ListTile(
-              title: Text("性别".i18n),
+              title: Text("性别".ui),
               subtitle: Text(_sexText(controller.sex.value)),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
               onTap: controller.editSex,
             ),
             ListTile(
-              title: Text("生日".i18n),
+              title: Text("生日".ui),
               subtitle: Text(
                 controller.birthday.value.isEmpty
-                    ? "还没有填写".i18n
+                    ? "还没有填写".ui
                     : controller.birthday.value,
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
               onTap: controller.editBirthday,
             ),
             ListTile(
-              title: Text("所在地".i18n),
+              title: Text("所在地".ui),
               subtitle: Text(
                 controller.address.value.isEmpty
-                    ? "还没有填写".i18n
+                    ? "还没有填写".ui
                     : controller.address.value.i18n,
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
@@ -100,11 +100,11 @@ class ProfileEditPage extends StatelessWidget {
   String _sexText(int sex) {
     switch (sex) {
       case 1:
-        return "男".i18n;
+        return "男".ui;
       case 2:
-        return "女".i18n;
+        return "女".ui;
       default:
-        return "保密".i18n;
+        return "保密".ui;
     }
   }
 }

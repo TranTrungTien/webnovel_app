@@ -33,7 +33,7 @@ class SearchSuggestionView extends StatelessWidget {
   /// AI 模式：显示示例描述与 AI 搜索历史
   final bool aiMode;
 
-  /// AI 模式的示例描述（简体原文，显示时转换）
+  /// AI 模式的示例描述（简体原文，显示时本地化）
   final List<String> examples;
 
   @override
@@ -46,7 +46,7 @@ class SearchSuggestionView extends StatelessWidget {
           Padding(
             padding: AppStyle.edgeInsetsA12,
             child: Text(
-              "本机相关".i18n,
+              "本机相关".ui,
               style: Get.textTheme.titleSmall,
             ),
           ),
@@ -58,7 +58,7 @@ class SearchSuggestionView extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: Text(e.from.i18n),
+              subtitle: Text(e.from.ui),
               onTap: () => onOpen(e.id),
             ),
           ),
@@ -70,7 +70,7 @@ class SearchSuggestionView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  (aiMode ? "AI 搜索历史" : "搜索历史").i18n,
+                  (aiMode ? "AI 搜索历史" : "搜索历史").ui,
                   style: Get.textTheme.titleSmall,
                 ),
               ),
@@ -81,7 +81,7 @@ class SearchSuggestionView extends StatelessWidget {
                     textStyle: const TextStyle(fontSize: 14),
                   ),
                   onPressed: onClearHistory,
-                  child: Text("清除".i18n),
+                  child: Text("清除".ui),
                 ),
             ],
           ),
@@ -90,7 +90,7 @@ class SearchSuggestionView extends StatelessWidget {
           Padding(
             padding: AppStyle.edgeInsetsA24,
             child: Text(
-              (aiMode ? "还没有 AI 搜索记录" : "还没有搜索记录").i18n,
+              (aiMode ? "还没有 AI 搜索记录" : "还没有搜索记录").ui,
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.grey, fontSize: 14),
             ),
@@ -134,7 +134,7 @@ class SearchSuggestionView extends StatelessWidget {
             AppStyle.hGap8,
             Expanded(
               child: Text(
-                "用一句话描述想看的作品".i18n,
+                "用一句话描述想看的作品".ui,
                 style: Get.textTheme.titleSmall,
               ),
             ),
@@ -144,7 +144,7 @@ class SearchSuggestionView extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.fromLTRB(36, 0, 12, 10),
         child: Text(
-          "AI 会依标题、题材与简介帮你挑选".i18n,
+          "AI 会依标题、题材与简介帮你挑选".ui,
           style: const TextStyle(color: Colors.grey, fontSize: 12),
         ),
       ),
@@ -162,8 +162,8 @@ class SearchSuggestionView extends StatelessWidget {
                     size: 14,
                     color: kAiAccent,
                   ),
-                  label: Text(example.i18n),
-                  onPressed: () => onSearch(example.i18n),
+                  label: Text(example.ui),
+                  onPressed: () => onSearch(example.ui),
                 ),
             ],
           ),

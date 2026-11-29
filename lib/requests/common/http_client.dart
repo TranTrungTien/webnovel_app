@@ -91,9 +91,9 @@ class HttpClient {
         rethrow;
       }
       if (e.type == DioExceptionType.badResponse) {
-        return throw AppError("请求失败：${e.response?.statusCode ?? -1}".i18n);
+        return throw AppError("请求失败：${e.response?.statusCode ?? -1}".ui);
       }
-      throw AppError("请求失败,请检查网络".i18n);
+      throw AppError("请求失败,请检查网络".ui);
     }
   }
 
@@ -254,9 +254,9 @@ class HttpClient {
       return result.data;
     } on DioException catch (e) {
       if (e.type == DioExceptionType.badResponse) {
-        return throw AppError("请求失败:状态码：${e.response?.statusCode ?? -1}".i18n);
+        return throw AppError("请求失败:状态码：${e.response?.statusCode ?? -1}".ui);
       }
-      throw AppError("请求失败,请检查网络".i18n);
+      throw AppError("请求失败,请检查网络".ui);
     }
   }
 }

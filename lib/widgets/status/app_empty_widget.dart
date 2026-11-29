@@ -26,7 +26,7 @@ class AppEmptyWidget extends StatelessWidget {
                 repeat: false,
               ),
               Text(
-                "这里什么都没有".i18n,
+                "这里什么都没有".ui,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),

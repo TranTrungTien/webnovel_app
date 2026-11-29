@@ -34,7 +34,7 @@ class AppUpdateService {
   /// 0~1，-1 表示还不知道总大小
   static final RxDouble progress = (-1.0).obs;
 
-  /// 进度框目前的步骤（简体原文，显示时再转换）
+  /// 进度框目前的步骤（简体原文，显示时本地化）
   static final RxString stage = "正在下载新版本".obs;
 
   /// 只有下载阶段可以取消
@@ -50,7 +50,7 @@ class AppUpdateService {
       return;
     }
     if (version.downloadUrl.isEmpty) {
-      SmartDialog.showToast("没有可下载的安装档".i18n);
+      SmartDialog.showToast("没有可下载的安装档".ui);
       return;
     }
     if (!supported) {
@@ -90,11 +90,11 @@ class AppUpdateService {
     } on UpdateIntegrityException catch (e) {
       SmartDialog.dismiss();
       Log.logPrint(e);
-      SmartDialog.showToast("更新档校验失败，请重新下载".i18n);
+      SmartDialog.showToast("更新档校验失败，请重新下载".ui);
     } catch (e) {
       SmartDialog.dismiss();
       Log.logPrint(e);
-      SmartDialog.showToast("更新失败：${e.toString()}".i18n);
+      SmartDialog.showToast("更新失败：${e.toString()}".ui);
     } finally {
       _endDownload();
     }
@@ -119,7 +119,7 @@ class AppUpdateService {
     if (await updater.canWriteInstallDir()) {
       return true;
     }
-    SmartDialog.showToast("安装位置无法写入，改为下载压缩档".i18n);
+    SmartDialog.showToast("安装位置无法写入，改为下载压缩档".ui);
     return false;
   }
 
@@ -156,11 +156,11 @@ class AppUpdateService {
     } on UpdateIntegrityException catch (e) {
       SmartDialog.dismiss();
       Log.logPrint(e);
-      SmartDialog.showToast("更新档校验失败，请重新下载".i18n);
+      SmartDialog.showToast("更新档校验失败，请重新下载".ui);
     } catch (e) {
       SmartDialog.dismiss();
       Log.logPrint(e);
-      SmartDialog.showToast("更新失败：${e.toString()}".i18n);
+      SmartDialog.showToast("更新失败：${e.toString()}".ui);
     } finally {
       if (!launched) {
         _endDownload();
@@ -191,10 +191,10 @@ class AppUpdateService {
         return;
       }
       if (outcome.ok) {
-        SmartDialog.showToast("${"已更新到".i18n} v${outcome.version}");
+        SmartDialog.showToast("${"已更新到".ui} v${outcome.version}");
       } else {
         Log.logPrint("Windows update failed: ${outcome.detail}");
-        SmartDialog.showToast("更新没有完成，已保留原来的版本".i18n);
+        SmartDialog.showToast("更新没有完成，已保留原来的版本".ui);
       }
     } catch (e) {
       Log.logPrint(e);
@@ -280,7 +280,7 @@ class AppUpdateService {
   static Future<void> _fallbackToBrowser(
       VersionModel version, Object error) async {
     Log.logPrint(error);
-    SmartDialog.showToast("下载失败，改用浏览器下载".i18n);
+    SmartDialog.showToast("下载失败，改用浏览器下载".ui);
     await launchUrlString(
       githubProxyUrl(version.downloadUrl),
       mode: LaunchMode.externalApplication,
@@ -318,7 +318,7 @@ class AppUpdateService {
     } catch (e) {
       Log.logPrint(e);
     }
-    SmartDialog.showToast("${"已下载到".i18n}：${file.path}");
+    SmartDialog.showToast("${"已下载到".ui}: ${file.path}");
   }
 
   /// Android 8 起要先允许「安装未知来源应用」
@@ -332,7 +332,7 @@ class AppUpdateService {
       if (status.isGranted) {
         return true;
       }
-      SmartDialog.showToast("需要允许安装未知来源应用才能直接更新".i18n);
+      SmartDialog.showToast("需要允许安装未知来源应用才能直接更新".ui);
       return false;
     } catch (e) {
       Log.logPrint(e);
@@ -381,7 +381,7 @@ class UpdateProgressCard extends StatelessWidget {
         children: [
           Obx(
             () => Text(
-              AppUpdateService.stage.value.i18n,
+              AppUpdateService.stage.value.ui,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
@@ -400,7 +400,7 @@ class UpdateProgressCard extends StatelessWidget {
               AppUpdateService.progress.value >= 0
                   ? "${(AppUpdateService.progress.value * 100).toStringAsFixed(0)}%"
                   : (AppUpdateService.cancellable.value ? "连接中..." : "请稍候...")
-                      .i18n,
+                      .ui,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
@@ -409,7 +409,7 @@ class UpdateProgressCard extends StatelessWidget {
             () => AppUpdateService.cancellable.value
                 ? TextButton(
                     onPressed: AppUpdateService.cancel,
-                    child: Text("取消".i18n),
+                    child: Text("取消".ui),
                   )
                 : const SizedBox(height: 16),
           ),

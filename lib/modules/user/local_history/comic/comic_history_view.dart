@@ -63,7 +63,7 @@ class LocalComicHistoryView extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   AppStyle.vGap4,
-                  Text("看到${item.chapterName} ${item.page}页".i18n,
+                  Text("看到${item.chapterName} ${item.page}页".ui,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                   AppStyle.vGap4,
                   Text(

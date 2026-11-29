@@ -62,7 +62,7 @@ class AiSearchToggle extends StatelessWidget {
                 const Icon(Icons.auto_awesome, size: 16, color: kAiAccent),
                 const SizedBox(width: 4),
                 Text(
-                  "AI 搜索".i18n,
+                  "AI 搜索".ui,
                   style: theme.textTheme.bodyMedium?.copyWith(fontSize: 14),
                 ),
                 const SizedBox(width: 6),
@@ -143,16 +143,14 @@ class AiSearchResultView extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2, color: kAiAccent),
           ),
           AppStyle.hGap8,
-          Flexible(child: Text(session.moreStage.value.i18n, style: grey)),
+          Flexible(child: Text(session.moreStage.value.ui, style: grey)),
         ],
       ));
     } else {
       final failed = session.moreError.value.isNotEmpty;
       if (failed || session.moreEmpty.value) {
         children.add(Text(
-          failed
-              ? session.moreError.value.i18n
-              : "这一批候选里没有符合的作品".i18n,
+          failed ? session.moreError.value.ui : "这一批候选里没有符合的作品".ui,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: failed ? Colors.orange : Colors.grey,
@@ -165,16 +163,16 @@ class AiSearchResultView extends StatelessWidget {
         children.add(OutlinedButton.icon(
           onPressed: session.loadMore,
           icon: const Icon(Icons.auto_awesome, size: 16, color: kAiAccent),
-          label: Text((failed ? "重试" : "找更多作品").i18n),
+          label: Text((failed ? "重试" : "找更多作品").ui),
         ));
       } else if (hasItems) {
-        children.add(Text("候选作品都看过了".i18n, style: grey));
+        children.add(Text("候选作品都看过了".ui, style: grey));
       }
     }
     if (hasItems) {
       children.add(AppStyle.vGap12);
       children.add(Text(
-        "结果由 AI 依标题、题材与简介挑选，仅供参考".i18n,
+        "结果由 AI 依标题、题材与简介挑选，仅供参考".ui,
         textAlign: TextAlign.center,
         style: const TextStyle(color: Colors.grey, fontSize: 12),
       ));
@@ -203,14 +201,14 @@ class AiSearchResultView extends StatelessWidget {
             ),
             AppStyle.vGap12,
             Text(
-              session.stage.value.i18n,
+              session.stage.value.ui,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (summary.isNotEmpty) ...[
               AppStyle.vGap8,
               Text(
-                "AI 理解：$summary".i18n,
+                "AI 理解：$summary".ui,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.grey, fontSize: 13),
               ),
@@ -235,18 +233,18 @@ class AiSearchResultView extends StatelessWidget {
             ),
             AppStyle.vGap12,
             Text(
-              session.error.value.i18n,
+              session.error.value.ui,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             AppStyle.vGap12,
             OutlinedButton(
               onPressed: session.retry,
-              child: Text("重试".i18n),
+              child: Text("重试".ui),
             ),
             AppStyle.vGap8,
             Text(
-              "也可以关闭 AI 搜索，改用一般搜索".i18n,
+              "也可以关闭 AI 搜索，改用一般搜索".ui,
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.grey, fontSize: 12),
             ),
@@ -282,7 +280,7 @@ class AiSearchResultView extends StatelessWidget {
               AppStyle.hGap8,
               Expanded(
                 child: Text(
-                  (summary.isEmpty ? "AI 搜索结果" : summary).i18n,
+                  summary.isEmpty ? "AI 搜索结果".ui : summary.i18n,
                   style: theme.textTheme.titleSmall,
                 ),
               ),
@@ -316,8 +314,8 @@ class AiSearchResultView extends StatelessWidget {
             AppStyle.vGap8,
             Text(
               reranked
-                  ? "AI 读了 $seen 部作品的简介，挑出 $count 部".i18n
-                  : "AI 没能完成挑选，先依条件列出候选".i18n,
+                  ? "AI 读了 $seen 部作品的简介，挑出 $count 部".ui
+                  : "AI 没能完成挑选，先依条件列出候选".ui,
               style: TextStyle(
                 fontSize: 12,
                 color: reranked ? Colors.grey : Colors.orange,
@@ -341,12 +339,12 @@ class AiSearchResultView extends StatelessWidget {
           ),
           AppStyle.vGap8,
           Text(
-            "没有找到符合描述的作品".i18n,
+            "没有找到符合描述的作品".ui,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           AppStyle.vGap4,
           Text(
-            "换个说法，或少一点条件再试试".i18n,
+            "换个说法，或少一点条件再试试".ui,
             style: const TextStyle(color: Colors.grey, fontSize: 13),
           ),
         ],
@@ -357,9 +355,8 @@ class AiSearchResultView extends StatelessWidget {
   Widget _buildItem(BuildContext context, AiSearchResultItem item) {
     final work = item.work;
     final tags = work.tags.join('/');
-    final progress = [work.status, work.lastChapter]
-        .where((e) => e.isNotEmpty)
-        .join(' · ');
+    final progress =
+        [work.status, work.lastChapter].where((e) => e.isNotEmpty).join(' · ');
     return InkWell(
       onTap: () => onOpen(work.id),
       child: Padding(
@@ -444,7 +441,7 @@ class AiSearchResultView extends StatelessWidget {
                               TextSpan(children: [
                                 if (item.likely)
                                   TextSpan(
-                                    text: "可能符合 · ".i18n,
+                                    text: "可能符合 · ".ui,
                                     style: const TextStyle(
                                       color: Colors.grey,
                                       fontWeight: FontWeight.w600,
@@ -454,7 +451,8 @@ class AiSearchResultView extends StatelessWidget {
                               ]),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13, height: 1.35),
+                              style:
+                                  const TextStyle(fontSize: 13, height: 1.35),
                             ),
                           ),
                         ],

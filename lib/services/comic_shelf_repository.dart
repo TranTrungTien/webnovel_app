@@ -71,6 +71,6 @@ class ComicShelfRepository {
       }
       if (fresh.isEmpty) break;
     }
-    throw AppError('订阅列表未完整读取，请重试'.i18n);
+    throw AppError('订阅列表未完整读取，请重试'.ui);
   }
 }

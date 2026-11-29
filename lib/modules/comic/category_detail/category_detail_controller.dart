@@ -47,7 +47,7 @@ class CategoryDetailController
         .toList();
 
     if (names.isEmpty) {
-      return "全部漫画".i18n;
+      return "全部漫画".ui;
     }
     return names.join("·");
   }

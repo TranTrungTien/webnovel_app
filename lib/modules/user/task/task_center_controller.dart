@@ -57,7 +57,7 @@ class TaskCenterController extends BaseController {
   Future<void> loadTasks() async {
     if (!UserService.instance.logined.value) {
       pageError.value = true;
-      errorMsg.value = "请先登录".i18n;
+      errorMsg.value = "请先登录".ui;
       pageLoadding.value = false;
       return;
     }
@@ -81,7 +81,7 @@ class TaskCenterController extends BaseController {
     try {
       SmartDialog.showLoading();
       var message = await request.taskGetReward(task.id);
-      SmartDialog.showToast(message.isEmpty ? "领取成功".i18n : message.i18n);
+      SmartDialog.showToast(message.isEmpty ? "领取成功".ui : message.i18n);
     } catch (e) {
       SmartDialog.showToast(e.toString().i18n);
     } finally {
@@ -94,7 +94,7 @@ class TaskCenterController extends BaseController {
   Future<void> claimAll() async {
     var claimable = tasks.where((e) => e.claimable).toList();
     if (claimable.isEmpty) {
-      SmartDialog.showToast("现在没有可领取的奖励".i18n);
+      SmartDialog.showToast("现在没有可领取的奖励".ui);
       return;
     }
     try {
@@ -109,7 +109,7 @@ class TaskCenterController extends BaseController {
         }
       }
       SmartDialog.showToast(
-        done == 0 ? "领取失败".i18n : "已领取完成的任务奖励".i18n,
+        done == 0 ? "领取失败".ui : "已领取完成的任务奖励".ui,
       );
     } finally {
       SmartDialog.dismiss(status: SmartStatus.loading);
@@ -120,7 +120,7 @@ class TaskCenterController extends BaseController {
   /// 把整份原始资料复制起来，并另存成档案，方便核对接口字段
   Future<void> copyRaw() async {
     if (rawResponse == null) {
-      SmartDialog.showToast("还没有取得资料".i18n);
+      SmartDialog.showToast("还没有取得资料".ui);
       return;
     }
     var text = const JsonEncoder.withIndent('  ').convert(rawResponse);

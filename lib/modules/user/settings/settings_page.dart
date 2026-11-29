@@ -36,10 +36,10 @@ class SettingsPage extends StatelessWidget {
               unselectedLabelColor:
                   Get.isDarkMode ? Colors.white70 : Colors.black87,
               tabs: [
-                Tab(text: "常规".i18n),
-                Tab(text: "漫画".i18n),
-                Tab(text: "小说".i18n),
-                Tab(text: "下载".i18n),
+                Tab(text: "常规".ui),
+                Tab(text: "漫画".ui),
+                Tab(text: "小说".ui),
+                Tab(text: "下载".ui),
               ],
             ),
           ),
@@ -62,21 +62,21 @@ class SettingsPage extends StatelessWidget {
         padding: AppStyle.edgeInsetsA12,
         children: [
           ListTile(
-            title: Text("清除图片缓存".i18n),
-            subtitle: Text(controller.imageCacheSize.value),
+            title: Text("清除图片缓存".ui),
+            subtitle: Text(controller.imageCacheSize.value.ui),
             trailing: OutlinedButton(
               onPressed: () {
                 controller.cleanImageCache();
               },
-              child: Text("清除".i18n),
+              child: Text("清除".ui),
             ),
           ),
           ListTile(
-            title: Text("清除小说缓存".i18n),
-            subtitle: Text(controller.novelCacheSize.value),
+            title: Text("清除小说缓存".ui),
+            subtitle: Text(controller.novelCacheSize.value.ui),
             trailing: OutlinedButton(
               onPressed: () {},
-              child: Text("清除".i18n),
+              child: Text("清除".ui),
             ),
           ),
           // SwitchListTile(
@@ -88,7 +88,7 @@ class SettingsPage extends StatelessWidget {
           //   subtitle: const Text("开启后可以搜索到更多漫画"),
           // ),
           ListTile(
-            title: Text("界面语言".i18n),
+            title: Text("界面语言".ui),
             subtitle: Text(controller.settings.languageName),
             onTap: () {
               controller.settings.changeLanguage();
@@ -100,34 +100,34 @@ class SettingsPage extends StatelessWidget {
               onChanged: (e) {
                 controller.setSubscribeNotify(e);
               },
-              title: Text("订阅更新提醒".i18n),
-              subtitle: Text("订阅的漫画有新话时发送通知，需要登录".i18n),
+              title: Text("订阅更新提醒".ui),
+              subtitle: Text("订阅的漫画有新话时发送通知，需要登录".ui),
             ),
             if (controller.settings.subscribeNotify.value) ...[
               ListTile(
-                title: Text("检查间隔".i18n),
+                title: Text("检查间隔".ui),
                 subtitle: Slider(
                   value:
                       controller.settings.subscribeNotifyHours.value.toDouble(),
                   min: 1,
                   max: 24,
                   divisions: 23,
-                  label: "${controller.settings.subscribeNotifyHours.value} 小时"
-                      .i18n,
+                  label:
+                      "${controller.settings.subscribeNotifyHours.value} 小时".ui,
                   onChanged: (e) {
                     controller.setSubscribeNotifyHours(e.toInt());
                   },
                 ),
                 trailing: Text(
-                  "${controller.settings.subscribeNotifyHours.value} 小时".i18n,
+                  "${controller.settings.subscribeNotifyHours.value} 小时".ui,
                 ),
               ),
               ListTile(
-                title: Text("立即检查".i18n),
-                subtitle: Text("马上跑一次检查，用来确认通知是否正常".i18n),
+                title: Text("立即检查".ui),
+                subtitle: Text("马上跑一次检查，用来确认通知是否正常".ui),
                 trailing: OutlinedButton(
                   onPressed: controller.checkSubscribeUpdateNow,
-                  child: Text("检查".i18n),
+                  child: Text("检查".ui),
                 ),
               ),
             ],
@@ -138,47 +138,47 @@ class SettingsPage extends StatelessWidget {
               onChanged: (e) {
                 controller.setSignInNotify(e);
               },
-              title: Text("签到结果通知".i18n),
-              subtitle: Text("每日自动签到完成后通知结果，一天只提醒一次".i18n),
+              title: Text("签到结果通知".ui),
+              subtitle: Text("每日自动签到完成后通知结果，一天只提醒一次".ui),
             ),
           SwitchListTile(
             value: controller.settings.eInkMode.value,
             onChanged: (e) {
               controller.settings.setEInkMode(e);
             },
-            title: Text("E-Ink 模式".i18n),
-            subtitle: Text("关闭翻页动画和首页轮播，开启音量键翻页".i18n),
+            title: Text("E-Ink 模式".ui),
+            subtitle: Text("关闭翻页动画和首页轮播，开启音量键翻页".ui),
           ),
           SwitchListTile(
             value: controller.settings.useSystemFontSize.value,
             onChanged: (e) {
               controller.settings.setUseSystemFontSize(e);
             },
-            title: Text("字体大小跟随系统".i18n),
-            subtitle: Text("开启可能会有布局错乱".i18n),
+            title: Text("字体大小跟随系统".ui),
+            subtitle: Text("开启可能会有布局错乱".ui),
           ),
           SwitchListTile(
             value: controller.settings.collectHideComic.value,
             onChanged: (e) {
               controller.settings.setCollectHideComic(e);
             },
-            title: Text("自动收藏神隐漫画".i18n),
-            subtitle: Text("浏览神隐漫画时自动添加到本机收藏".i18n),
+            title: Text("自动收藏神隐漫画".ui),
+            subtitle: Text("浏览神隐漫画时自动添加到本机收藏".ui),
           ),
           SwitchListTile(
             value: controller.settings.readerVolumeKeyTurnPage.value,
             onChanged: (e) {
               controller.settings.setReaderVolumeKeyTurnPage(e);
             },
-            title: Text("音量键翻页".i18n),
+            title: Text("音量键翻页".ui),
           ),
           SwitchListTile(
             value: controller.settings.readerKeepScreenOn.value,
             onChanged: (e) {
               controller.settings.setReaderKeepScreenOn(e);
             },
-            title: Text("阅读时保持屏幕常亮".i18n),
-            subtitle: Text("看漫画/小说时屏幕不自动熄灭".i18n),
+            title: Text("阅读时保持屏幕常亮".ui),
+            subtitle: Text("看漫画/小说时屏幕不自动熄灭".ui),
           ),
         ],
       ),
@@ -197,8 +197,8 @@ class SettingsPage extends StatelessWidget {
           SwitchListTile(
             value: comicIndex.enabled.value,
             onChanged: comicIndex.setEnabled,
-            title: Text("搜索时补上官方未收录的作品".i18n),
-            subtitle: Text("用每日更新的本地漫画索引，找出神隐、下架等官方搜索不会返回的作品".i18n),
+            title: Text("搜索时补上官方未收录的作品".ui),
+            subtitle: Text("用每日更新的本地漫画索引，找出神隐、下架等官方搜索不会返回的作品".ui),
           ),
           _buildComicIndexTile(comicIndex),
           SwitchListTile(
@@ -206,11 +206,11 @@ class SettingsPage extends StatelessWidget {
             onChanged: (e) {
               controller.settings.setComicReaderHD(e);
             },
-            title: Text("优先加载高清图".i18n),
-            subtitle: Text("部分单行本可能未分页".i18n),
+            title: Text("优先加载高清图".ui),
+            subtitle: Text("部分单行本可能未分页".ui),
           ),
           ListTile(
-            title: Text("阅读方向".i18n),
+            title: Text("阅读方向".ui),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -245,12 +245,12 @@ class SettingsPage extends StatelessWidget {
             onChanged: (e) {
               controller.settings.setComicReaderLeftHandMode(e);
             },
-            title: Text("操作反转".i18n),
-            subtitle: Text("点击左侧下一页，右侧上一页".i18n),
+            title: Text("操作反转".ui),
+            subtitle: Text("点击左侧下一页，右侧上一页".ui),
           ),
           ListTile(
-            title: Text("翻页触控区宽度".i18n),
-            subtitle: Text("左右两侧各占屏宽比例，点击中间区域呼出菜单".i18n),
+            title: Text("翻页触控区宽度".ui),
+            subtitle: Text("左右两侧各占屏宽比例，点击中间区域呼出菜单".ui),
             trailing: Text(
               "${controller.settings.comicReaderTapZone.value}%",
               style: const TextStyle(fontSize: 14),
@@ -271,35 +271,35 @@ class SettingsPage extends StatelessWidget {
             onChanged: (e) {
               controller.settings.setComicReaderFullScreen(e);
             },
-            title: Text("全屏阅读".i18n),
+            title: Text("全屏阅读".ui),
           ),
           SwitchListTile(
             value: controller.settings.comicReaderShowStatus.value,
             onChanged: (e) {
               controller.settings.setComicReaderShowStatus(e);
             },
-            title: Text("显示状态信息".i18n),
+            title: Text("显示状态信息".ui),
           ),
           SwitchListTile(
             value: controller.settings.comicReaderShowViewPoint.value,
             onChanged: (e) {
               controller.settings.setComicReaderShowViewPoint(e);
             },
-            title: Text("显示吐槽".i18n),
+            title: Text("显示吐槽".ui),
           ),
           SwitchListTile(
             value: controller.settings.comicReaderOldViewPoint.value,
             onChanged: (e) {
               controller.settings.setComicReaderOldViewPoint(e);
             },
-            title: Text("旧版吐槽".i18n),
+            title: Text("旧版吐槽".ui),
           ),
           SwitchListTile(
             value: controller.settings.comicReaderPageAnimation.value,
             onChanged: (e) {
               controller.settings.setComicReaderPageAnimation(e);
             },
-            title: Text("翻页动画".i18n),
+            title: Text("翻页动画".ui),
           ),
         ],
       ),
@@ -312,7 +312,7 @@ class SettingsPage extends StatelessWidget {
         padding: AppStyle.edgeInsetsA12,
         children: [
           ListTile(
-            title: Text("阅读方向".i18n),
+            title: Text("阅读方向".ui),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -347,8 +347,8 @@ class SettingsPage extends StatelessWidget {
             onChanged: (e) {
               controller.settings.setNovelReaderLeftHandMode(e);
             },
-            title: Text("操作反转".i18n),
-            subtitle: Text("点击左侧下一页，右侧上一页".i18n),
+            title: Text("操作反转".ui),
+            subtitle: Text("点击左侧下一页，右侧上一页".ui),
           ),
           // SwitchListTile(
           //   value: settings.novelReaderFullScreen.value,
@@ -362,17 +362,17 @@ class SettingsPage extends StatelessWidget {
             onChanged: (e) {
               controller.settings.setNovelReaderShowStatus(e);
             },
-            title: Text("显示状态信息".i18n),
+            title: Text("显示状态信息".ui),
           ),
           SwitchListTile(
             value: controller.settings.novelReaderPageAnimation.value,
             onChanged: (e) {
               controller.settings.setNovelReaderPageAnimation(e);
             },
-            title: Text("翻页动画".i18n),
+            title: Text("翻页动画".ui),
           ),
           ListTile(
-            title: Text("字体大小".i18n),
+            title: Text("字体大小".ui),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -405,7 +405,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           ListTile(
-            title: Text("字体".i18n),
+            title: Text("字体".ui),
             subtitle: Text(controller.settings.novelReaderFontName),
             onTap: controller.showNovelReaderFontDialog,
             trailing: const Icon(
@@ -414,7 +414,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           ListTile(
-            title: Text("行距".i18n),
+            title: Text("行距".ui),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -448,7 +448,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           ListTile(
-            title: Text("阅读主题".i18n),
+            title: Text("阅读主题".ui),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: AppColor.novelThemes.keys
@@ -523,11 +523,11 @@ class SettingsPage extends StatelessWidget {
             onChanged: (e) {
               controller.settings.setDownloadAllowCellular(e);
             },
-            title: Text("允许使用流量下载".i18n),
-            subtitle: Text("关闭后只在 Wi-Fi 下下载，切到流量会自动暂停".i18n),
+            title: Text("允许使用流量下载".ui),
+            subtitle: Text("关闭后只在 Wi-Fi 下下载，切到流量会自动暂停".ui),
           ),
           ListTile(
-            title: Text("漫画最大任务数".i18n),
+            title: Text("漫画最大任务数".ui),
             onTap: () {
               controller.setDownloadComicTask();
             },
@@ -536,7 +536,7 @@ class SettingsPage extends StatelessWidget {
               children: [
                 Text(
                   controller.settings.downloadComicTaskCount.value == 0
-                      ? "无限制".i18n
+                      ? "无限制".ui
                       : controller.settings.downloadComicTaskCount.toString(),
                 ),
                 AppStyle.hGap4,
@@ -548,7 +548,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           ListTile(
-            title: Text("小说最大任务数".i18n),
+            title: Text("小说最大任务数".ui),
             onTap: () {
               controller.setDownloadNovelTask();
             },
@@ -557,7 +557,7 @@ class SettingsPage extends StatelessWidget {
               children: [
                 Text(
                   controller.settings.downloadNovelTaskCount.value == 0
-                      ? "无限制".i18n
+                      ? "无限制".ui
                       : controller.settings.downloadNovelTaskCount.toString(),
                 ),
                 AppStyle.hGap4,
@@ -592,7 +592,7 @@ class SettingsPage extends StatelessWidget {
     final info = comicIndex.info.value;
     String subtitle;
     if (info == null) {
-      subtitle = "读取中".i18n;
+      subtitle = "读取中".ui;
     } else {
       final time = info.generatedTime;
       String two(int v) => v.toString().padLeft(2, '0');
@@ -601,10 +601,10 @@ class SettingsPage extends StatelessWidget {
           : "${time.year}-${two(time.month)}-${two(time.day)} ${two(time.hour)}:${two(time.minute)}";
       subtitle =
           "共 ${info.count} 部 · 资料时间 $date · ${info.downloaded ? "已从 GitHub 更新" : "App 内建"}"
-              .i18n;
+              .ui;
     }
     return ListTile(
-      title: Text("本地漫画索引".i18n),
+      title: Text("本地漫画索引".ui),
       subtitle: Text(subtitle),
       trailing: comicIndex.updating.value
           ? const SizedBox(
@@ -614,7 +614,7 @@ class SettingsPage extends StatelessWidget {
             )
           : OutlinedButton(
               onPressed: () => _updateComicIndex(comicIndex),
-              child: Text("检查更新".i18n),
+              child: Text("检查更新".ui),
             ),
     );
   }
@@ -623,11 +623,11 @@ class SettingsPage extends StatelessWidget {
     final result = await comicIndex.refresh(force: true);
     switch (result) {
       case ComicIndexUpdateResult.updated:
-        SmartDialog.showToast("已更新本地漫画索引".i18n);
+        SmartDialog.showToast("已更新本地漫画索引".ui);
       case ComicIndexUpdateResult.upToDate:
-        SmartDialog.showToast("本地漫画索引已是最新".i18n);
+        SmartDialog.showToast("本地漫画索引已是最新".ui);
       case ComicIndexUpdateResult.failed:
-        SmartDialog.showToast("更新失败，请检查网络后再试".i18n);
+        SmartDialog.showToast("更新失败，请检查网络后再试".ui);
       case ComicIndexUpdateResult.skipped:
       case ComicIndexUpdateResult.busy:
         break;

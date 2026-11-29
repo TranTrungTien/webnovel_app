@@ -170,7 +170,7 @@ class NovelReaderController extends BaseController {
       //提醒
       if (connectivityType.value != result &&
           result == ConnectivityResult.mobile) {
-        SmartDialog.showToast("您已切换至数据网络，请注意流量消耗".i18n);
+        SmartDialog.showToast("您已切换至数据网络，请注意流量消耗".ui);
       }
       connectivityType.value = result;
     });
@@ -271,7 +271,7 @@ class NovelReaderController extends BaseController {
         content.value = text;
         maxPage.value = pictures.length;
 
-        SmartDialog.showToast("双击插画可放大、保存哦~".i18n);
+        SmartDialog.showToast("双击插画可放大、保存哦~".ui);
       } else {
         isPicture.value = false;
 
@@ -328,7 +328,7 @@ class NovelReaderController extends BaseController {
         content.value = text;
         maxPage.value = pictures.length;
 
-        SmartDialog.showToast("双击插画可放大、保存哦~".i18n);
+        SmartDialog.showToast("双击插画可放大、保存哦~".ui);
       } else {
         isPicture.value = false;
 
@@ -397,7 +397,7 @@ class NovelReaderController extends BaseController {
   /// 下一章
   void nextChapter() {
     if (chapterIndex.value == chapters.length - 1) {
-      SmartDialog.showToast("后面没有了".i18n);
+      SmartDialog.showToast("后面没有了".ui);
       return;
     }
 
@@ -409,7 +409,7 @@ class NovelReaderController extends BaseController {
   /// 上一章
   void forwardChapter() {
     if (chapterIndex.value == 0) {
-      SmartDialog.showToast("前面没有了".i18n);
+      SmartDialog.showToast("前面没有了".ui);
       return;
     }
 
@@ -481,7 +481,7 @@ class NovelReaderController extends BaseController {
         child: Column(
           children: [
             ListTile(
-              title: Text("设置".i18n),
+              title: Text("设置".ui),
               trailing: IconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
@@ -498,10 +498,10 @@ class NovelReaderController extends BaseController {
                         child: ListTile(
                           title: Row(
                             children: [
-                              Text("屏幕亮度".i18n),
+                              Text("屏幕亮度".ui),
                               const Spacer(),
                               IconButton(
-                                tooltip: "跟随系统".i18n,
+                                tooltip: "跟随系统".ui,
                                 onPressed:
                                     settings.resetReaderBrightnessSetting,
                                 icon: const Icon(Remix.refresh_line, size: 18),
@@ -524,7 +524,7 @@ class NovelReaderController extends BaseController {
                     ],
                     buildBGItem(
                       child: ListTile(
-                        title: Text("阅读方向".i18n),
+                        title: Text("阅读方向".ui),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -561,7 +561,7 @@ class NovelReaderController extends BaseController {
                     AppStyle.vGap12,
                     buildBGItem(
                       child: ListTile(
-                        title: Text("阅读主题".i18n),
+                        title: Text("阅读主题".ui),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: AppColor.novelThemes.keys
@@ -602,8 +602,8 @@ class NovelReaderController extends BaseController {
                         onChanged: (e) {
                           settings.setNovelReaderLeftHandMode(e);
                         },
-                        title: Text("操作反转".i18n),
-                        subtitle: Text("点击左侧下一页，右侧上一页".i18n),
+                        title: Text("操作反转".ui),
+                        subtitle: Text("点击左侧下一页，右侧上一页".ui),
                       ),
                     ),
                     AppStyle.vGap12,
@@ -613,7 +613,7 @@ class NovelReaderController extends BaseController {
                         onChanged: (e) {
                           settings.setNovelReaderShowStatus(e);
                         },
-                        title: Text("显示状态信息".i18n),
+                        title: Text("显示状态信息".ui),
                       ),
                     ),
                     AppStyle.vGap12,
@@ -623,13 +623,13 @@ class NovelReaderController extends BaseController {
                         onChanged: (e) {
                           settings.setNovelReaderPageAnimation(e);
                         },
-                        title: Text("翻页动画".i18n),
+                        title: Text("翻页动画".ui),
                       ),
                     ),
                     AppStyle.vGap12,
                     buildBGItem(
                       child: ListTile(
-                        title: Text("字体大小".i18n),
+                        title: Text("字体大小".ui),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -665,7 +665,7 @@ class NovelReaderController extends BaseController {
                     AppStyle.vGap12,
                     buildBGItem(
                       child: ListTile(
-                        title: Text("字体".i18n),
+                        title: Text("字体".ui),
                         subtitle: Text(settings.novelReaderFontName),
                         onTap: showFontDialog,
                         trailing: const Icon(
@@ -677,7 +677,7 @@ class NovelReaderController extends BaseController {
                     AppStyle.vGap12,
                     buildBGItem(
                       child: ListTile(
-                        title: Text("行距".i18n),
+                        title: Text("行距".ui),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -731,10 +731,10 @@ class NovelReaderController extends BaseController {
     Get.dialog(
       Obx(
         () => SimpleDialog(
-          title: Text("选择字体".i18n),
+          title: Text("选择字体".ui),
           children: [
             RadioListTile<String>(
-              title: Text("系统默认".i18n),
+              title: Text("系统默认".ui),
               value: '',
               groupValue: settings.novelReaderFontPath.value,
               onChanged: (value) async {
@@ -747,7 +747,7 @@ class NovelReaderController extends BaseController {
                 title: Text(NovelFontService.instance.getFontName(path)),
                 controlAffinity: ListTileControlAffinity.leading,
                 secondary: IconButton(
-                  tooltip: "删除字体".i18n,
+                  tooltip: "删除字体".ui,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => deleteFont(path),
                 ),
@@ -761,7 +761,7 @@ class NovelReaderController extends BaseController {
             ),
             ListTile(
               leading: const Icon(Icons.add),
-              title: Text("导入字体".i18n),
+              title: Text("导入字体".ui),
               onTap: () async {
                 Get.back();
                 try {
@@ -785,16 +785,16 @@ class NovelReaderController extends BaseController {
   Future<void> deleteFont(String path) async {
     final fontName = NovelFontService.instance.getFontName(path);
     final result = await DialogUtils.showAlertDialog(
-      "删除后需要重新导入才能再次使用。".i18n,
-      title: "删除字体「$fontName」？".i18n,
-      confirm: "删除".i18n,
+      "删除后需要重新导入才能再次使用。".ui,
+      title: "删除字体「$fontName」？".ui,
+      confirm: "删除".ui,
     );
     if (!result) {
       return;
     }
     try {
       await settings.deleteNovelReaderFontPath(path);
-      SmartDialog.showToast("删除成功".i18n);
+      SmartDialog.showToast("删除成功".ui);
     } catch (e) {
       SmartDialog.showToast(e.toString());
     }
@@ -844,7 +844,7 @@ class NovelReaderController extends BaseController {
         child: Column(
           children: [
             ListTile(
-              title: Text("目录(${chapters.length})".i18n),
+              title: Text("目录(${chapters.length})".ui),
               trailing: IconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),

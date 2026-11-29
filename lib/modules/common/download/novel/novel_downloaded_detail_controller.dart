@@ -59,11 +59,11 @@ class NovelDownloadedDetailController extends GetxController {
   /// 开始/继续阅读
   void read() {
     if (info.volumes.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     if (info.volumes.first.chapters.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     //查找记录
@@ -93,7 +93,7 @@ class NovelDownloadedDetailController extends GetxController {
           chapters: chapters,
         );
       } else {
-        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".i18n);
+        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".ui);
         readStart();
       }
     } else {
@@ -169,7 +169,7 @@ class NovelDownloadedDetailController extends GetxController {
           .deleteChapter(info.novelId, item.volumeId, item.chapterId);
     }
     exitEditMode();
-    SmartDialog.showToast("删除成功".i18n);
+    SmartDialog.showToast("删除成功".ui);
     AppNavigator.closePage();
   }
 

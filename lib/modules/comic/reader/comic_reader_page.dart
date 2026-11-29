@@ -199,7 +199,7 @@ class ComicReaderPage extends GetView<ComicReaderController> {
                         AppStyle.hGap12,
                         if (controller.externalSource != null)
                           Obx(() => IconButton(
-                                tooltip: '收藏'.i18n,
+                                tooltip: '收藏'.ui,
                                 onPressed:
                                     controller.externalSource!.toggleFavorite,
                                 icon: Icon(
@@ -581,7 +581,7 @@ class ComicReaderPage extends GetView<ComicReaderController> {
         padding: EdgeInsets.zero,
         children: [
           ListTile(
-            title: Text("吐槽(${controller.viewPoints.length})".i18n),
+            title: Text("吐槽(${controller.viewPoints.length})".ui),
           ),
           Padding(
             padding: AppStyle.edgeInsetsH12,
@@ -638,7 +638,7 @@ class ComicReaderPage extends GetView<ComicReaderController> {
               onPressed: () {
                 controller.showComment();
               },
-              child: Text("查看更多".i18n),
+              child: Text("查看更多".ui),
             ),
           ),
           AppStyle.vGap12,
@@ -654,15 +654,15 @@ class ComicReaderPage extends GetView<ComicReaderController> {
     switch (connectivityType) {
       case ConnectivityResult.bluetooth:
         icon = Remix.wifi_line;
-        name = "蓝牙".i18n;
+        name = "蓝牙".ui;
         break;
       case ConnectivityResult.ethernet:
         icon = Remix.computer_line;
-        name = "有线".i18n;
+        name = "有线".ui;
         break;
       case ConnectivityResult.mobile:
         icon = Remix.base_station_line;
-        name = "流量".i18n;
+        name = "流量".ui;
         break;
       case ConnectivityResult.wifi:
         icon = Remix.wifi_line;
@@ -674,11 +674,11 @@ class ComicReaderPage extends GetView<ComicReaderController> {
         break;
       case ConnectivityResult.none:
         icon = Remix.wifi_off_line;
-        name = "无网络".i18n;
+        name = "无网络".ui;
         break;
       case ConnectivityResult.other:
         icon = Remix.question_line;
-        name = "未知".i18n;
+        name = "未知".ui;
         break;
       default:
         break;
@@ -733,7 +733,7 @@ class ComicReaderPage extends GetView<ComicReaderController> {
           // ),
           // AppStyle.hGap4,
           Text(
-            "电量 $battery%".i18n,
+            "电量 $battery%".ui,
             style: const TextStyle(fontSize: 12, height: 1.0),
           ),
           AppStyle.hGap8,

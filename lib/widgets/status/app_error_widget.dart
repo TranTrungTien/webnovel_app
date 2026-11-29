@@ -32,7 +32,7 @@ class AppErrorWidget extends StatelessWidget {
                 repeat: false,
               ),
               Text(
-                "$errorMsg\r\n点击刷新".i18n,
+                "$errorMsg\r\n点击刷新".ui,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
@@ -48,9 +48,9 @@ class AppErrorWidget extends StatelessWidget {
                     onPressed: () {
                       Utils.copyText(
                           "$errorMsg\n${error?.stackTrace?.toString()}");
-                      SmartDialog.showToast("已复制详细信息".i18n);
+                      SmartDialog.showToast("已复制详细信息".ui);
                     },
-                    child: Text("复制详细信息".i18n),
+                    child: Text("复制详细信息".ui),
                   ),
                 ),
               ),

@@ -63,12 +63,12 @@ class SpecialDetailController extends BaseController {
     }
     final ids = detail.value?.unsubscribedIds(user.subscribedComicIds) ?? [];
     if (ids.isEmpty) {
-      SmartDialog.showToast("这个专题的漫画都已经订阅了".i18n);
+      SmartDialog.showToast("这个专题的漫画都已经订阅了".ui);
       return;
     }
     final confirmed = await DialogUtils.showAlertDialog(
-      "要订阅这个专题里还没订阅的 ${ids.length} 部漫画吗？".i18n,
-      title: "订阅全部".i18n,
+      "要订阅这个专题里还没订阅的 ${ids.length} 部漫画吗？".ui,
+      title: "订阅全部".ui,
     );
     if (!confirmed) return;
     await user.addSubscribe(ids, AppConstant.kTypeComic);

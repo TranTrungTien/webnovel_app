@@ -20,7 +20,13 @@ class WebViewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Obx(() => Text(controller.title.value.i18n)),
+        title: Obx(
+          () => Text(
+            controller.title.value == "加载中"
+                ? "加载中".ui
+                : controller.title.value.i18n,
+          ),
+        ),
       ),
       body: Stack(
         children: [

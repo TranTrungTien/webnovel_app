@@ -41,7 +41,7 @@ class Api {
       var decrypted = rsaKeypair.privateKey.decryptData(base64.decode(text));
       return decrypted;
     } catch (e) {
-      throw AppError('返回数据解密失败'.i18n);
+      throw AppError('返回数据解密失败'.ui);
     }
   }
 

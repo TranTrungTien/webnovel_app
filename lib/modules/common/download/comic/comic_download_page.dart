@@ -27,12 +27,12 @@ class ComicDownloadPage extends StatelessWidget {
               unselectedLabelColor:
                   Get.isDarkMode ? Colors.white70 : Colors.black87,
               tabs: [
-                Tab(text: "已完成".i18n),
+                Tab(text: "已完成".ui),
                 Obx(
                   () => Tab(
                       text: ComicDownloadService.instance.taskQueues.isEmpty
-                          ? "下载中".i18n
-                          : "下载中(${ComicDownloadService.instance.taskQueues.length})".i18n),
+                          ? "下载中".ui
+                          : "下载中(${ComicDownloadService.instance.taskQueues.length})".ui),
                 )
               ],
             ),

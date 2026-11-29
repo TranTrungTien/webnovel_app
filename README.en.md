@@ -4,7 +4,7 @@
 
 **An unofficial third-party client for Zaimanhua (再漫画, zaimanhua.com) on Android, iOS and Windows.**
 
-Read manga, light novels and news from Zaimanhua, with AI-assisted search, access to hidden titles, dual-page reading on foldables and tablets, and automatic daily check-in. The app interface is in Chinese (Simplified or Traditional).
+Read manga, light novels and news from Zaimanhua, with AI-assisted search, access to hidden titles, dual-page reading on foldables and tablets, and automatic daily check-in. The interface supports English, Vietnamese, Simplified Chinese, and Traditional Chinese; English is the default.
 
 | Home | Library: recent reads and unread updates | Me: checked in on launch |
 | :---: | :---: | :---: |
@@ -25,6 +25,7 @@ Read manga, light novels and news from Zaimanhua, with AI-assisted search, acces
 - **Check-in on launch**: once you are signed in, opening the app checks in for the day if you have not already, claims finished task rewards and shows the result in a notification. If the app stays in the background, reopen it to check in. The Me page shows today's status and lets you check in manually.
 - **Account**: task center, profile editing and a user level page. AI can take the Lv4→Lv5 quiz for you: it looks up the titles the questions mention, answers all 50 questions in a minute or two, and can wait for your review before submitting. Passing is not guaranteed; each device gets 5 attempts per day.
 - **Updates**: in-app updates are verified by SHA-256. On Windows, v2.2.0 and later replace the app folder automatically and roll back if anything fails.
+- **Interface languages**: English, Vietnamese, Simplified Chinese, Traditional Chinese (Taiwan wording), or follow the system. New installs default to English; server-provided titles and story content remain in their original language.
 
 ## Requirements
 
@@ -51,6 +52,7 @@ AI search sends only your description and the candidates' public information (ti
 ## Build from source
 
 - Use Flutter 3.47.2. On Windows, build from an ASCII-only path (a directory junction works), because non-ASCII paths break native builds.
+- For UI strings, use `.ui` and add English and Vietnamese entries to `lib/app/i18n_translations.dart`; use `.i18n` only for server content that needs Simplified/Traditional conversion.
 - AI search needs an OpenAI-compatible `/chat/completions` endpoint. Put `{"baseUrl": "https://example.com/v1", "apiKey": "...", "model": "..."}` in a JSON file outside the repository, run `dart run tools/ai/make_ai_defines.dart --in config.json --out ai_defines.json`, then build with `--dart-define-from-file=ai_defines.json`. CI reads the same JSON from the `ZAI_AI_CONFIG` secret. Without it, the AI toggle is hidden.
 - See the [full Chinese reference](README.md#开发) and the [roadmap](docs/ROADMAP.md) for details.
 

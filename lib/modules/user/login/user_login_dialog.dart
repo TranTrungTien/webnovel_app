@@ -23,7 +23,7 @@ class UserLoginDialog extends StatelessWidget {
           children: [
             ListTile(
               contentPadding: AppStyle.edgeInsetsL12,
-              title: Text("登录".i18n),
+              title: Text("登录".ui),
               trailing: IconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
@@ -37,8 +37,8 @@ class UserLoginDialog extends StatelessWidget {
                 autofocus: true,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  hintText: "请输入用户名/手机号".i18n,
-                  labelText: "用户名/手机号".i18n,
+                  hintText: "请输入用户名/手机号".ui,
+                  labelText: "用户名/手机号".ui,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   contentPadding: AppStyle.edgeInsetsH8,
                   border: OutlineInputBorder(),
@@ -53,8 +53,8 @@ class UserLoginDialog extends StatelessWidget {
                 obscureText: true,
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
-                  hintText: "请输入密码".i18n,
-                  labelText: "密码".i18n,
+                  hintText: "请输入密码".ui,
+                  labelText: "密码".ui,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   contentPadding: AppStyle.edgeInsetsH8,
                   border: OutlineInputBorder(),
@@ -88,7 +88,7 @@ class UserLoginDialog extends StatelessWidget {
                               color: Colors.white,
                             ),
                           )
-                        : Text("登录".i18n),
+                        : Text("登录".ui),
                   ),
                 ),
               ),

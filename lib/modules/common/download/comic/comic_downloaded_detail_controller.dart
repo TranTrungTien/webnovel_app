@@ -67,11 +67,11 @@ class ComicDownloadedDetailController extends GetxController {
   /// 开始/继续阅读
   void read() {
     if (info.volumes.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     if (info.volumes.first.chapters.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     //查找记录
@@ -101,7 +101,7 @@ class ComicDownloadedDetailController extends GetxController {
           isLongComic: info.isLongComic,
         );
       } else {
-        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".i18n);
+        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".ui);
         readStart();
       }
     } else {
@@ -178,7 +178,7 @@ class ComicDownloadedDetailController extends GetxController {
       ComicDownloadService.instance.deleteChapter(info.comicId, item.chapterId);
     }
     exitEditMode();
-    SmartDialog.showToast("删除成功".i18n);
+    SmartDialog.showToast("删除成功".ui);
     AppNavigator.closePage();
   }
 
@@ -197,11 +197,11 @@ class ComicDownloadedDetailController extends GetxController {
   void exportCbz() async {
     // [WEB_UI_PLACEHOLDER] Archive export requires native filesystem access.
     if (kIsWeb) {
-      SmartDialog.showToast('Web预览暂不支持导出'.i18n);
+      SmartDialog.showToast('Web预览暂不支持导出'.ui);
       return;
     }
     if (selectItems.isEmpty) {
-      SmartDialog.showToast('请先选择章节'.i18n);
+      SmartDialog.showToast('请先选择章节'.ui);
       return;
     }
     var chapters = <ComicDownloadInfo>[];
@@ -213,7 +213,7 @@ class ComicDownloadedDetailController extends GetxController {
       }
     }
     if (chapters.isEmpty) {
-      SmartDialog.showToast('没有可导出的章节'.i18n);
+      SmartDialog.showToast('没有可导出的章节'.ui);
       return;
     }
     var mobile = AppPlatformInfo.isAndroid || AppPlatformInfo.isIOS;
@@ -229,14 +229,14 @@ class ComicDownloadedDetailController extends GetxController {
       outputDir = picked;
     }
     try {
-      SmartDialog.showLoading(msg: '导出中...'.i18n);
+      SmartDialog.showLoading(msg: '导出中...'.ui);
       var files = await CbzExportService.exportChapters(
         chapters: chapters,
         outputDir: outputDir,
       );
       SmartDialog.dismiss(status: SmartStatus.loading);
       if (files.isEmpty) {
-        SmartDialog.showToast('没有可导出的章节'.i18n);
+        SmartDialog.showToast('没有可导出的章节'.ui);
         return;
       }
       exitEditMode();
@@ -248,7 +248,7 @@ class ComicDownloadedDetailController extends GetxController {
           ),
         );
       } else {
-        SmartDialog.showToast('已导出到：$outputDir'.i18n);
+        SmartDialog.showToast('已导出到：$outputDir'.ui);
       }
     } catch (e) {
       SmartDialog.dismiss(status: SmartStatus.loading);

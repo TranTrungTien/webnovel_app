@@ -13,11 +13,11 @@ class UserLoginController extends GetxController {
   var loadding = false.obs;
   void login() async {
     if (userNameController.text.isEmpty) {
-      SmartDialog.showToast("请输入用户名".i18n);
+      SmartDialog.showToast("请输入用户名".ui);
       return;
     }
     if (passwordController.text.isEmpty) {
-      SmartDialog.showToast("请输入密码".i18n);
+      SmartDialog.showToast("请输入密码".ui);
       return;
     }
     try {

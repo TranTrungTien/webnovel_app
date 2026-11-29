@@ -82,15 +82,15 @@ class _CommandPromptState extends State<_CommandPrompt> {
           enableSuggestions: false,
           enableIMEPersonalizedLearning: false,
           textInputAction: TextInputAction.done,
-          decoration: InputDecoration(hintText: '指令'.i18n),
+          decoration: InputDecoration(hintText: '指令'.ui),
           onSubmitted: (_) => submit(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('取消'.i18n),
+            child: Text('取消'.ui),
           ),
-          TextButton(onPressed: submit, child: Text('确定'.i18n)),
+          TextButton(onPressed: submit, child: Text('确定'.ui)),
         ],
       );
 }

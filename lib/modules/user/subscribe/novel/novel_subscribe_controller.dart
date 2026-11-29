@@ -12,7 +12,7 @@ class NovelSubscribeController
   NovelSubscribeController() {
     for (var item in List.generate(
         26, (index) => String.fromCharCode(index + 65).toLowerCase())) {
-      letters.addAll({item: "${item.toUpperCase()}开头".i18n});
+      letters.addAll({item: "${item.toUpperCase()}开头".ui});
     }
   }
   final UserRequest request = UserRequest();
@@ -20,14 +20,14 @@ class NovelSubscribeController
   var letter = "".obs;
 
   Map letters = {
-    "": "全部".i18n,
-    "number": "数字开头".i18n,
+    "": "全部".ui,
+    "number": "数字开头".ui,
   };
 
   Map<int, String> types = {
-    0: "全部订阅".i18n,
-    2: "已读".i18n,
-    1: "未读".i18n,
+    0: "全部订阅".ui,
+    2: "已读".ui,
+    1: "未读".ui,
   };
   var type = 0.obs;
 
@@ -37,10 +37,10 @@ class NovelSubscribeController
   /// * [2] 更新时间（新到旧）
   /// * [3] 更新时间（旧到新）
   Map<int, String> sorts = {
-    0: "订阅时间 ↓".i18n,
-    1: "订阅时间 ↑".i18n,
-    2: "更新时间 ↓".i18n,
-    3: "更新时间 ↑".i18n,
+    0: "订阅时间 ↓".ui,
+    1: "订阅时间 ↑".ui,
+    2: "更新时间 ↓".ui,
+    3: "更新时间 ↑".ui,
   };
   late var sort = AppSettingsService.instance.subscribeSort.value.obs;
 

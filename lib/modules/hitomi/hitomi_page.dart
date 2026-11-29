@@ -46,17 +46,17 @@ class _HitomiPageState extends State<HitomiPage> {
               height: MediaQuery.sizeOf(context).height * .65,
               child: Column(children: [
                 ListTile(
-                    title: Text('最近筛选'.i18n),
+                    title: Text('最近筛选'.ui),
                     trailing: TextButton(
                         onPressed: () async {
                           await filterHistory?.clear();
                           if (context.mounted) Navigator.pop(context);
                         },
-                        child: Text('清空'.i18n))),
+                        child: Text('清空'.ui))),
                 if (entries.isEmpty)
                   Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text('暂无记录'.i18n)),
+                      child: Text('暂无记录'.ui)),
                 Expanded(
                     child: ListView.builder(
                         itemCount: entries.length,
@@ -187,7 +187,7 @@ class _HitomiPageState extends State<HitomiPage> {
       }
     } catch (_) {
       if (mounted && token == generation) {
-        setState(() => error = '加载失败，请重试'.i18n);
+        setState(() => error = '加载失败，请重试'.ui);
       }
     } finally {
       if (mounted && token == generation) {
@@ -207,7 +207,7 @@ class _HitomiPageState extends State<HitomiPage> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('加载失败，请重试'.i18n)));
+            .showSnackBar(SnackBar(content: Text('加载失败，请重试'.ui)));
       }
     }
   }
@@ -255,7 +255,7 @@ class _HitomiPageState extends State<HitomiPage> {
   Widget saved(bool favorites) => FutureBuilder<HitomiLibrary>(
       future: library,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return Center(child: Text('加载失败，请重试'.i18n));
+        if (snapshot.hasError) return Center(child: Text('加载失败，请重试'.ui));
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -268,35 +268,35 @@ class _HitomiPageState extends State<HitomiPage> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-            title: Text('画廊'.i18n),
+            title: Text('画廊'.ui),
             actions: [
               IconButton(
-                  tooltip: '隐藏入口'.i18n,
+                  tooltip: '隐藏入口'.ui,
                   icon: const Icon(Icons.visibility_off_outlined),
                   onPressed: () async {
                     final hide = await showDialog<bool>(
                         context: context,
                         builder: (context) => AlertDialog(
-                                title: Text('隐藏入口'.i18n),
+                                title: Text('隐藏入口'.ui),
                                 content:
-                                    Text('收藏与阅读记录会保留，再次点击作者名十次并输入指令可开启。'.i18n),
+                                    Text('收藏与阅读记录会保留，再次点击作者名十次并输入指令可开启。'.ui),
                                 actions: [
                                   TextButton(
                                       onPressed: () =>
                                           Navigator.pop(context, false),
-                                      child: Text('取消'.i18n)),
+                                      child: Text('取消'.ui)),
                                   TextButton(
                                       onPressed: () =>
                                           Navigator.pop(context, true),
-                                      child: Text('隐藏'.i18n))
+                                      child: Text('隐藏'.ui))
                                 ]));
                     if (hide == true) widget.onHide();
                   })
             ],
             bottom: TabBar(tabs: [
-              Tab(text: '探索'.i18n),
-              Tab(text: '书架'.i18n),
-              Tab(text: '浏览记录'.i18n)
+              Tab(text: '探索'.ui),
+              Tab(text: '书架'.ui),
+              Tab(text: '浏览记录'.ui)
             ])),
         body: TabBarView(children: [
           LayoutBuilder(builder: (context, box) {
@@ -322,7 +322,7 @@ class _HitomiPageState extends State<HitomiPage> {
                           controller: query,
                           onSubmitted: (_) => load(),
                           decoration: InputDecoration(
-                              labelText: '标签、作品 ID 或链接'.i18n,
+                              labelText: '标签、作品 ID 或链接'.ui,
                               helperText: 'tag / artist:name / group:name',
                               suffixIcon: IconButton(
                                   onPressed: () => load(),
@@ -332,12 +332,12 @@ class _HitomiPageState extends State<HitomiPage> {
                           onPressed: chooseTags,
                           icon: const Icon(Icons.label_outline),
                           label:
-                              Text('${'分类标签'.i18n} (${selectedTags.length})'),
+                              Text('${'分类标签'.ui} (${selectedTags.length})'),
                         ),
                         TextButton.icon(
                             onPressed: recentFilters,
                             icon: const Icon(Icons.history),
-                            label: Text('最近筛选'.i18n))
+                            label: Text('最近筛选'.ui))
                       ]),
                       if (selectedTags.isNotEmpty)
                         Wrap(
@@ -392,7 +392,7 @@ class _HitomiPageState extends State<HitomiPage> {
                             language != 'chinese' ||
                             query.text.isNotEmpty)
                           IconButton(
-                              tooltip: '清除筛选'.i18n,
+                              tooltip: '清除筛选'.ui,
                               onPressed: () {
                                 query.clear();
                                 category = '';
@@ -409,7 +409,7 @@ class _HitomiPageState extends State<HitomiPage> {
                       if (!loading && galleries.isEmpty && error == null)
                         Padding(
                             padding: const EdgeInsets.all(24),
-                            child: Text('没有找到作品'.i18n)),
+                            child: Text('没有找到作品'.ui)),
                       grid(galleries),
                       if (loading)
                         const Padding(
@@ -458,15 +458,15 @@ class _SavedHitomiState extends State<_SavedHitomi> {
         DropdownButton<String>(
             isExpanded: true,
             value: tag,
-            hint: Text('全部标签'.i18n),
+            hint: Text('全部标签'.ui),
             items: [
-              DropdownMenuItem<String>(value: null, child: Text('全部标签'.i18n)),
+              DropdownMenuItem<String>(value: null, child: Text('全部标签'.ui)),
               ...tags.map((t) => DropdownMenuItem(
                   value: t, child: Text(t, overflow: TextOverflow.ellipsis)))
             ],
             onChanged: (value) => setState(() => tag = value)),
       if (items.isEmpty)
-        Padding(padding: const EdgeInsets.all(24), child: Text('暂无记录'.i18n)),
+        Padding(padding: const EdgeInsets.all(24), child: Text('暂无记录'.ui)),
       widget.grid(items),
     ]);
   }

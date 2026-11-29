@@ -24,7 +24,7 @@ class AddCommentPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("添加评论".i18n),
+        title: Text("添加评论".ui),
       ),
       body: ListView(
         padding: AppStyle.edgeInsetsA12,
@@ -44,7 +44,7 @@ class AddCommentPage extends StatelessWidget {
           TextField(
             controller: controller.textEditingController,
             decoration: InputDecoration(
-              hintText: "你想说点什么...".i18n,
+              hintText: "你想说点什么...".ui,
               border: OutlineInputBorder(),
             ),
             onSubmitted: (e) {
@@ -57,7 +57,7 @@ class AddCommentPage extends StatelessWidget {
           AppStyle.vGap12,
           ElevatedButton(
             onPressed: controller.submit,
-            child: Text("发布".i18n),
+            child: Text("发布".ui),
           ),
         ],
       ),

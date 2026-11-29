@@ -19,7 +19,7 @@ class ComicDetailRelatedPage extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
-            title: Text("作品相关".i18n),
+            title: Text("作品相关".ui),
             trailing: IconButton(
               onPressed: () {
                 AppNavigator.closePage();
@@ -36,12 +36,12 @@ class ComicDetailRelatedPage extends StatelessWidget {
               padding: AppStyle.edgeInsetsA12.copyWith(top: 0),
               children: [
                 ...related.authorComics.map(
-                  (e) => buildCard("${e.authorName}的其他作品".i18n, e.data, onTap: () {
+                  (e) => buildCard("${e.authorName}的其他作品".ui, e.data, onTap: () {
                     AppNavigator.toComicAuthorDetail(e.authorId);
                   }),
                 ),
-                buildCard("同类题材作品".i18n, related.themeComics),
-                buildCard("轻小说".i18n, related.novels, isComic: false),
+                buildCard("同类题材作品".ui, related.themeComics),
+                buildCard("轻小说".ui, related.novels, isComic: false),
               ],
             ),
           ),

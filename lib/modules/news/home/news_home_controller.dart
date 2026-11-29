@@ -46,7 +46,7 @@ class NewsHomeController extends GetxController
       error = false;
       update();
       var category = await request.category();
-      category.insert(0, NewsTagModel(id: 0, name: "最新".i18n));
+      category.insert(0, NewsTagModel(id: 0, name: "最新".ui));
       tabController = TabController(length: category.length, vsync: this);
 
       categores = category;

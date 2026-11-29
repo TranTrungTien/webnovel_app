@@ -34,14 +34,14 @@ class UserExamPage extends GetView<UserExamController> {
         },
         child: Scaffold(
           appBar: AppBar(
-            title: Text("AI 一键答题".i18n),
+            title: Text("AI 一键答题".ui),
             actions: [
               if (stage == UserExamStage.reviewing)
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.only(right: 16),
                     child: Text(
-                      "剩余 ${_clock(controller.secondsLeft.value)}".i18n,
+                      "剩余 ${_clock(controller.secondsLeft.value)}".ui,
                       style: TextStyle(
                         fontSize: 13,
                         color: controller.secondsLeft.value < 120
@@ -67,7 +67,7 @@ class UserExamPage extends GetView<UserExamController> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                     child: FilledButton(
                       onPressed: controller.confirmSubmit,
-                      child: Text("交卷".i18n),
+                      child: Text("交卷".ui),
                     ),
                   ),
                 )
@@ -98,13 +98,13 @@ class UserExamPage extends GetView<UserExamController> {
             ),
             const SizedBox(height: 20),
             Text(
-              controller.stageText.value.i18n,
+              controller.stageText.value.ui,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
             Text(
-              "通常需要一两分钟，请留在这个页面".i18n,
+              "通常需要一两分钟，请留在这个页面".ui,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey),
             ),
@@ -128,8 +128,8 @@ class UserExamPage extends GetView<UserExamController> {
       header: _notice(
         context,
         unsure > 0
-            ? "AI 已作答完毕，其中 $unsure 题把握较低（橘框标示），可以点选项修改后再交卷。".i18n
-            : "AI 已作答完毕，可以点选项修改后再交卷。".i18n,
+            ? "AI 已作答完毕，其中 $unsure 题把握较低（橘框标示），可以点选项修改后再交卷。".ui
+            : "AI 已作答完毕，可以点选项修改后再交卷。".ui,
       ),
     );
   }
@@ -150,7 +150,7 @@ class UserExamPage extends GetView<UserExamController> {
       child: Column(
         children: [
           Text(
-            "${formatScore(result.score)} 分".i18n,
+            "${formatScore(result.score)} 分".ui,
             style: theme.textTheme.displaySmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: color,
@@ -159,8 +159,8 @@ class UserExamPage extends GetView<UserExamController> {
           const SizedBox(height: 8),
           Text(
             result.passed
-                ? "恭喜过关，获得晋升 Lv5 的资格！".i18n
-                : "这次没有超过 60 分，换一份考卷再试一次吧。".i18n,
+                ? "恭喜过关，获得晋升 Lv5 的资格！".ui
+                : "这次没有超过 60 分，换一份考卷再试一次吧。".ui,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleSmall,
           ),
@@ -169,13 +169,13 @@ class UserExamPage extends GetView<UserExamController> {
             FilledButton(
               onPressed: left > 0 ? controller.run : null,
               child: Text(
-                left > 0 ? "再试一次（今天还能用 $left 次）".i18n : "今天的次数已用完".i18n,
+                left > 0 ? "再试一次（今天还能用 $left 次）".ui : "今天的次数已用完".ui,
               ),
             ),
           ],
           const SizedBox(height: 10),
           Text(
-            "下面是 AI 这次的作答（官方不公布正确答案）".i18n,
+            "下面是 AI 这次的作答（官方不公布正确答案）".ui,
             style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey),
           ),
         ],
@@ -197,7 +197,7 @@ class UserExamPage extends GetView<UserExamController> {
             const Icon(Icons.error_outline, size: 44, color: Colors.orange),
             const SizedBox(height: 16),
             Text(
-              controller.errorText.value.i18n,
+              controller.errorText.value.ui,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall,
             ),
@@ -205,17 +205,17 @@ class UserExamPage extends GetView<UserExamController> {
             if (controller.canResubmit)
               FilledButton(
                 onPressed: controller.submit,
-                child: Text("重新交卷".i18n),
+                child: Text("重新交卷".ui),
               )
             else if (left > 0)
               FilledButton(
                 onPressed: controller.run,
-                child: Text("重新开始（今天还能用 $left 次）".i18n),
+                child: Text("重新开始（今天还能用 $left 次）".ui),
               ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: controller.confirmLeave,
-              child: Text("返回".i18n),
+              child: Text("返回".ui),
             ),
           ],
         ),
@@ -301,17 +301,15 @@ class UserExamPage extends GetView<UserExamController> {
                 style: TextStyle(fontWeight: FontWeight.w700, color: primary),
               ),
               const SizedBox(width: 8),
-              _tag(context, difficultyLabel(question.difficulty).i18n),
+              _tag(context, difficultyLabel(question.difficulty).ui),
               if (question.multiple) ...[
                 const SizedBox(width: 6),
-                _tag(context, "多选".i18n),
+                _tag(context, "多选".ui),
               ],
               const Spacer(),
               if (answer != null)
                 Text(
-                  edited
-                      ? "已修改".i18n
-                      : "把握 ${(confidence * 100).round()}%".i18n,
+                  edited ? "已修改".ui : "把握 ${(confidence * 100).round()}%".ui,
                   style: TextStyle(fontSize: 12, color: badgeColor),
                 ),
             ],

@@ -67,7 +67,7 @@ class NewsSubscribeView extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
                               Text(
-                                "收藏于${Utils.formatTimestamp(item.subTime.toInt())}".i18n,
+                                "收藏于${Utils.formatTimestamp(item.subTime.toInt())}".ui,
                                 style: const TextStyle(
                                     color: Colors.grey, fontSize: 12),
                               ),

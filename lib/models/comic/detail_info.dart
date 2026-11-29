@@ -141,13 +141,13 @@ class ComicDetailInfo {
     }
     volumes.add(
       ComicDetailVolume(
-          title: isHide ? "神隐".i18n : "连载".i18n,
+          title: isHide ? "神隐".ui : "连载".ui,
           chapters: RxList<ComicDetailChapterItem>(serialItems)),
     );
     if (aloneItems.isNotEmpty) {
       volumes.add(
         ComicDetailVolume(
-            title: isHide ? "神隐-单行本".i18n : "单行本".i18n,
+            title: isHide ? "神隐-单行本".ui : "单行本".ui,
             chapters: RxList<ComicDetailChapterItem>(aloneItems)),
       );
     }

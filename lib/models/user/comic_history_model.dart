@@ -31,7 +31,7 @@ class UserComicHistoryModel {
         viewingTime: _asInt(json['viewing_time']) ?? 0,
         comicName: asT<String?>(json['comic_name']) ??
             asT<String?>(json['title']) ??
-            "未知漫画".i18n,
+            "未知漫画".ui,
         cover: asT<String?>(json['cover']) ?? "",
         chapterName: asT<String?>(json['chapter_name']) ?? "-",
       );

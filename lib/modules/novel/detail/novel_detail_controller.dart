@@ -108,7 +108,7 @@ class NovelDetailControler extends BaseController {
       detail.value.volume.value =
           result.map((e) => NovelDetailVolume.fromJson(e)).toList();
     } catch (e) {
-      SmartDialog.showToast("无法读取小说章节:$e".i18n);
+      SmartDialog.showToast("无法读取小说章节:$e".ui);
     }
   }
 
@@ -162,11 +162,11 @@ class NovelDetailControler extends BaseController {
   /// 开始/继续阅读
   void read() {
     if (detail.value.volume.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     if (detail.value.volume.first.chapters.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     //查找记录
@@ -195,7 +195,7 @@ class NovelDetailControler extends BaseController {
           chapters: chapters,
         );
       } else {
-        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".i18n);
+        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".ui);
         readStart();
       }
     } else {

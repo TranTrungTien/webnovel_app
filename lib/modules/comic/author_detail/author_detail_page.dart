@@ -37,7 +37,7 @@ class ComicAuthorDetailPage extends StatelessWidget {
                 height: 32,
               ),
               AppStyle.hGap8,
-              Text(controller.detail.value?.nickname ?? "作者".i18n),
+              Text(controller.detail.value?.nickname ?? "作者".ui),
             ],
           ),
         ),
@@ -45,7 +45,7 @@ class ComicAuthorDetailPage extends StatelessWidget {
           TextButton.icon(
             onPressed: controller.subscribeAll,
             icon: const Icon(Remix.heart_line),
-            label: Text("全部订阅".i18n),
+            label: Text("全部订阅".ui),
           ),
         ],
       ),

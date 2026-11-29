@@ -22,6 +22,8 @@ class LocalStorageService extends GetxService {
   /// * [0] 跟随系统
   /// * [1] 简体中文
   /// * [2] 繁体中文
+  /// * [3] English
+  /// * [4] Tiếng Việt
   static const String kAppLanguage = "AppLanguage";
 
   /// 首次运行

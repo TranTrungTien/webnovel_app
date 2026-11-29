@@ -37,7 +37,7 @@ class ComicRecommendView extends StatelessWidget {
             return buildCard(
               context,
               child: buildTreeColumnGridView(item.data),
-              title: '我的书架'.i18n,
+              title: '我的书架'.ui,
               action: buildShowMore(onTap: controller.toMySubscribe),
             );
           }
@@ -144,7 +144,7 @@ class ComicRecommendView extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            "查看更多".i18n,
+            "查看更多".ui,
             style: TextStyle(fontSize: 14, color: Colors.grey),
           ),
           Icon(Icons.chevron_right, size: 18, color: Colors.grey),
@@ -154,7 +154,7 @@ class ComicRecommendView extends StatelessWidget {
   }
 
   Widget buildRefresh({required Future Function() onRefresh}) {
-    return RefreshUntilWidget(onRefresh: onRefresh, text: "换一批".i18n);
+    return RefreshUntilWidget(onRefresh: onRefresh, text: "换一批".ui);
   }
 
   Widget buildBanner(ComicRecommendModel item) {

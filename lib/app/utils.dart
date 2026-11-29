@@ -78,16 +78,16 @@ class Utils {
     var dt = DateTime.fromMillisecondsSinceEpoch(ts * 1000);
     var diff = DateTime.now().difference(dt);
     if (diff.isNegative || diff.inMinutes < 1) {
-      return "刚刚".i18n;
+      return "刚刚".ui;
     }
     if (diff.inMinutes < 60) {
-      return "${diff.inMinutes}分钟前".i18n;
+      return "${diff.inMinutes}分钟前".ui;
     }
     if (diff.inHours < 24) {
-      return "${diff.inHours}小时前".i18n;
+      return "${diff.inHours}小时前".ui;
     }
     if (diff.inDays < 30) {
-      return "${diff.inDays}天前".i18n;
+      return "${diff.inDays}天前".ui;
     }
     return formatTimestampToDate(ts);
   }
@@ -100,12 +100,12 @@ class Utils {
     if (dt.year == dtNow.year &&
         dt.month == dtNow.month &&
         dt.day == dtNow.day) {
-      return "今天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".i18n;
+      return "今天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".ui;
     }
     if (dt.year == dtNow.year &&
         dt.month == dtNow.month &&
         dt.day == dtNow.day - 1) {
-      return "昨天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".i18n;
+      return "昨天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".ui;
     }
 
     if (dt.year == dtNow.year) {
@@ -126,7 +126,7 @@ class Utils {
       if (status.isGranted) {
         return true;
       } else {
-        SmartDialog.showToast("请授予相册权限".i18n);
+        SmartDialog.showToast("请授予相册权限".ui);
         return false;
       }
     } catch (e) {
@@ -138,7 +138,7 @@ class Utils {
   static void saveImage(String url) async {
     // [WEB_UI_PLACEHOLDER] Browser preview does not write to device storage.
     if (kIsWeb) {
-      SmartDialog.showToast("Web预览暂不支持保存图片".i18n);
+      SmartDialog.showToast("Web预览暂不支持保存图片".ui);
       return;
     }
     if (AppPlatformInfo.isIOS && !await Utils.checkPhotoPermission()) {
@@ -154,7 +154,7 @@ class Utils {
       }
 
       if (data == null) {
-        SmartDialog.showToast("图片保存失败".i18n);
+        SmartDialog.showToast("图片保存失败".ui);
         return;
       }
       if (AppPlatformInfo.isMacOS ||
@@ -171,10 +171,10 @@ class Utils {
           isReturnPathOfIOS: true,
         );
         Log.d(result.toString());
-        SmartDialog.showToast("保存成功".i18n);
+        SmartDialog.showToast("保存成功".ui);
       }
     } catch (e) {
-      SmartDialog.showToast("保存失败".i18n);
+      SmartDialog.showToast("保存失败".ui);
     }
   }
 
@@ -211,7 +211,7 @@ class Utils {
         children: [
           ListTile(
             leading: const Icon(Icons.copy),
-            title: Text("复制链接".i18n),
+            title: Text("复制链接".ui),
             onTap: () {
               Get.back();
               Utils.copyText(url);
@@ -221,7 +221,7 @@ class Utils {
             visible: content.isNotEmpty,
             child: ListTile(
               leading: const Icon(Icons.copy),
-              title: Text("复制标题与链接".i18n),
+              title: Text("复制标题与链接".ui),
               onTap: () {
                 Get.back();
                 Utils.copyText("$content\n$url");
@@ -230,7 +230,7 @@ class Utils {
           ),
           ListTile(
             leading: const Icon(Icons.public),
-            title: Text("浏览器打开".i18n),
+            title: Text("浏览器打开".ui),
             onTap: () {
               Get.back();
               launchUrlString(url, mode: LaunchMode.externalApplication);
@@ -238,7 +238,7 @@ class Utils {
           ),
           ListTile(
             leading: const Icon(Icons.share),
-            title: Text("系统分享".i18n),
+            title: Text("系统分享".ui),
             onTap: () {
               Get.back();
               SharePlus.instance.share(
@@ -264,7 +264,7 @@ class Utils {
         Get.dialog(
           AlertDialog(
             title: Text(
-              "发现新版本 ${versionInfo.version}".i18n,
+              "发现新版本 ${versionInfo.version}".ui,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 18),
             ),
@@ -282,7 +282,7 @@ class Utils {
                       onPressed: () {
                         Get.back();
                       },
-                      child: Text("取消".i18n),
+                      child: Text("取消".ui),
                     ),
                   ),
                   AppStyle.hGap12,
@@ -295,7 +295,7 @@ class Utils {
                         Get.back();
                         AppUpdateService.download(versionInfo);
                       },
-                      child: Text("更新".i18n),
+                      child: Text("更新".ui),
                     ),
                   ),
                 ],
@@ -305,13 +305,13 @@ class Utils {
         );
       } else {
         if (showMsg) {
-          SmartDialog.showToast("当前已经是最新版本了".i18n);
+          SmartDialog.showToast("当前已经是最新版本了".ui);
         }
       }
     } catch (e) {
       Log.logPrint(e);
       if (showMsg) {
-        SmartDialog.showToast("检查更新失败".i18n);
+        SmartDialog.showToast("检查更新失败".ui);
       }
     }
   }
@@ -320,7 +320,7 @@ class Utils {
   static void copyText(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      SmartDialog.showToast("已复制到剪切板".i18n);
+      SmartDialog.showToast("已复制到剪切板".ui);
     } catch (e) {
       SmartDialog.showToast(e.toString());
     }

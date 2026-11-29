@@ -32,8 +32,8 @@ class UserHistoryPage extends StatelessWidget {
             unselectedLabelColor:
                 Get.isDarkMode ? Colors.white70 : Colors.black87,
             tabs: [
-              Tab(text: "漫画记录".i18n),
-              Tab(text: "小说记录".i18n),
+              Tab(text: "漫画记录".ui),
+              Tab(text: "小说记录".ui),
             ],
           ),
         ),

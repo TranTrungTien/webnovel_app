@@ -7,9 +7,9 @@ import 'package:zai_x/app/i18n.dart';
 class ComicLatestController extends BasePageController<ComicUpdateItemModel> {
   final ComicRequest request = ComicRequest();
   Map types = {
-    "全部漫画".i18n: 100,
-    "原创漫画".i18n: 1,
-    "译制漫画".i18n: 0,
+    "全部漫画".ui: 100,
+    "原创漫画".ui: 1,
+    "译制漫画".ui: 0,
   };
   var type = 100.obs;
 

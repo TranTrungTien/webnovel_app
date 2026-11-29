@@ -142,7 +142,7 @@ class ComicRecommendController extends BasePageController<ComicRecommendModel> {
       //专题合集=18
       AppNavigator.toSpecialList();
     } else {
-      SmartDialog.showToast("未知类型，无法跳转".i18n);
+      SmartDialog.showToast("未知类型，无法跳转".ui);
     }
   }
 

@@ -58,11 +58,11 @@ class DialogUtils {
         actions: [
           TextButton(
             onPressed: (() => Get.back(result: false)),
-            child: Text(cancel.isEmpty ? "取消".i18n : cancel),
+            child: Text(cancel.isEmpty ? "取消".ui : cancel),
           ),
           TextButton(
             onPressed: (() => Get.back(result: true)),
-            child: Text(confirm.isEmpty ? "确定".i18n : confirm),
+            child: Text(confirm.isEmpty ? "确定".ui : confirm),
           ),
           ...?actions,
         ],
@@ -88,7 +88,7 @@ class DialogUtils {
         actions: [
           TextButton(
             onPressed: (() => Get.back(result: true)),
-            child: Text(confirm.isEmpty ? "确定".i18n : confirm),
+            child: Text(confirm.isEmpty ? "确定".ui : confirm),
           ),
         ],
       ),
@@ -130,13 +130,13 @@ class DialogUtils {
         actions: [
           TextButton(
             onPressed: Get.back,
-            child: Text("取消".i18n),
+            child: Text("取消".ui),
           ),
           TextButton(
             onPressed: () {
               Get.back(result: textEditingController.text);
             },
-            child: Text("确定".i18n),
+            child: Text("确定".ui),
           ),
         ],
       ),
@@ -183,9 +183,9 @@ class DialogUtils {
     showAlertDialog(
       text.i18n,
       selectable: true,
-      title: "免责声明".i18n,
-      confirm: "已阅读并同意".i18n,
-      cancel: "退出".i18n,
+      title: "免责声明".ui,
+      confirm: "已阅读并同意".ui,
+      cancel: "退出".ui,
       barrierDismissible: false,
     ).then((value) {
       if (!value) {
@@ -291,7 +291,7 @@ class DialogUtils {
                   Utils.saveImage(images[index.value]);
                 },
                 icon: const Icon(Icons.save),
-                label: Text("保存".i18n),
+                label: Text("保存".ui),
               ),
             ),
           ],

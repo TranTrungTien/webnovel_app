@@ -143,7 +143,7 @@ class DMZJApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: '再漫画X'.i18n,
+      title: '再漫画X'.ui,
       scrollBehavior: AppScrollBehavior(),
       theme: AppStyle.lightTheme,
       darkTheme: AppStyle.darkTheme,
@@ -161,11 +161,14 @@ class DMZJApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      // Material/Cupertino 内建文案(如「查看许可」「关闭」)跟随界面语言设置
-      locale: AppI18n.useTraditional
-          ? const Locale("zh", "TW")
-          : const Locale("zh", "CN"),
-      supportedLocales: const [Locale("zh", "CN"), Locale("zh", "TW")],
+      // Material/Cupertino 文案跟随应用语言设置
+      locale: AppI18n.locale,
+      supportedLocales: const [
+        Locale("en"),
+        Locale("vi"),
+        Locale("zh", "CN"),
+        Locale("zh", "TW"),
+      ],
       getPages: AppPages.routes,
       debugShowCheckedModeBanner: false,
       navigatorObservers: [FlutterSmartDialog.observer],

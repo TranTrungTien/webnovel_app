@@ -85,12 +85,12 @@ class NovelSubscribeView extends StatelessWidget {
                       TextButton.icon(
                         onPressed: controller.cancelSub,
                         icon: const Icon(Icons.favorite_border),
-                        label: Text("取消订阅".i18n),
+                        label: Text("取消订阅".ui),
                       ),
                       TextButton.icon(
                         onPressed: controller.cancelEdit,
                         icon: const Icon(Icons.cancel_outlined),
-                        label: Text("取消".i18n),
+                        label: Text("取消".ui),
                       ),
                     ],
                   ),
@@ -176,7 +176,7 @@ class NovelSubscribeView extends StatelessWidget {
                           padding:
                               AppStyle.edgeInsetsH8.copyWith(top: 2, bottom: 2),
                           child: Text(
-                            "新".i18n,
+                            "新".ui,
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.white,
@@ -204,7 +204,7 @@ class NovelSubscribeView extends StatelessWidget {
               Padding(
                 padding: AppStyle.edgeInsetsH4,
                 child: Text(
-                  "更新 ${item.lastUpdateChapterName}".i18n,
+                  "更新 ${item.lastUpdateChapterName}".ui,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

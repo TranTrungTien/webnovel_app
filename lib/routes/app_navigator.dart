@@ -92,7 +92,7 @@ class AppNavigator {
   }) {
     final resolvedUrl = NewsLinkResolver.resolve(url: url, newsId: newsId);
     if (resolvedUrl == null) {
-      SmartDialog.showToast("无法打开此链接：$url".i18n);
+      SmartDialog.showToast("无法打开此链接：$url".ui);
       return;
     }
     //https://news.dmzj.com/article/77288.html
@@ -114,7 +114,7 @@ class AppNavigator {
 
   /// 打开小说详情
   static void toNovelDetail(int id) {
-    Log.w("打开小说:$id".i18n);
+    Log.w("打开小说:$id".ui);
     toContentPage(RoutePath.kNovelDetail, arg: id);
   }
 

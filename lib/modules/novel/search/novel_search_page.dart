@@ -30,8 +30,8 @@ class NovelSearchPage extends StatelessWidget {
               autofocus: true,
               decoration: InputDecoration(
                 hintText: controller.ai.enabled.value
-                    ? "用一句话描述想看的轻小说".i18n
-                    : "搜索轻小说".i18n,
+                    ? "用一句话描述想看的轻小说".ui
+                    : "搜索轻小说".ui,
                 contentPadding: AppStyle.edgeInsetsH12,
                 border: const OutlineInputBorder(),
                 prefixIcon: SizedBox(

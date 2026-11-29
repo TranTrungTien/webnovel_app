@@ -64,10 +64,10 @@ class NovelHistoryView extends StatelessWidget {
                   ),
                   AppStyle.vGap4,
                   Text(
-                      "看到${item.volumeName} ${item.chapterName} ${item.record}页".i18n,
+                      "看到${item.volumeName} ${item.chapterName} ${item.record}页".ui,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                   AppStyle.vGap4,
-                  Text("观看于${Utils.formatTimestamp(item.viewingTime ?? 0)}".i18n,
+                  Text("观看于${Utils.formatTimestamp(item.viewingTime ?? 0)}".ui,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                 ],
               ),

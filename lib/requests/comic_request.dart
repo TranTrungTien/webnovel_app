@@ -73,7 +73,7 @@ class ComicRequest {
     }
     return ComicRecommendModel(
       categoryId: 49,
-      title: "我的订阅".i18n,
+      title: "我的订阅".ui,
       sort: 0,
       data: list,
     );
@@ -238,7 +238,7 @@ class ComicRequest {
     //   queryParameters: {"source": 1},
     //   checkCode: true,
     // );
-    Map<int, String> map = {0: "全部分类".i18n};
+    Map<int, String> map = {0: "全部分类".ui};
     return map;
   }
 
@@ -312,7 +312,7 @@ class ComicRequest {
       } catch (e) {
         errorMsg += "\n${priorityV1 ? "V4" : "V1"}：$e";
         throw AppError(
-            "ComicID:$comicId\n无法读取漫画信息，可能需要登录或有等级限制\n$errorMsg".i18n);
+            "ComicID:$comicId\n无法读取漫画信息，可能需要登录或有等级限制\n$errorMsg".ui);
       }
     }
     return info;
@@ -363,7 +363,7 @@ class ComicRequest {
       throw AppError(data["msg"]);
     }
     if (data["data"]?["info"]?["id"] == null) {
-      throw AppError("无法读取漫画信息".i18n);
+      throw AppError("无法读取漫画信息".ui);
     }
     return ComicDetailV1Model.fromJson(data["data"]);
   }
@@ -445,14 +445,14 @@ class ComicRequest {
       return ComicChapterDetail.fromWebApi(v1);
     } catch (e) {
       Log.logPrint(e);
-      throw AppError("ComicID:$comicId ChapterID:$chapterId\n无法读取章节信息".i18n);
+      throw AppError("ComicID:$comicId ChapterID:$chapterId\n无法读取章节信息".ui);
     }
   }
 
   /// 章节没有阅读权限时的说明
   static String chapterLockedMessage(bool logined) => logined
-      ? "目前的账号还不能阅读这一话，可能是等级不足或作品暂未开放阅读".i18n
-      : "这一话需要登录后才能阅读；登录后仍无法阅读，可能是等级不足或作品暂未开放".i18n;
+      ? "目前的账号还不能阅读这一话，可能是等级不足或作品暂未开放阅读".ui
+      : "这一话需要登录后才能阅读；登录后仍无法阅读，可能是等级不足或作品暂未开放".ui;
 
   /// 章节详情-V4
   ///

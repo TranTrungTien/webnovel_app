@@ -32,7 +32,7 @@ class SpecialListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("专题合集".i18n)),
+      appBar: AppBar(title: Text("专题合集".ui)),
       body: LayoutBuilder(
         builder: (context, constraints) => PageGridView(
           pageController: controller,

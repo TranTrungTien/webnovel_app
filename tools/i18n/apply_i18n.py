@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# codemod：给 lib 下含中文的字串字面量补上 .i18n 后缀，并补 import。
-# 幂等：已带 .i18n 的不重复处理。跳过注释、生成档、受保护字面量。
+# codemod：给 lib 下含中文的 UI 字串字面量补上 .ui 后缀，并补 import。
+# 幂等：已带 .ui 的不重复处理。跳过注释、生成档、受保护字面量。
 # 用法：python tools/i18n/apply_i18n.py
 import pathlib
 import re
@@ -15,7 +15,7 @@ PROTECTED = {'连载中', '漫画不存在'}
 IMPORT_LINE = "import 'package:zai_x/app/i18n.dart';"
 
 def process_line(line, state):
-    """返回 (新行, state, 是否改动)。逐字扫描，跳过注释；对代码区的中文字串补 .i18n。"""
+    """返回 (新行, state, 是否改动)。逐字扫描，跳过注释；对 UI 中文字串补 .ui。"""
     out = []
     i, n = 0, len(line)
     changed = False
@@ -49,11 +49,11 @@ def process_line(line, state):
                 return ''.join(out), state, changed
             raw = ''.join(body)
             literal = line[i:j + 1]
-            rest = line[j + 1:j + 6]
+            rest = line[j + 1:j + 6].lstrip()
             if (CJK.search(raw) and raw not in PROTECTED
-                    and not rest.startswith('.i18n')
+                    and not (rest.startswith('.i18n') or rest.startswith('.ui'))
                     and not (i >= 1 and line[i - 1] == 'r')):
-                out.append(literal + '.i18n')
+                out.append(literal + '.ui')
                 changed = True
             else:
                 out.append(literal)

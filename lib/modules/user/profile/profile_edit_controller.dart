@@ -34,7 +34,7 @@ class ProfileEditController extends BaseController {
   Future<void> load() async {
     if (!UserService.instance.logined.value) {
       pageError.value = true;
-      errorMsg.value = "请先登录".i18n;
+      errorMsg.value = "请先登录".ui;
       pageLoadding.value = false;
       return;
     }
@@ -63,7 +63,7 @@ class ProfileEditController extends BaseController {
     try {
       SmartDialog.showLoading();
       await request.editPersonalInfo({field: value});
-      SmartDialog.showToast("已保存".i18n);
+      SmartDialog.showToast("已保存".ui);
       await load();
       UserService.instance.refreshProfile();
     } catch (e) {
@@ -75,7 +75,7 @@ class ProfileEditController extends BaseController {
 
   Future<void> editDescription() async {
     var text = await _inputDialog(
-      title: "个性签名".i18n,
+      title: "个性签名".ui,
       initial: description.value,
       maxLength: 50,
     );
@@ -85,7 +85,7 @@ class ProfileEditController extends BaseController {
 
   Future<void> editAddress() async {
     var text = await _inputDialog(
-      title: "所在地".i18n,
+      title: "所在地".ui,
       initial: address.value,
       maxLength: 30,
     );
@@ -96,12 +96,16 @@ class ProfileEditController extends BaseController {
   Future<void> editSex() async {
     var value = await Get.dialog<int>(
       SimpleDialog(
-        title: Text("性别".i18n),
+        title: Text("性别".ui),
         children: [
-          for (var item in const [[0, '保密'], [1, '男'], [2, '女']])
+          for (var item in const [
+            [0, '保密'],
+            [1, '男'],
+            [2, '女']
+          ])
             SimpleDialogOption(
               onPressed: () => Get.back(result: item[0] as int),
-              child: Text((item[1] as String).i18n),
+              child: Text((item[1] as String).ui),
             ),
         ],
       ),
@@ -128,11 +132,11 @@ class ProfileEditController extends BaseController {
   /// 昵称：先问官方能不能改，再检查有没有被占用
   Future<void> editNickname() async {
     if (!canModifyName.value) {
-      SmartDialog.showToast("官方目前不允许修改昵称".i18n);
+      SmartDialog.showToast("官方目前不允许修改昵称".ui);
       return;
     }
     var text = await _inputDialog(
-      title: "昵称".i18n,
+      title: "昵称".ui,
       initial: nickname.value,
       maxLength: 20,
     );
@@ -140,11 +144,11 @@ class ProfileEditController extends BaseController {
     try {
       SmartDialog.showLoading();
       if (!await request.checkNickName(text)) {
-        SmartDialog.showToast("这个昵称不能用".i18n);
+        SmartDialog.showToast("这个昵称不能用".ui);
         return;
       }
       await request.modifyNickName(text);
-      SmartDialog.showToast("已保存".i18n);
+      SmartDialog.showToast("已保存".ui);
       await load();
       UserService.instance.refreshProfile();
     } catch (e) {
@@ -171,11 +175,11 @@ class ProfileEditController extends BaseController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text("取消".i18n),
+            child: Text("取消".ui),
           ),
           TextButton(
             onPressed: () => Get.back(result: controller.text.trim()),
-            child: Text("保存".i18n),
+            child: Text("保存".ui),
           ),
         ],
       ),

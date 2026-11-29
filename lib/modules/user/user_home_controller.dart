@@ -28,8 +28,8 @@ class UserHomeController extends GetxController {
   /// 退出登录
   void logout() async {
     var result = await DialogUtils.showAlertDialog(
-      "确定要退出登录吗？".i18n,
-      title: "退出登录".i18n,
+      "确定要退出登录吗？".ui,
+      title: "退出登录".ui,
     );
     if (result) {
       UserService.instance.logout();
@@ -60,7 +60,7 @@ class UserHomeController extends GetxController {
           ),
         ),
       ),
-      applicationName: "再漫画X".i18n,
+      applicationName: "再漫画X".ui,
       applicationVersion: "Ver ${Utils.packageInfo.version}",
       children: [
         AuthorUnlock(

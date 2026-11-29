@@ -584,15 +584,15 @@ class NovelReaderPage extends GetView<NovelReaderController> {
     switch (connectivityType) {
       case ConnectivityResult.bluetooth:
         icon = Remix.wifi_line;
-        name = "蓝牙".i18n;
+        name = "蓝牙".ui;
         break;
       case ConnectivityResult.ethernet:
         icon = Remix.computer_line;
-        name = "有线".i18n;
+        name = "有线".ui;
         break;
       case ConnectivityResult.mobile:
         icon = Remix.base_station_line;
-        name = "流量".i18n;
+        name = "流量".ui;
         break;
       case ConnectivityResult.wifi:
         icon = Remix.wifi_line;
@@ -604,11 +604,11 @@ class NovelReaderPage extends GetView<NovelReaderController> {
         break;
       case ConnectivityResult.none:
         icon = Remix.wifi_off_line;
-        name = "无网络".i18n;
+        name = "无网络".ui;
         break;
       case ConnectivityResult.other:
         icon = Remix.question_line;
-        name = "未知".i18n;
+        name = "未知".ui;
         break;
       default:
     }
@@ -656,7 +656,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
         children: [
           //Icon(icon, size: 12, color: color.withValues(alpha: .6)),
           Text(
-            "电量 $battery%".i18n,
+            "电量 $battery%".ui,
             style: TextStyle(
                 fontSize: 12, height: 1.0, color: color.withValues(alpha: .6)),
           ),

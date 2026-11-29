@@ -27,7 +27,7 @@ class NovelDetailPage extends StatelessWidget {
         title: Obx(
           () => Text(
             controller.detail.value.name.isEmpty
-                ? "小说详情".i18n
+                ? "小说详情".ui
                 : controller.detail.value.name,
           ),
         ),
@@ -58,7 +58,7 @@ class NovelDetailPage extends StatelessWidget {
                             ListTile(
                               contentPadding: EdgeInsets.zero,
                               title: Text(
-                                "上次看到：${controller.history.value?.volumeName ?? ".i18n"} ${controller.history.value?.chapterName ?? ""}",
+                                "上次看到：${controller.history.value?.volumeName ?? ".ui"} ${controller.history.value?.chapterName ?? ""}",
                                 style: Get.textTheme.titleSmall,
                               ),
                               trailing: const Icon(Icons.chevron_right),
@@ -120,7 +120,7 @@ class NovelDetailPage extends StatelessWidget {
                           : Remix.heart_line,
                       size: 20,
                     ),
-                    label: Text(controller.subscribeStatus.value ? "取消".i18n : "订阅".i18n),
+                    label: Text(controller.subscribeStatus.value ? "取消".ui : "订阅".ui),
                   ),
                 ),
               ),
@@ -134,7 +134,7 @@ class NovelDetailPage extends StatelessWidget {
                     Remix.chat_2_line,
                     size: 20,
                   ),
-                  label: Text("评论".i18n),
+                  label: Text("评论".ui),
                 ),
               ),
               Expanded(
@@ -147,7 +147,7 @@ class NovelDetailPage extends StatelessWidget {
                     Remix.download_line,
                     size: 20,
                   ),
-                  label: Text("下载".i18n),
+                  label: Text("下载".ui),
                 ),
               ),
             ],
@@ -212,11 +212,11 @@ class NovelDetailPage extends StatelessWidget {
                     iconData: Remix.hashtag,
                   ),
                   _buildInfo(
-                    title: "人气 ${controller.detail.value.hotHits}".i18n,
+                    title: "人气 ${controller.detail.value.hotHits}".ui,
                     iconData: Remix.fire_line,
                   ),
                   _buildInfo(
-                    title: "订阅 ${controller.detail.value.subscribeNum}".i18n,
+                    title: "订阅 ${controller.detail.value.subscribeNum}".ui,
                     iconData: Remix.heart_line,
                   ),
                   _buildInfo(
@@ -261,7 +261,7 @@ class NovelDetailPage extends StatelessWidget {
             .map(
               (item) => ExpansionTile(
                 title: Text(
-                  "${item.volumeName}(共${item.chapters.length}章)".i18n,
+                  "${item.volumeName}(共${item.chapters.length}章)".ui,
                   style: Get.textTheme.titleSmall,
                 ),
                 tilePadding: AppStyle.edgeInsetsH4,

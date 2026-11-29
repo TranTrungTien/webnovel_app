@@ -74,7 +74,7 @@ class NovelRequest {
       list.add(NovelCategoryFilterItemModel.fromJson(item));
     }
     return [
-      NovelCategoryFilterModel(title: "题材".i18n, items: list),
+      NovelCategoryFilterModel(title: "题材".ui, items: list),
     ];
   }
 

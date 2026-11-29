@@ -23,11 +23,11 @@ class NovelSelectChapterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("选择下载章节".i18n),
+        title: Text("选择下载章节".ui),
         actions: [
           TextButton(
             onPressed: controller.toDownloadManage,
-            child: Text("下载管理".i18n),
+            child: Text("下载管理".ui),
           ),
         ],
       ),
@@ -70,7 +70,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                     Remix.checkbox_line,
                     size: 20,
                   ),
-                  label: Text("全选".i18n),
+                  label: Text("全选".ui),
                 ),
               ),
               Expanded(
@@ -83,7 +83,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                     Remix.checkbox_blank_line,
                     size: 20,
                   ),
-                  label: Text("取消选中".i18n),
+                  label: Text("取消选中".ui),
                 ),
               ),
               Expanded(
@@ -96,7 +96,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                     Remix.download_line,
                     size: 20,
                   ),
-                  label: Text("下载选中".i18n),
+                  label: Text("下载选中".ui),
                 ),
               ),
             ],
@@ -124,7 +124,7 @@ class NovelSelectChapterPage extends StatelessWidget {
       () {
         var volume = controller.selectIds[item.volumeId]!;
         return ExpansionTile(
-          title: Text("${item.volumeName}(共${item.chapters.length}话)".i18n),
+          title: Text("${item.volumeName}(共${item.chapters.length}话)".ui),
           leading: SizedBox(
             width: 40,
             child: Checkbox(
@@ -157,7 +157,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                       "${novelId}_${chapter.volumeId}_${chapter.chapterId}"),
                   subtitle: NovelDownloadService.instance.downloadIds.contains(
                           "${novelId}_${chapter.volumeId}_${chapter.chapterId}")
-                      ? Text("已下载".i18n)
+                      ? Text("已下载".ui)
                       : null,
                   onChanged: (e) {
                     if (e!) {

@@ -28,7 +28,7 @@ class CommentItem {
     return CommentItem(
       id: 0,
       objId: 0,
-      content: "该评论不存在，可能已被删除".i18n,
+      content: "该评论不存在，可能已被删除".ui,
       photo: "",
       createTime: 0,
       images: [],

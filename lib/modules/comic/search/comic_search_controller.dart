@@ -232,8 +232,8 @@ class ComicSearchController extends BasePageController<SearchComicItem> {
 
   Future numberJumpComic() async {
     if (!await DialogUtils.showAlertDialog(
-      "你输入了纯数字，是否跳转至对应的漫画?".i18n,
-      title: "漫画ID跳转".i18n,
+      "你输入了纯数字，是否跳转至对应的漫画?".ui,
+      title: "漫画ID跳转".ui,
     )) {
       return false;
     }
@@ -282,7 +282,7 @@ class ComicSearchController extends BasePageController<SearchComicItem> {
       }
     } catch (e) {
       if (page == 1 && await _showLocal(generation, remoteFailed: true)) {
-        SmartDialog.showToast("官方搜索失败，先显示本地索引的结果".i18n);
+        SmartDialog.showToast("官方搜索失败，先显示本地索引的结果".ui);
         return [];
       }
       rethrow;

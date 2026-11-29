@@ -8,13 +8,13 @@ import 'package:zai_x/app/i18n.dart';
 class NovelRankController extends BasePageController<NovelRankModel> {
   final NovelRequest request = NovelRequest();
   RxMap<int, String> tags = {
-    0: "全部分类".i18n,
+    0: "全部分类".ui,
   }.obs;
   var tag = 0.obs;
 
   Map<int, String> rankTypes = {
-    0: "人气排行".i18n,
-    1: "订阅排行".i18n,
+    0: "人气排行".ui,
+    1: "订阅排行".ui,
   };
   var rankType = 0.obs;
 

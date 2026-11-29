@@ -25,7 +25,7 @@ class NovelFontService extends GetxService {
 
   String getFontName(String fontPath) {
     if (fontPath.isEmpty) {
-      return '系统默认'.i18n;
+      return '系统默认'.ui;
     }
     return getFontNameFromFileName(p.basename(fontPath));
   }
@@ -100,12 +100,12 @@ class NovelFontService extends GetxService {
 
     final extension = p.extension(file.name).toLowerCase();
     if (!['.ttf', '.otf', '.ttc'].contains(extension)) {
-      throw Exception('请选择 ttf、otf 或 ttc 字体文件'.i18n);
+      throw Exception('请选择 ttf、otf 或 ttc 字体文件'.ui);
     }
 
     final fontName = getFontNameFromFileName(file.name);
     if (hasSameFontName(fontName, existingFontPaths)) {
-      throw Exception('已添加同名字体：$fontName'.i18n);
+      throw Exception('已添加同名字体：$fontName'.ui);
     }
 
     final dir = await _fontDirectory();
@@ -142,7 +142,7 @@ class NovelFontService extends GetxService {
     }
     final file = File(fontPath);
     if (!await file.exists()) {
-      throw Exception('字体文件不存在'.i18n);
+      throw Exception('字体文件不存在'.ui);
     }
     try {
       final bytes = await file.readAsBytes();

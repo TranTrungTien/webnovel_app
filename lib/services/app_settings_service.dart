@@ -17,7 +17,7 @@ class AppSettingsService extends GetxController {
     themeMode.value = LocalStorageService.instance
         .getValue(LocalStorageService.kThemeMode, 0);
     appLanguage.value = LocalStorageService.instance
-        .getValue(LocalStorageService.kAppLanguage, 0);
+        .getValue(LocalStorageService.kAppLanguage, AppI18n.english);
     AppI18n.apply(appLanguage.value);
     firstRun = LocalStorageService.instance
         .getValue(LocalStorageService.kFirstRun, true);
@@ -147,23 +147,29 @@ class AppSettingsService extends GetxController {
   /// * [0] 跟随系统
   /// * [1] 简体中文
   /// * [2] 繁体中文
-  var appLanguage = 0.obs;
+  /// * [3] English
+  /// * [4] Tiếng Việt
+  var appLanguage = AppI18n.english.obs;
 
   String get languageName {
     switch (appLanguage.value) {
-      case 1:
-        return "简体中文".i18n;
-      case 2:
-        return "繁体中文".i18n;
+      case AppI18n.simplifiedChinese:
+        return "简体中文".ui;
+      case AppI18n.traditionalChinese:
+        return "繁体中文".ui;
+      case AppI18n.english:
+        return "English";
+      case AppI18n.vietnamese:
+        return "Tiếng Việt";
       default:
-        return "跟随系统".i18n;
+        return "跟随系统".ui;
     }
   }
 
   void changeLanguage() {
     Get.dialog(
       SimpleDialog(
-        title: Text("界面语言".i18n),
+        title: Text("界面语言".ui),
         children: [
           RadioGroup<int>(
             groupValue: appLanguage.value,
@@ -174,16 +180,24 @@ class AppSettingsService extends GetxController {
             child: Column(
               children: [
                 RadioListTile<int>(
-                  title: Text("跟随系统".i18n),
-                  value: 0,
+                  title: Text("跟随系统".ui),
+                  value: AppI18n.followSystem,
                 ),
                 RadioListTile<int>(
-                  title: Text("简体中文".i18n),
-                  value: 1,
+                  title: Text("简体中文".ui),
+                  value: AppI18n.simplifiedChinese,
                 ),
                 RadioListTile<int>(
-                  title: Text("繁体中文".i18n),
-                  value: 2,
+                  title: Text("繁体中文".ui),
+                  value: AppI18n.traditionalChinese,
+                ),
+                RadioListTile<int>(
+                  title: const Text("English"),
+                  value: AppI18n.english,
+                ),
+                RadioListTile<int>(
+                  title: const Text("Tiếng Việt"),
+                  value: AppI18n.vietnamese,
                 ),
               ],
             ),
@@ -200,13 +214,13 @@ class AppSettingsService extends GetxController {
     appLanguage.value = i;
     LocalStorageService.instance.setValue(LocalStorageService.kAppLanguage, i);
     AppI18n.apply(i);
-    Get.forceAppUpdate();
+    Get.updateLocale(AppI18n.locale);
   }
 
   void changeTheme() {
     Get.dialog(
       SimpleDialog(
-        title: Text("设置主题".i18n),
+        title: Text("设置主题".ui),
         children: [
           RadioGroup<int>(
             groupValue: themeMode.value,
@@ -217,15 +231,15 @@ class AppSettingsService extends GetxController {
             child: Column(
               children: [
                 RadioListTile<int>(
-                  title: Text("跟随系统".i18n),
+                  title: Text("跟随系统".ui),
                   value: 0,
                 ),
                 RadioListTile<int>(
-                  title: Text("浅色模式".i18n),
+                  title: Text("浅色模式".ui),
                   value: 1,
                 ),
                 RadioListTile<int>(
-                  title: Text("深色模式".i18n),
+                  title: Text("深色模式".ui),
                   value: 2,
                 ),
               ],
@@ -335,7 +349,7 @@ class AppSettingsService extends GetxController {
             fontName,
             novelReaderFontPaths,
           )) {
-        throw Exception('已添加同名字体：$fontName'.i18n);
+        throw Exception('已添加同名字体：$fontName'.ui);
       }
       await NovelFontService.instance.loadFont(path);
       if (!novelReaderFontPaths.contains(path)) {

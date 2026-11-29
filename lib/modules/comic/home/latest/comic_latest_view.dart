@@ -88,7 +88,7 @@ class ComicLatestView extends StatelessWidget {
                   Text((item.lastUpdateChapterName ?? '').i18n,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                   const SizedBox(height: 2),
-                  Text("更新于${Utils.formatTimestamp(item.lastUpdatetime ?? 0)}".i18n,
+                  Text("更新于${Utils.formatTimestamp(item.lastUpdatetime ?? 0)}".ui,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                 ],
               ),

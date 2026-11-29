@@ -50,7 +50,7 @@ class CategoryDetailPage extends StatelessWidget {
                     padding: AppStyle.edgeInsetsV12,
                     child: OutlinedButton.icon(
                       icon: const Icon(Remix.refresh_line, size: 18),
-                      label: Text("重置筛选".i18n),
+                      label: Text("重置筛选".ui),
                       onPressed: controller.hasFilter
                           ? () {
                               Navigator.pop(context);
@@ -67,7 +67,7 @@ class CategoryDetailPage extends StatelessWidget {
                     Padding(
                       padding: AppStyle.edgeInsetsV12,
                       child: Text(
-                        item.title.i18n,
+                        item.title == "排序" ? item.title.ui : item.title.i18n,
                         style: Get.textTheme.titleMedium,
                       ),
                     ),
@@ -94,7 +94,9 @@ class CategoryDetailPage extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                x.tagName.i18n,
+                                item.title == "排序"
+                                    ? x.tagName.ui
+                                    : x.tagName.i18n,
                                 style: const TextStyle(
                                   fontSize: 14,
                                 ),

@@ -39,7 +39,7 @@ class UserLevelController extends BaseController {
   Future<void> load() async {
     if (!UserService.instance.logined.value) {
       pageError.value = true;
-      errorMsg.value = "请先登录".i18n;
+      errorMsg.value = "请先登录".ui;
       pageLoadding.value = false;
       return;
     }
@@ -88,12 +88,12 @@ class UserLevelController extends BaseController {
   Future<void> startExam() async {
     final service = UserExamService.instance;
     if (!service.available) {
-      SmartDialog.showToast("这个版本没有内建 AI 服务".i18n);
+      SmartDialog.showToast("这个版本没有内建 AI 服务".ui);
       return;
     }
     final left = service.remainingToday;
     if (left <= 0) {
-      SmartDialog.showToast("今天的 AI 答题次数已用完，明天再来吧".i18n);
+      SmartDialog.showToast("今天的 AI 答题次数已用完，明天再来吧".ui);
       return;
     }
     final flow = reviewFirst.value
@@ -101,20 +101,20 @@ class UserLevelController extends BaseController {
         : "AI 会领取一份新考卷，查询题目提到的作品资料后作答，并自动交卷。";
     final ok = await Get.dialog<bool>(
       AlertDialog(
-        title: Text("AI 一键答题".i18n),
+        title: Text("AI 一键答题".ui),
         content: Text(
-          "${flow.i18n}\n\n"
-          "${"答案由 AI 判断，不保证过关；没过关可以再试一次。".i18n}"
-          "${"今天还能用 $left 次。".i18n}",
+          "${flow.ui}\n\n"
+          "${"答案由 AI 判断，不保证过关；没过关可以再试一次。".ui}"
+          "${"今天还能用 $left 次。".ui}",
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text("取消".i18n),
+            child: Text("取消".ui),
           ),
           FilledButton(
             onPressed: () => Get.back(result: true),
-            child: Text("开始答题".i18n),
+            child: Text("开始答题".ui),
           ),
         ],
       ),

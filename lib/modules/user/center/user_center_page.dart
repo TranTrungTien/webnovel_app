@@ -37,7 +37,7 @@ class UserCenterPage extends StatelessWidget {
               AppStyle.hGap8,
               Flexible(
                 child: Text(
-                  controller.info.value?.nickname ?? "用户评论".i18n,
+                  controller.info.value?.nickname ?? "用户评论".ui,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -56,7 +56,7 @@ class UserCenterPage extends StatelessWidget {
                     ? Icons.check
                     : Icons.person_add_alt_1_outlined,
               ),
-              label: Text(controller.isFocus.value ? "已关注".i18n : "关注".i18n),
+              label: Text(controller.isFocus.value ? "已关注".ui : "关注".ui),
             ),
           ),
         ],

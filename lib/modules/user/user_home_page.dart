@@ -32,24 +32,24 @@ class UserHomePage extends GetView<UserHomeController> {
             return ListView(
               padding: EdgeInsets.fromLTRB(inset, 16, inset, 32),
               children: [
-                Text('我的'.i18n,
+                Text('我的'.ui,
                     style: theme.textTheme.headlineSmall
                         ?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 16),
                 _profile(context),
                 const SizedBox(height: 20),
                 _quickActions(context),
-                _section(context, '账号与福利'.i18n, [
+                _section(context, '账号与福利'.ui, [
                   Obx(() => _tile(
                         context,
                         icon: Remix.calendar_check_line,
-                        title: '每日签到'.i18n,
-                        subtitle: '登录后自动签到'.i18n,
+                        title: '每日签到'.ui,
+                        subtitle: '登录后自动签到'.ui,
                         trailing: Text(
                             UserService.instance.userProfile.value?.isSign ==
                                     true
-                                ? '已签到'.i18n
-                                : '去签到'.i18n,
+                                ? '已签到'.ui
+                                : '去签到'.ui,
                             style: TextStyle(
                                 color: theme.colorScheme.primary,
                                 fontSize: 13)),
@@ -57,57 +57,57 @@ class UserHomePage extends GetView<UserHomeController> {
                       )),
                   _tile(context,
                       icon: Remix.task_line,
-                      title: '任务中心'.i18n,
-                      subtitle: '达成后自动领取奖励'.i18n,
+                      title: '任务中心'.ui,
+                      subtitle: '达成后自动领取奖励'.ui,
                       onTap: controller.toTaskCenter),
                   Obx(() {
                     final level =
                         UserService.instance.userProfile.value?.userLevel;
                     return _tile(context,
                         icon: Remix.medal_line,
-                        title: '用户等级'.i18n,
+                        title: '用户等级'.ui,
                         subtitle: level == null
-                            ? '晋升条件与题库认证'.i18n
-                            : 'Lv.$level · 晋升条件与题库认证'.i18n,
+                            ? '晋升条件与题库认证'.ui
+                            : 'Lv.$level · 晋升条件与题库认证'.ui,
                         onTap: controller.toUserLevel);
                   }),
                   _tile(context,
                       icon: Remix.user_settings_line,
-                      title: '个人资料'.i18n,
-                      subtitle: '管理昵称、签名与个人信息'.i18n,
+                      title: '个人资料'.ui,
+                      subtitle: '管理昵称、签名与个人信息'.ui,
                       onTap: controller.toProfileEdit),
                 ]),
-                _section(context, '偏好设置'.i18n, [
+                _section(context, '偏好设置'.ui, [
                   _tile(context,
                       icon: theme.brightness == Brightness.dark
                           ? Remix.moon_line
                           : Remix.sun_line,
-                      title: '显示主题'.i18n,
+                      title: '显示主题'.ui,
                       onTap: controller.setTheme),
                   _tile(context,
                       icon: Remix.settings_line,
-                      title: '更多设置'.i18n,
-                      subtitle: '语言、阅读、通知与下载'.i18n,
+                      title: '更多设置'.ui,
+                      subtitle: '语言、阅读、通知与下载'.ui,
                       onTap: controller.toSettings),
                 ]),
-                _section(context, '关于再漫画X'.i18n, [
+                _section(context, '关于再漫画X'.ui, [
                   _tile(context,
                       icon: Remix.upload_2_line,
-                      title: '检查更新'.i18n,
+                      title: '检查更新'.ui,
                       onTap: controller.checkUpdate),
                   _tile(context,
                       icon: Remix.github_fill,
-                      title: '开源主页'.i18n,
+                      title: '开源主页'.ui,
                       onTap: () => launchUrlString(
                           'https://github.com/funkeyyou/zaimanhua',
                           mode: LaunchMode.externalApplication)),
                   _tile(context,
                       icon: Remix.information_line,
-                      title: '关于APP'.i18n,
+                      title: '关于APP'.ui,
                       onTap: controller.about),
                   _tile(context,
                       icon: Remix.error_warning_line,
-                      title: '免责声明'.i18n,
+                      title: '免责声明'.ui,
                       onTap: DialogUtils.showStatement),
                 ]),
               ],
@@ -142,7 +142,7 @@ class UserHomePage extends GetView<UserHomeController> {
                   Text(
                       loggedIn
                           ? profile?.nickname ?? user.nickname
-                          : '登录账号'.i18n,
+                          : '登录账号'.ui,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium
@@ -151,7 +151,7 @@ class UserHomePage extends GetView<UserHomeController> {
                   Text(
                       loggedIn
                           ? (user.isVip ? user.vipInfo : user.sign)
-                          : '同步书架，继续喜欢的故事'.i18n,
+                          : '同步书架，继续喜欢的故事'.ui,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall),
@@ -200,13 +200,13 @@ class UserHomePage extends GetView<UserHomeController> {
               )),
               if (loggedIn)
                 PopupMenuButton<String>(
-                  tooltip: '账号操作'.i18n,
+                  tooltip: '账号操作'.ui,
                   icon: const Icon(Icons.more_horiz),
                   onSelected: (value) {
                     if (value == 'logout') controller.logout();
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'logout', child: Text('退出登录'.i18n))
+                    PopupMenuItem(value: 'logout', child: Text('退出登录'.ui))
                   ],
                 )
               else
@@ -227,15 +227,15 @@ class UserHomePage extends GetView<UserHomeController> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              _quickAction(context, width, Remix.star_line, '本机收藏'.i18n,
-                  '收藏喜欢的作品'.i18n, controller.toFavorite),
-              _quickAction(context, width, Remix.bar_chart_2_line, '阅读统计'.i18n,
-                  '记录阅读时光'.i18n, controller.toReadingStats),
+              _quickAction(context, width, Remix.star_line, '本机收藏'.ui,
+                  '收藏喜欢的作品'.ui, controller.toFavorite),
+              _quickAction(context, width, Remix.bar_chart_2_line, '阅读统计'.ui,
+                  '记录阅读时光'.ui, controller.toReadingStats),
               _quickAction(
                   context,
                   width,
                   Remix.download_line,
-                  '漫画下载'.i18n,
+                  '漫画下载'.ui,
                   _downloadLabel(
                       ComicDownloadService.instance.taskQueues.length),
                   controller.comicDownload),
@@ -243,7 +243,7 @@ class UserHomePage extends GetView<UserHomeController> {
                   context,
                   width,
                   Remix.book_open_line,
-                  '小说下载'.i18n,
+                  '小说下载'.ui,
                   _downloadLabel(
                       NovelDownloadService.instance.taskQueues.length),
                   controller.novelDownload),
@@ -253,7 +253,7 @@ class UserHomePage extends GetView<UserHomeController> {
   }
 
   String _downloadLabel(int count) =>
-      count > 0 ? '$count 个任务进行中'.i18n : '离线也能阅读'.i18n;
+      count > 0 ? '$count 个任务进行中'.ui : '离线也能阅读'.ui;
 
   Widget _quickAction(BuildContext context, double width, IconData icon,
       String title, String subtitle, VoidCallback onTap) {

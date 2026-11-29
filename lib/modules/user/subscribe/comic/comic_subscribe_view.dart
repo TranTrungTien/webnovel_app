@@ -64,10 +64,10 @@ class ComicSubscribeView extends StatelessWidget {
                               Icon(Icons.auto_stories_outlined,
                                   size: 40, color: theme.disabledColor),
                               const SizedBox(height: 12),
-                              Text('这里还没有作品'.i18n,
+                              Text('这里还没有作品'.ui,
                                   style: theme.textTheme.titleSmall),
                               const SizedBox(height: 6),
-                              Text('试试其他筛选，或订阅喜欢的漫画'.i18n,
+                              Text('试试其他筛选，或订阅喜欢的漫画'.ui,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodySmall),
                               if (controller.tag.value.isNotEmpty ||
@@ -75,7 +75,7 @@ class ComicSubscribeView extends StatelessWidget {
                                   controller.readFilter.value != 0)
                                 TextButton(
                                     onPressed: controller.resetFilters,
-                                    child: Text('清除筛选'.i18n)),
+                                    child: Text('清除筛选'.ui)),
                             ]),
                           ))
                         else
@@ -110,14 +110,14 @@ class ComicSubscribeView extends StatelessWidget {
                         TextButton.icon(
                             onPressed: controller.addFavorite,
                             icon: const Icon(Icons.star_border),
-                            label: Text('添加收藏'.i18n)),
+                            label: Text('添加收藏'.ui)),
                         TextButton.icon(
                             onPressed: controller.cancelSub,
                             icon: const Icon(Icons.favorite_border),
-                            label: Text('取消订阅'.i18n)),
+                            label: Text('取消订阅'.ui)),
                         TextButton(
                             onPressed: controller.cancelEdit,
-                            child: Text('完成'.i18n)),
+                            child: Text('完成'.ui)),
                       ],
                     ),
                   ),
@@ -136,7 +136,7 @@ class ComicSubscribeView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                Text('订阅作品'.i18n,
+                Text('订阅作品'.ui,
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(width: 8),
@@ -153,8 +153,7 @@ class ComicSubscribeView extends StatelessWidget {
                             controller.editMode.value = true;
                           }
                         },
-                  child:
-                      Text(controller.editMode.value ? '完成'.i18n : '管理'.i18n),
+                  child: Text(controller.editMode.value ? '完成'.ui : '管理'.ui),
                 ),
               ]),
               DecoratedBox(
@@ -166,32 +165,32 @@ class ComicSubscribeView extends StatelessWidget {
                   buildFilter(
                       types: controller.tagOptions,
                       value: controller.tag.value,
-                      label: controller.tag.value.isEmpty ? '标签'.i18n : null,
-                      tooltip: '题材标签'.i18n,
+                      label: controller.tag.value.isEmpty ? '标签'.ui : null,
+                      tooltip: '题材标签'.ui,
                       active: controller.tag.value.isNotEmpty,
                       onSelected: (e) => controller.setTag(e.toString()),
                       loading: controller.tagLoading.value),
                   buildFilter(
                       types: controller.types,
                       value: controller.type.value,
-                      label: controller.type.value == 1 ? '状态'.i18n : null,
-                      tooltip: '连载状态'.i18n,
+                      label: controller.type.value == 1 ? '状态'.ui : null,
+                      tooltip: '连载状态'.ui,
                       active: controller.type.value != 1,
                       onSelected: (e) => controller.setType(e)),
                   buildFilter(
                       types: controller.readFilters,
                       value: controller.readFilter.value,
                       label:
-                          controller.readFilter.value == 1 ? '未读更新'.i18n : null,
-                      tooltip: '阅读进度'.i18n,
+                          controller.readFilter.value == 1 ? '未读更新'.ui : null,
+                      tooltip: '阅读进度'.ui,
                       active: controller.readFilter.value != 0,
                       onSelected: (e) => controller.setReadFilter(e)),
                   buildFilter(
                       types: controller.sorts,
                       value: controller.sort.value,
-                      label: (controller.sort.value < 2 ? '订阅' : '更新').i18n +
+                      label: (controller.sort.value < 2 ? '订阅' : '更新').ui +
                           (controller.sort.value.isEven ? ' ↓' : ' ↑'),
-                      tooltip: '排序'.i18n,
+                      tooltip: '排序'.ui,
                       onSelected: (e) => controller.setSort(e)),
                 ]),
               ),
@@ -215,13 +214,13 @@ class ComicSubscribeView extends StatelessWidget {
       Expanded(
           child: Text(
         controller.refreshFailed.value
-            ? '刷新失败，保留上次的书架'.i18n
+            ? '刷新失败，保留上次的书架'.ui
             : controller.refreshing.value
-                ? '正在检查更新…'.i18n
+                ? '正在检查更新…'.ui
                 : saved == null
                     ? ''
                     : '上次同步：${Utils.friendlyTimestamp(saved.millisecondsSinceEpoch ~/ 1000)}'
-                        .i18n,
+                        .ui,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 11, color: Colors.grey),
@@ -230,9 +229,9 @@ class ComicSubscribeView extends StatelessWidget {
         TextButton(
             onPressed:
                 controller.editMode.value ? null : controller.showPendingUpdate,
-            child: Text('查看更新'.i18n))
+            child: Text('查看更新'.ui))
       else if (controller.refreshFailed.value)
-        TextButton(onPressed: controller.refreshData, child: Text('重试'.i18n)),
+        TextButton(onPressed: controller.refreshData, child: Text('重试'.ui)),
     ]);
   }
 
@@ -313,8 +312,8 @@ class ComicSubscribeView extends StatelessWidget {
                             AppStyle.edgeInsetsH8.copyWith(top: 2, bottom: 2),
                         child: Text(
                           state == ComicUpdateState.caughtUp
-                              ? '已追平'.i18n
-                              : '未读更新'.i18n,
+                              ? '已追平'.ui
+                              : '未读更新'.ui,
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.white,
@@ -341,7 +340,7 @@ class ComicSubscribeView extends StatelessWidget {
               Padding(
                 padding: AppStyle.edgeInsetsH4,
                 child: Text(
-                  "更新 ${item.lastUpdateChapterName}".i18n,
+                  "更新 ${item.lastUpdateChapterName}".ui,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

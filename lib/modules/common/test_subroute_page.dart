@@ -9,7 +9,7 @@ class TestSubRoutePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("测试路由".i18n),
+        title: Text("测试路由".ui),
         leading: IconButton(
           onPressed: () {
             AppNavigator.closePage();

@@ -34,8 +34,8 @@ class UserSubscribePage extends StatelessWidget {
             unselectedLabelColor:
                 Get.isDarkMode ? Colors.white70 : Colors.black87,
             tabs: [
-              Tab(text: "漫画".i18n),
-              Tab(text: "小说".i18n),
+              Tab(text: "漫画".ui),
+              Tab(text: "小说".ui),
               // Tab(text: "新闻"),
             ],
           ),

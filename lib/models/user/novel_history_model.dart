@@ -37,7 +37,7 @@ class UserNovelHistoryModel {
         cover: asT<String?>(json['cover']) ?? "",
         novelName: asT<String?>(json['novel_name']) ??
             asT<String?>(json['title']) ??
-            "未知小说".i18n,
+            "未知小说".ui,
         volumeName: asT<String?>(json['volume_name']) ?? "-",
         chapterName: asT<String?>(json['chapter_name']) ?? "-",
       );

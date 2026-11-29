@@ -122,12 +122,12 @@ class ComicDetailControler extends BaseController {
           .markComicChaptersUnread(comicId, [item.chapterId]);
       await ComicCompletionService.current()
           .setChapters(comicId, [item.chapterId], completed: false);
-      SmartDialog.showToast("已标记为未读".i18n);
+      SmartDialog.showToast("已标记为未读".ui);
     } else {
       await DBService.instance.markComicChaptersRead(comicId, [item.chapterId]);
       await ComicCompletionService.current()
           .setChapters(comicId, [item.chapterId], completed: true);
-      SmartDialog.showToast("已标记为已读".i18n);
+      SmartDialog.showToast("已标记为已读".ui);
     }
     loadReadChapters();
   }
@@ -148,7 +148,7 @@ class ComicDetailControler extends BaseController {
     await ComicCompletionService.current()
         .setChapters(comicId, ids, completed: true);
     loadReadChapters();
-    SmartDialog.showToast("已标记这一话之前的章节为已读".i18n);
+    SmartDialog.showToast("已标记这一话之前的章节为已读".ui);
   }
 
   /// 清掉这部漫画的已读标记
@@ -159,7 +159,7 @@ class ComicDetailControler extends BaseController {
     await DBService.instance
         .markComicChaptersUnread(comicId, readChapterIds.toList());
     loadReadChapters();
-    SmartDialog.showToast("已清除已读标记".i18n);
+    SmartDialog.showToast("已清除已读标记".ui);
   }
 
   void refreshV1() async {
@@ -176,7 +176,7 @@ class ComicDetailControler extends BaseController {
         val!.volumes = result.volumes;
       });
     } catch (e) {
-      SmartDialog.showToast("无法获取章节".i18n);
+      SmartDialog.showToast("无法获取章节".ui);
     }
   }
 
@@ -254,11 +254,11 @@ class ComicDetailControler extends BaseController {
   /// 开始/继续阅读
   void read() {
     if (detail.value.volumes.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     if (detail.value.volumes.first.chapters.isEmpty) {
-      SmartDialog.showToast("没有可阅读的章节".i18n);
+      SmartDialog.showToast("没有可阅读的章节".ui);
       return;
     }
     //查找记录
@@ -288,7 +288,7 @@ class ComicDetailControler extends BaseController {
           isLongComic: detail.value.isLong,
         );
       } else {
-        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".i18n);
+        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".ui);
         readStart();
       }
     } else {
@@ -316,7 +316,7 @@ class ComicDetailControler extends BaseController {
   void readChapter(ComicDetailVolume volume, ComicDetailChapterItem item) {
     //禁止观看VIP章节
     if (item.isVip) {
-      SmartDialog.showToast("请使用动漫之家官方APP观看VIP章节".i18n);
+      SmartDialog.showToast("请使用动漫之家官方APP观看VIP章节".ui);
       return;
     }
     var chapters = List<ComicDetailChapterItem>.from(volume.chapters);
@@ -377,13 +377,13 @@ class ComicDetailControler extends BaseController {
         cover: detail.value.cover,
       );
       favorited.value = true;
-      SmartDialog.showToast("已将漫画添加至本地收藏".i18n);
+      SmartDialog.showToast("已将漫画添加至本地收藏".ui);
     }
   }
 
   void cancelFavorite() {
     DBService.instance.removeComicFavorite(comicId: comicId);
     favorited.value = false;
-    SmartDialog.showToast("已从本地收藏删除漫画".i18n);
+    SmartDialog.showToast("已从本地收藏删除漫画".ui);
   }
 }

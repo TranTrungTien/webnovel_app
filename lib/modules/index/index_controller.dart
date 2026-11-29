@@ -106,7 +106,7 @@ class IndexController extends GetxController {
       return;
     }
     doubleClickExit = true;
-    SmartDialog.showToast("再按一次退出应用".i18n);
+    SmartDialog.showToast("再按一次退出应用".ui);
     doubleClickTimer = Timer(const Duration(seconds: 2), () {
       doubleClickExit = false;
       doubleClickTimer!.cancel();

@@ -52,7 +52,7 @@ class ComicDownloadingView extends StatelessWidget {
                       Remix.pause_line,
                       size: 20,
                     ),
-                    label: Text("暂停全部".i18n),
+                    label: Text("暂停全部".ui),
                   ),
                 ),
                 Expanded(
@@ -65,7 +65,7 @@ class ComicDownloadingView extends StatelessWidget {
                       Remix.download_line,
                       size: 20,
                     ),
-                    label: Text("开始全部".i18n),
+                    label: Text("开始全部".ui),
                   ),
                 ),
               ],
@@ -122,7 +122,7 @@ class ComicDownloadingView extends StatelessWidget {
                   children: [
                     buildButton(
                       icon: Icons.refresh_rounded,
-                      text: "重试".i18n,
+                      text: "重试".ui,
                       visible: task.status == DownloadStatus.error ||
                           task.status == DownloadStatus.errorLoad,
                       onPressed: () {
@@ -133,7 +133,7 @@ class ComicDownloadingView extends StatelessWidget {
                       icon: Icons.play_arrow_rounded,
                       visible: task.status == DownloadStatus.wait ||
                           task.status == DownloadStatus.pauseCellular,
-                      text: "开始".i18n,
+                      text: "开始".ui,
                       onPressed: () {
                         task.start();
                       },
@@ -141,7 +141,7 @@ class ComicDownloadingView extends StatelessWidget {
                     buildButton(
                       icon: Icons.play_arrow_rounded,
                       visible: task.status == DownloadStatus.pause,
-                      text: "继续".i18n,
+                      text: "继续".ui,
                       onPressed: () {
                         task.resume();
                       },
@@ -149,14 +149,14 @@ class ComicDownloadingView extends StatelessWidget {
                     buildButton(
                       icon: Icons.pause_rounded,
                       visible: task.status == DownloadStatus.downloading,
-                      text: "暂停".i18n,
+                      text: "暂停".ui,
                       onPressed: () {
                         task.pause();
                       },
                     ),
                     buildButton(
                       icon: Icons.cancel_outlined,
-                      text: "取消".i18n,
+                      text: "取消".ui,
                       onPressed: () {
                         task.cancel();
                       },
@@ -174,25 +174,25 @@ class ComicDownloadingView extends StatelessWidget {
   String parseStatus(DownloadStatus status) {
     switch (status) {
       case DownloadStatus.cancel:
-        return "已取消".i18n;
+        return "已取消".ui;
       case DownloadStatus.complete:
-        return "已完成".i18n;
+        return "已完成".ui;
       case DownloadStatus.downloading:
-        return "下载中".i18n;
+        return "下载中".ui;
       case DownloadStatus.error:
-        return "下载失败".i18n;
+        return "下载失败".ui;
       case DownloadStatus.errorLoad:
-        return "无法读取信息".i18n;
+        return "无法读取信息".ui;
       case DownloadStatus.loadding:
-        return "读取信息中".i18n;
+        return "读取信息中".ui;
       case DownloadStatus.pause:
-        return "暂停中".i18n;
+        return "暂停中".ui;
       case DownloadStatus.pauseCellular:
-        return "等待Wi-Fi".i18n;
+        return "等待Wi-Fi".ui;
       case DownloadStatus.wait:
-        return "等待下载".i18n;
+        return "等待下载".ui;
       case DownloadStatus.waitNetwork:
-        return "等待网络连接".i18n;
+        return "等待网络连接".ui;
       default:
         return status.toString();
     }

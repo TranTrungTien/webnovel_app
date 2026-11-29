@@ -22,7 +22,7 @@ class UserLevelPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("用户等级".i18n)),
+      appBar: AppBar(title: Text("用户等级".ui)),
       body: Obx(() {
         final info = controller.info.value;
         if (controller.pageError.value) {
@@ -46,9 +46,9 @@ class UserLevelPage extends StatelessWidget {
               children: [
                 _header(context, info),
                 const SizedBox(height: 16),
-                _card(context, "当前等级特权".i18n, [
+                _card(context, "当前等级特权".ui, [
                   if (info.privileges.isEmpty)
-                    _muted(context, "这个等级没有额外特权".i18n)
+                    _muted(context, "这个等级没有额外特权".ui)
                   else
                     for (final item in info.privileges) _bullet(context, item),
                 ]),
@@ -89,7 +89,7 @@ class UserLevelPage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 5),
                     child: Text(
-                      "当前积分 $credits".i18n,
+                      "当前积分 $credits".ui,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -151,12 +151,12 @@ class UserLevelPage extends StatelessWidget {
   Widget _conditions(BuildContext context, UserLevelInfo info) {
     final children = <Widget>[];
     if (info.isMaxLevel) {
-      children.add(_muted(context, "已经是最高等级了".i18n));
+      children.add(_muted(context, "已经是最高等级了".ui));
     } else if (info.conditionGroups.isEmpty) {
-      children.add(_muted(context, "暂时没有晋升条件".i18n));
+      children.add(_muted(context, "暂时没有晋升条件".ui));
     } else {
       if (info.conditionGroups.length > 1) {
-        children.add(_muted(context, "完成任意一类即可升级".i18n));
+        children.add(_muted(context, "完成任意一类即可升级".ui));
       }
       for (final group in info.conditionGroups) {
         for (final item in group) {
@@ -167,7 +167,7 @@ class UserLevelPage extends StatelessWidget {
         }
       }
     }
-    return _card(context, "晋升条件".i18n, children);
+    return _card(context, "晋升条件".ui, children);
   }
 
   Widget _conditionRow(BuildContext context, UserLevelCondition item) {
@@ -185,7 +185,7 @@ class UserLevelPage extends StatelessWidget {
           Expanded(child: Text(item.content.i18n)),
           const SizedBox(width: 8),
           Text(
-            item.completed ? "已完成".i18n : "未完成".i18n,
+            item.completed ? "已完成".ui : "未完成".ui,
             style: TextStyle(fontSize: 12, color: color),
           ),
         ],
@@ -217,7 +217,7 @@ class UserLevelPage extends StatelessWidget {
             Text(
               "30 分钟内作答 50 题（送分题 20、正常题 20、地狱题 10），"
                       "总分超过 60 分即可晋升 Lv5。"
-                  .i18n,
+                  .ui,
               style: caption,
             ),
             if (last != null && last.taken) ...[
@@ -225,7 +225,7 @@ class UserLevelPage extends StatelessWidget {
               Text(
                 "上次成绩：${UserExamPage.formatScore(last.score)} 分"
                         "（${last.passed ? "已过关" : "未过关"}）"
-                    .i18n,
+                    .ui,
                 style: caption?.copyWith(
                   color: last.passed ? Colors.green : Colors.orange,
                 ),
@@ -241,8 +241,8 @@ class UserLevelPage extends StatelessWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: Text("交卷前让我检查答案".i18n),
-              subtitle: Text("关闭时 AI 作答完会直接交卷".i18n),
+              title: Text("交卷前让我检查答案".ui),
+              subtitle: Text("关闭时 AI 作答完会直接交卷".ui),
               value: controller.reviewFirst.value,
               onChanged: controller.setReviewFirst,
             ),
@@ -251,16 +251,16 @@ class UserLevelPage extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: canStart ? controller.startExam : null,
                 icon: const Icon(Remix.robot_2_line, size: 18),
-                label: Text("AI 一键答题".i18n),
+                label: Text("AI 一键答题".ui),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               !service.available
-                  ? "这个版本没有内建 AI 服务".i18n
+                  ? "这个版本没有内建 AI 服务".ui
                   : left > 0
-                      ? "答案由 AI 判断，不保证过关 · 今天还能用 $left 次".i18n
-                      : "今天的次数已用完，明天再来吧".i18n,
+                      ? "答案由 AI 判断，不保证过关 · 今天还能用 $left 次".ui
+                      : "今天的次数已用完，明天再来吧".ui,
               style: caption?.copyWith(color: Colors.grey),
             ),
           ],

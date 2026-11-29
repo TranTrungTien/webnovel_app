@@ -46,7 +46,7 @@ class UserService extends GetxService {
   bool get isVip => (userProfile.value?.userfeeinfo?.isVip ?? false);
 
   String get sign => (userProfile.value?.description ?? "").isEmpty
-      ? "无个性签名".i18n
+      ? "无个性签名".ui
       : userProfile.value?.description ?? "";
 
   String get vipInfo =>
@@ -120,7 +120,7 @@ class UserService extends GetxService {
     if (logined.value) {
       logout();
     }
-    SmartDialog.showToast("登录已过期，请重新登录".i18n);
+    SmartDialog.showToast("登录已过期，请重新登录".ui);
     await login();
   }
 
@@ -132,7 +132,7 @@ class UserService extends GetxService {
     try {
       SmartDialog.showLoading();
       await request.userSignIn();
-      SmartDialog.showToast("签到成功".i18n);
+      SmartDialog.showToast("签到成功".ui);
       _markSignInNotified();
     } catch (e) {
       SmartDialog.showToast(e.toString().i18n);
@@ -182,7 +182,7 @@ class UserService extends GetxService {
         }
       }
       if (done > 0 && !silent) {
-        SmartDialog.showToast("已领取任务奖励".i18n);
+        SmartDialog.showToast("已领取任务奖励".ui);
       }
       return done;
     } catch (e) {
@@ -221,7 +221,7 @@ class UserService extends GetxService {
     try {
       await request.userSignIn();
       success = true;
-      message = "签到成功".i18n;
+      message = "签到成功".ui;
     } catch (e) {
       message = e.toString().i18n;
     }
@@ -255,10 +255,10 @@ class UserService extends GetxService {
     _markSignInNotified();
     await AppNotification.show(
       id: AppNotification.kSignInNotifyId,
-      title: success ? "签到成功".i18n : "签到失败".i18n,
+      title: success ? "签到成功".ui : "签到失败".ui,
       body: success
-          ? "今天的每日签到已经完成".i18n
-          : "${"自动签到没有成功：".i18n}$message",
+          ? "今天的每日签到已经完成".ui
+          : "${"自动签到没有成功：".ui}$message",
       channel: NotifyChannel.signIn,
     );
   }
@@ -312,7 +312,7 @@ class UserService extends GetxService {
         }
       }
 
-      SmartDialog.showToast("订阅成功".i18n);
+      SmartDialog.showToast("订阅成功".ui);
       // 「叮叮叮叮」这类订阅任务这时候就完成了
       claimTasksSoon();
       return true;
@@ -337,7 +337,7 @@ class UserService extends GetxService {
       } else if (type == AppConstant.kTypeNovel) {
         subscribedNovelIds.removeAll(ids);
       }
-      SmartDialog.showToast("已取消订阅".i18n);
+      SmartDialog.showToast("已取消订阅".ui);
       return true;
     } catch (e) {
       SmartDialog.showToast(e.toString());

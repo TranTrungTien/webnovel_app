@@ -22,7 +22,7 @@ class AddCommentController extends BaseController {
 
   void submit() async {
     if (textEditingController.text.isEmpty) {
-      SmartDialog.showToast("内容不能为空".i18n);
+      SmartDialog.showToast("内容不能为空".ui);
       return;
     }
     try {
@@ -44,7 +44,7 @@ class AddCommentController extends BaseController {
         );
       }
 
-      SmartDialog.showToast("发表成功".i18n);
+      SmartDialog.showToast("发表成功".ui);
       // 「每日一歌」「举手发言」这类评论任务这时候就完成了
       UserService.instance.claimTasksSoon();
       EventBus.instance.emit(EventBus.kRefreshComment, objId);

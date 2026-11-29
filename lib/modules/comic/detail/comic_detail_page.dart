@@ -30,14 +30,14 @@ class ComicDetailPage extends StatelessWidget {
         title: Obx(
           () => Text(
             controller.detail.value.title.isEmpty
-                ? "漫画详情".i18n
+                ? "漫画详情".ui
                 : controller.detail.value.title.i18n,
           ),
         ),
         actions: [
           Obx(
             () => IconButton(
-              tooltip: '本机收藏'.i18n,
+              tooltip: '本机收藏'.ui,
               onPressed: controller.favorited.value
                   ? controller.cancelFavorite
                   : controller.favorite,
@@ -47,7 +47,7 @@ class ComicDetailPage extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: '分享'.i18n,
+            tooltip: '分享'.ui,
             onPressed: controller.share,
             icon: const Icon(Icons.share),
           ),
@@ -107,20 +107,20 @@ class ComicDetailPage extends StatelessWidget {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        child: Text(continuing ? '继续阅读'.i18n : '开始阅读'.i18n),
+        child: Text(continuing ? '继续阅读'.ui : '开始阅读'.ui),
       );
       final secondary = [
         _detailAction(
             controller.subscribeStatus.value
                 ? Remix.heart_fill
                 : Remix.heart_line,
-            controller.subscribeStatus.value ? '已订阅'.i18n : '订阅'.i18n,
+            controller.subscribeStatus.value ? '已订阅'.ui : '订阅'.ui,
             ready ? controller.subscribe : null,
             selected: controller.subscribeStatus.value),
         _detailAction(
-            Remix.chat_2_line, '评论'.i18n, ready ? controller.comment : null),
+            Remix.chat_2_line, '评论'.ui, ready ? controller.comment : null),
         _detailAction(
-            Remix.download_line, '下载'.i18n, ready ? controller.download : null),
+            Remix.download_line, '下载'.ui, ready ? controller.download : null),
       ];
       return Container(
         decoration: BoxDecoration(
@@ -187,9 +187,9 @@ class ComicDetailPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: ListTile(
             leading: Icon(Icons.bookmark_rounded, color: primary),
-            title: Text('上次看到'.i18n,
-                style: TextStyle(fontSize: 12, color: primary)),
-            subtitle: Text('${history.chapterName} · 第${history.page}页'.i18n,
+            title:
+                Text('上次看到'.ui, style: TextStyle(fontSize: 12, color: primary)),
+            subtitle: Text('${history.chapterName} · 第${history.page}页'.ui,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall),
@@ -345,7 +345,7 @@ class ComicDetailPage extends StatelessWidget {
                     : Icons.expand_more,
                 size: 18),
             label: Text(
-                controller.expandDescription.value ? '收起简介'.i18n : '展开简介'.i18n),
+                controller.expandDescription.value ? '收起简介'.ui : '展开简介'.ui),
           ),
         ),
         Divider(
@@ -411,12 +411,12 @@ class ComicDetailPage extends StatelessWidget {
           children: [
             ListTile(
               title: Text(chapter.chapterTitle.i18n),
-              subtitle: Text(read ? "已看过".i18n : "还没看过".i18n),
+              subtitle: Text(read ? "已看过".ui : "还没看过".ui),
             ),
             const Divider(height: 1),
             ListTile(
               leading: Icon(read ? Remix.eye_off_line : Remix.eye_line),
-              title: Text(read ? "标记为未读".i18n : "标记为已读".i18n),
+              title: Text(read ? "标记为未读".ui : "标记为已读".ui),
               onTap: () {
                 Get.back();
                 controller.toggleChapterRead(chapter);
@@ -424,7 +424,7 @@ class ComicDetailPage extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Remix.check_double_line),
-              title: Text("这一话与之前全部标记为已读".i18n),
+              title: Text("这一话与之前全部标记为已读".ui),
               onTap: () {
                 Get.back();
                 controller.markReadUntil(volume, chapter);
@@ -432,7 +432,7 @@ class ComicDetailPage extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Remix.delete_bin_line),
-              title: Text("清除本作的已读标记".i18n),
+              title: Text("清除本作的已读标记".ui),
               onTap: () {
                 Get.back();
                 controller.clearReadChapters();
@@ -451,7 +451,7 @@ class ComicDetailPage extends StatelessWidget {
               Padding(
                 padding: AppStyle.edgeInsetsA24,
                 child: Text(
-                  "(～￣▽￣)～\n没有可阅读的章节\n漫画可能已下架或您没有阅读的权限".i18n,
+                  "(～￣▽￣)～\n没有可阅读的章节\n漫画可能已下架或您没有阅读的权限".ui,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.grey, fontSize: 14),
                 ),
@@ -469,7 +469,7 @@ class ComicDetailPage extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                "${item.title} · ${item.chapters.length}话".i18n,
+                                "${item.title} · ${item.chapters.length}话".ui,
                                 style: Get.textTheme.titleMedium,
                               ),
                             ),
@@ -488,7 +488,7 @@ class ComicDetailPage extends StatelessWidget {
                                       Remix.sort_asc,
                                       size: 20,
                                     ),
-                                    label: Text("升序".i18n),
+                                    label: Text("升序".ui),
                                   )
                                 : TextButton.icon(
                                     style: TextButton.styleFrom(
@@ -504,7 +504,7 @@ class ComicDetailPage extends StatelessWidget {
                                       Remix.sort_desc,
                                       size: 20,
                                     ),
-                                    label: Text("倒序".i18n),
+                                    label: Text("倒序".ui),
                                   ),
                           ],
                         ),
@@ -518,7 +518,7 @@ class ComicDetailPage extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 12),
                           child: Text(
                               '已看过 $readCount / ${item.chapters.length} 话 · 长按可标记'
-                                  .i18n,
+                                  .ui,
                               style: Get.textTheme.bodySmall),
                         );
                       }),
@@ -544,7 +544,7 @@ class ComicDetailPage extends StatelessWidget {
                                   !item.showAll.value &&
                                   i == 14) {
                                 return Tooltip(
-                                  message: "展开全部章节".i18n,
+                                  message: "展开全部章节".ui,
                                   child: OutlinedButton(
                                     style: _chapterButtonStyle(ctx),
                                     onPressed: () {
@@ -629,8 +629,8 @@ class ComicDetailPage extends StatelessWidget {
             Expanded(
               child: Text(
                 logined
-                    ? "当前账号暂时不能阅读这部作品（可能是等级不足或作品暂未开放），章节列表与评论仍可查看".i18n
-                    : "这部作品需要登录后才能阅读，章节列表与评论仍可查看".i18n,
+                    ? "当前账号暂时不能阅读这部作品（可能是等级不足或作品暂未开放），章节列表与评论仍可查看".ui
+                    : "这部作品需要登录后才能阅读，章节列表与评论仍可查看".ui,
                 style: const TextStyle(fontSize: 13, height: 1.4),
               ),
             ),

@@ -23,8 +23,8 @@ class BookshelfPage extends StatelessWidget {
     return Scaffold(
       appBar: TabAppBar(
         tabs: [
-          Tab(text: "漫画".i18n),
-          Tab(text: "小说".i18n),
+          Tab(text: "漫画".ui),
+          Tab(text: "小说".ui),
         ],
         controller: controller.tabController,
         action: TextButton.icon(
@@ -33,7 +33,7 @@ class BookshelfPage extends StatelessWidget {
             AppNavigator.toLocalHistory(type: type);
           },
           icon: const Icon(Icons.history_rounded, size: 21),
-          label: Text('浏览记录'.i18n),
+          label: Text('浏览记录'.ui),
         ),
       ),
       body: Obx(
@@ -61,13 +61,13 @@ class BookshelfPage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text("登录后查看订阅".i18n),
+          Text("登录后查看订阅".ui),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: () {
               UserService.instance.login();
             },
-            child: Text("登录".i18n),
+            child: Text("登录".ui),
           ),
         ],
       ),

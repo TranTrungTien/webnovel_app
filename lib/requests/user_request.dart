@@ -151,7 +151,7 @@ class UserRequest {
     );
 
     if (result is Map && result['errno'] == 1) {
-      throw result['errmsg']?.toString() ?? '今天已签到过~'.i18n;
+      throw result['errmsg']?.toString() ?? '今天已签到过~'.ui;
     }
     return true;
   }
@@ -285,7 +285,7 @@ class UserRequest {
     if (result is Map) {
       var errno = result["errno"];
       if (errno != null && errno != 0) {
-        throw result["errmsg"]?.toString() ?? "操作失败".i18n;
+        throw result["errmsg"]?.toString() ?? "操作失败".ui;
       }
     }
   }
@@ -308,7 +308,7 @@ class UserRequest {
     if (result is Map) {
       var errno = result["errno"];
       if (errno != null && errno != 0) {
-        throw result["errmsg"]?.toString() ?? "领取失败".i18n;
+        throw result["errmsg"]?.toString() ?? "领取失败".ui;
       }
       var data = result["data"];
       if (data is Map) {

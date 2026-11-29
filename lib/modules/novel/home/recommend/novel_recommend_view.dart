@@ -91,7 +91,7 @@ class NovelRecommendView extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            "查看更多".i18n,
+            "查看更多".ui,
             style: TextStyle(fontSize: 14, color: Colors.grey),
           ),
           Icon(Icons.chevron_right, size: 18, color: Colors.grey),
@@ -101,7 +101,7 @@ class NovelRecommendView extends StatelessWidget {
   }
 
   Widget buildRefresh({required Future Function() onRefresh}) {
-    return RefreshUntilWidget(onRefresh: onRefresh, text: "换一批".i18n);
+    return RefreshUntilWidget(onRefresh: onRefresh, text: "换一批".ui);
   }
 
   Widget buildBanner(NovelRecommendModel item) {

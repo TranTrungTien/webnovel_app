@@ -16,10 +16,10 @@ class NovelHomePage extends GetView<NovelHomeController> {
     return Scaffold(
       appBar: TabAppBar(
         tabs: [
-          Tab(text: "推荐".i18n),
-          Tab(text: "更新".i18n),
-          Tab(text: "分类".i18n),
-          Tab(text: "排行".i18n),
+          Tab(text: "推荐".ui),
+          Tab(text: "更新".ui),
+          Tab(text: "分类".ui),
+          Tab(text: "排行".ui),
         ],
         controller: controller.tabController,
         action: IconButton(

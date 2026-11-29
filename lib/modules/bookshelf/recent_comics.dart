@@ -41,11 +41,11 @@ class RecentComicsRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('最近阅读'.i18n,
+          Text('最近阅读'.ui,
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text('接着上次的故事'.i18n, style: theme.textTheme.bodySmall),
+          Text('接着上次的故事'.ui, style: theme.textTheme.bodySmall),
           const SizedBox(height: 12),
           LayoutBuilder(builder: (context, constraints) {
             final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -93,7 +93,7 @@ class RecentComicsRow extends StatelessWidget {
                                           color: Colors.black87,
                                           borderRadius:
                                               BorderRadius.circular(6)),
-                                      child: Text('第${item.page}页'.i18n,
+                                      child: Text('第${item.page}页'.ui,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(

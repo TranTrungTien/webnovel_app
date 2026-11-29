@@ -52,7 +52,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.checkbox_line,
                             size: 20,
                           ),
-                          label: Text("选择".i18n),
+                          label: Text("选择".ui),
                         ),
                       ),
                       Expanded(
@@ -65,7 +65,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.information_line,
                             size: 20,
                           ),
-                          label: Text("详情".i18n),
+                          label: Text("详情".ui),
                         ),
                       ),
                       Expanded(
@@ -78,7 +78,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.add_line,
                             size: 20,
                           ),
-                          label: Text("追加".i18n),
+                          label: Text("追加".ui),
                         ),
                       ),
                       Expanded(
@@ -91,7 +91,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.play_line,
                             size: 20,
                           ),
-                          label: Text("阅读".i18n),
+                          label: Text("阅读".ui),
                         ),
                       ),
                     ],
@@ -111,7 +111,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.checkbox_line,
                             size: 20,
                           ),
-                          label: Text("全选".i18n),
+                          label: Text("全选".ui),
                         ),
                       ),
                       Expanded(
@@ -124,7 +124,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.delete_bin_line,
                             size: 20,
                           ),
-                          label: Text("删除".i18n),
+                          label: Text("删除".ui),
                         ),
                       ),
                       Expanded(
@@ -137,7 +137,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.folder_zip_line,
                             size: 20,
                           ),
-                          label: Text("导出".i18n),
+                          label: Text("导出".ui),
                         ),
                       ),
                       Expanded(
@@ -150,7 +150,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                             Remix.close_line,
                             size: 20,
                           ),
-                          label: Text("取消".i18n),
+                          label: Text("取消".ui),
                         ),
                       ),
                     ],
@@ -175,7 +175,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    "${item.title}(共${item.chapters.length}话)".i18n,
+                    "${item.title}(共${item.chapters.length}话)".ui,
                     style: Get.textTheme.titleSmall,
                   ),
                 ),
@@ -193,7 +193,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                           Remix.sort_asc,
                           size: 20,
                         ),
-                        label: Text("升序".i18n),
+                        label: Text("升序".ui),
                       )
                     : TextButton.icon(
                         style: TextButton.styleFrom(
@@ -208,7 +208,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                           Remix.sort_desc,
                           size: 20,
                         ),
-                        label: Text("倒序".i18n),
+                        label: Text("倒序".ui),
                       ),
               ],
             ),
@@ -228,7 +228,7 @@ class ComicDownloadedDetailPage extends StatelessWidget {
                 itemBuilder: (_, i) {
                   if (item.showMoreButton && !item.showAll.value && i == 14) {
                     return Tooltip(
-                      message: "展开全部章节".i18n,
+                      message: "展开全部章节".ui,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.grey,

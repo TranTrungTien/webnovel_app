@@ -52,7 +52,7 @@ class NewsDetailController extends BaseController {
 
   var newsId = 0;
 
-  var newsTitle = "资讯详情".i18n.obs;
+  var newsTitle = "资讯详情".obs;
 
   var htmlContent = "".obs;
   var author = "".obs;
@@ -200,7 +200,7 @@ getImgLinks();
       newsTitle.value = result.title;
     } catch (e) {
       SmartDialog.showToast(e.toString());
-      SmartDialog.showToast("读取新闻数据失败：$e".i18n);
+      SmartDialog.showToast("读取新闻数据失败：$e".ui);
     }
   }
 
@@ -212,7 +212,7 @@ getImgLinks();
       collected.value = await request.checkCollect(newsId);
     } catch (e) {
       Log.logPrint(e);
-      SmartDialog.showToast("检查用户收藏状态失败：$e".i18n);
+      SmartDialog.showToast("检查用户收藏状态失败：$e".ui);
     }
   }
 
@@ -301,7 +301,7 @@ getImgLinks();
 
       return true;
     } else {
-      SmartDialog.showToast("无法打开链接:$url".i18n);
+      SmartDialog.showToast("无法打开链接:$url".ui);
       return true;
     }
   }
@@ -314,7 +314,7 @@ getImgLinks();
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text("设置".i18n),
+              title: Text("设置".ui),
               trailing: IconButton(
                 onPressed: AppNavigator.closePage,
                 icon: Icon(Icons.close),
@@ -327,7 +327,7 @@ getImgLinks();
             ),
             Obx(
               () => ListTile(
-                title: Text("字体大小".i18n),
+                title: Text("字体大小".ui),
                 leading: const Icon(Icons.text_fields_rounded),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -365,7 +365,7 @@ getImgLinks();
             ),
             ListTile(
               leading: const Icon(Icons.photo),
-              title: Text("进入看图模式".i18n),
+              title: Text("进入看图模式".ui),
               onTap: () {
                 AppNavigator.closePage();
                 photoView();

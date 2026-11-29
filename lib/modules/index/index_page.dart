@@ -53,7 +53,7 @@ class IndexPage extends GetView<IndexController> {
                         BottomNavigationBarItem(
                           icon: Icon(_icons[i]),
                           activeIcon: Icon(_activeIcons[i]),
-                          label: _labels[i].i18n,
+                          label: _labels[i].ui,
                         ),
                     ],
                   ),
@@ -104,7 +104,7 @@ class IndexPage extends GetView<IndexController> {
           NavigationRailDestination(
             icon: Icon(_icons[i]),
             selectedIcon: Icon(_activeIcons[i]),
-            label: Text(_labels[i].i18n),
+            label: Text(_labels[i].ui),
           ),
       ],
     );

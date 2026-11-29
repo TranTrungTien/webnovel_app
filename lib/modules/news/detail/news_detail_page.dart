@@ -29,7 +29,13 @@ class NewsDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Obx(() => Text(controller.newsTitle.value.i18n)),
+        title: Obx(
+          () => Text(
+            controller.newsTitle.value == "资讯详情"
+                ? "资讯详情".ui
+                : controller.newsTitle.value.i18n,
+          ),
+        ),
         actions: [
           IconButton(
             onPressed: controller.share,
@@ -84,7 +90,7 @@ class NewsDetailPage extends StatelessWidget {
                     ),
                     label: Text(controller.commentAmount > 0
                         ? "${controller.commentAmount}"
-                        : "评论".i18n),
+                        : "评论".ui),
                   ),
                 ),
               ),
@@ -115,7 +121,7 @@ class NewsDetailPage extends StatelessWidget {
                     Remix.settings_line,
                     size: 20,
                   ),
-                  label: Text("设置".i18n),
+                  label: Text("设置".ui),
                 ),
               ),
             ],

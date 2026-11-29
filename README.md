@@ -136,7 +136,7 @@ Windows 版的书架、记录、设置与下载内容保存在用户目录（App
 
 ### 界面、语言与大屏
 
-- **界面语言切换**：跟随系统/简体/繁体（台湾用语），切换即时生效，无需重启 App
+- **界面语言切换**：English、Tiếng Việt、简体中文、繁体中文（台湾用语）或跟随系统；新安装默认 English，切换即时生效
 - **服务器内容实时简转繁**：漫画标题、资讯正文、小说正文、评论、板块标题、题材标签（OpenCC s2twp 全量词表，最长词优先）
 - **内置思源黑体 Medium**：解决安卓默认中文字重过细、阅读吃力的问题
 - **大屏适配**：宽屏主页使用完整宽度，空间足够时详情页并排；折叠与展开保留滚动位置；首页、专题与分类按宽度增加列数；底部导航附文字标签
@@ -184,7 +184,7 @@ iOS / iPadOS 版通过 TestFlight 提供，安装方式见[上方说明](#ios--i
   mklink /J C:\dev\zmh "D:\项目\再漫画"
   ```
   之后 `flutter analyze`/`flutter test`/`flutter build` 都在 `C:\dev\zmh` 下执行（同一份文件，git 操作留在原路径即可）。CI 运行在 ASCII 路径下，不受影响
-- 新增中文界面字符串后运行 `tools/i18n/gen_dict.py` 重建简繁对照表；合并上游后另外运行 `tools/i18n/apply_i18n.py`
+- 新增界面字符串时用 `.ui` 并补齐 `lib/app/i18n_translations.dart` 的 English/越南语译文；服务器内容用 `.i18n` 保留简繁转换。新增中文字符串后运行 `tools/i18n/gen_dict.py` 重建简繁对照表
 - AI 搜索需要兼容 OpenAI 的 `/chat/completions` 服务。把配置写成仓库外的 JSON，例如 `{"baseUrl": "https://example.com/v1", "apiKey": "...", "model": "..."}`，运行 `dart run tools/ai/make_ai_defines.dart --in <配置.json> --out <ai_defines.json>`，构建时加上 `--dart-define-from-file=<ai_defines.json>`。工具每次都用新的随机掩码混淆配置；CI 从 `ZAI_AI_CONFIG` secret 读取相同格式的 JSON。没有配置时，搜索页不会出现 AI 开关
 - 安卓性能诊断：`flutter build apk --profile -t tools/profile_app.dart`，用 `adb logcat -s flutter` 过滤 `ZMH_PROFILE`；每 10 秒输出帧耗时、图片缓存与内存数字，不含账号或阅读内容。正式包仍使用 `lib/main.dart`
 - 开发路线见 [docs/ROADMAP.md](docs/ROADMAP.md)，每个版本的验证记录在 `docs/QA-v*.md`

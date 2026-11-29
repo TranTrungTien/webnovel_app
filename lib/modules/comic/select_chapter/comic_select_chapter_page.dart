@@ -24,11 +24,11 @@ class ComicSelectChapterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("选择下载章节".i18n),
+        title: Text("选择下载章节".ui),
         actions: [
           TextButton(
             onPressed: controller.toDownloadManage,
-            child: Text("下载管理".i18n),
+            child: Text("下载管理".ui),
           ),
         ],
       ),
@@ -71,7 +71,7 @@ class ComicSelectChapterPage extends StatelessWidget {
                     Remix.checkbox_line,
                     size: 20,
                   ),
-                  label: Text("全选".i18n),
+                  label: Text("全选".ui),
                 ),
               ),
               Expanded(
@@ -84,7 +84,7 @@ class ComicSelectChapterPage extends StatelessWidget {
                     Remix.checkbox_blank_line,
                     size: 20,
                   ),
-                  label: Text("取消选中".i18n),
+                  label: Text("取消选中".ui),
                 ),
               ),
               Expanded(
@@ -98,7 +98,7 @@ class ComicSelectChapterPage extends StatelessWidget {
                     size: 20,
                   ),
                   label:
-                      Obx(() => Text("下载选中(${controller.chapterIds.length})".i18n)),
+                      Obx(() => Text("下载选中(${controller.chapterIds.length})".ui)),
                 ),
               ),
             ],
@@ -132,7 +132,7 @@ class ComicSelectChapterPage extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    "${item.title}(共${item.chapters.length}话)".i18n,
+                    "${item.title}(共${item.chapters.length}话)".ui,
                     style: Get.textTheme.titleSmall,
                   ),
                 ),
@@ -150,7 +150,7 @@ class ComicSelectChapterPage extends StatelessWidget {
                           Remix.sort_asc,
                           size: 20,
                         ),
-                        label: Text("升序".i18n),
+                        label: Text("升序".ui),
                       )
                     : TextButton.icon(
                         style: TextButton.styleFrom(
@@ -165,7 +165,7 @@ class ComicSelectChapterPage extends StatelessWidget {
                           Remix.sort_desc,
                           size: 20,
                         ),
-                        label: Text("倒序".i18n),
+                        label: Text("倒序".ui),
                       ),
               ],
             ),
@@ -185,7 +185,7 @@ class ComicSelectChapterPage extends StatelessWidget {
                 itemBuilder: (_, i) {
                   if (item.showMoreButton && !item.showAll.value && i == 14) {
                     return Tooltip(
-                      message: "展开全部章节".i18n,
+                      message: "展开全部章节".ui,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.grey,

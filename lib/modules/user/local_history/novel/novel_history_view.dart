@@ -63,7 +63,7 @@ class LocalNovelHistoryView extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   AppStyle.vGap4,
-                  Text("看到${item.volumeName} ${item.chapterName}".i18n,
+                  Text("看到${item.volumeName} ${item.chapterName}".ui,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                   AppStyle.vGap4,
                   Text(

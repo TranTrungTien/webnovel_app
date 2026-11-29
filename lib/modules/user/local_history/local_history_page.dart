@@ -25,7 +25,7 @@ class LocalHistoryPage extends StatelessWidget {
           Obx(() => Visibility(
                 visible: UserService.instance.logined.value,
                 child: IconButton(
-                  tooltip: '云端记录'.i18n,
+                  tooltip: '云端记录'.ui,
                   icon: const Icon(Icons.cloud_outlined),
                   onPressed: () => AppNavigator.toUserHistory(
                       type: controller.tabController.index),
@@ -46,8 +46,8 @@ class LocalHistoryPage extends StatelessWidget {
             unselectedLabelColor:
                 Get.isDarkMode ? Colors.white70 : Colors.black87,
             tabs: [
-              Tab(text: "漫画记录".i18n),
-              Tab(text: "小说记录".i18n),
+              Tab(text: "漫画记录".ui),
+              Tab(text: "小说记录".ui),
             ],
           ),
         ),

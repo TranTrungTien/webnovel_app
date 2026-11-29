@@ -255,7 +255,7 @@ class ComicReaderController extends BaseController {
       //提醒
       if (connectivityType.value != result &&
           result == ConnectivityResult.mobile) {
-        SmartDialog.showToast("您已切换至数据网络，请注意流量消耗".i18n);
+        SmartDialog.showToast("您已切换至数据网络，请注意流量消耗".ui);
       }
       connectivityType.value = result;
     });
@@ -385,7 +385,7 @@ class ComicReaderController extends BaseController {
       }
       if (chapters[chapterIndex.value].isVip) {
         //禁止观看VIP章节
-        throw AppError("请使用动漫之家官方APP观看VIP章节".i18n);
+        throw AppError("请使用动漫之家官方APP观看VIP章节".ui);
       }
       loadViewPoints();
 
@@ -398,7 +398,7 @@ class ComicReaderController extends BaseController {
               ));
       if (isClosed || generation != _loadGeneration) return;
       if (result.pageUrls.isEmpty) {
-        throw AppError("无法读取章节信息".i18n);
+        throw AppError("无法读取章节信息".ui);
       }
       var his = externalSource == null
           ? DBService.instance.getComicHistory(comicId)
@@ -640,7 +640,7 @@ class ComicReaderController extends BaseController {
         child: Column(
           children: [
             ListTile(
-              title: Text("目录(${chapters.length})".i18n),
+              title: Text("目录(${chapters.length})".ui),
               trailing: IconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
@@ -669,7 +669,7 @@ class ComicReaderController extends BaseController {
                     subtitle: item.updateTime != 0
                         ? Text(
                             "更新于${Utils.formatTimestampToDate(item.updateTime)}"
-                                .i18n)
+                                .ui)
                         : null,
                     onTap: () {
                       chapterIndex.value = i;
@@ -693,7 +693,7 @@ class ComicReaderController extends BaseController {
       return;
     }
     if (chapterIndex.value == chapters.length - 1) {
-      SmartDialog.showToast("后面没有了".i18n);
+      SmartDialog.showToast("后面没有了".ui);
       return;
     }
     // 下一话已经接在列表里，直接捲过去就好
@@ -712,7 +712,7 @@ class ComicReaderController extends BaseController {
       return;
     }
     if (chapterIndex.value == 0) {
-      SmartDialog.showToast("前面没有了".i18n);
+      SmartDialog.showToast("前面没有了".ui);
       return;
     }
     if (continuousReading && _activeSegment > 0) {
@@ -758,7 +758,7 @@ class ComicReaderController extends BaseController {
       return;
     }
     var value = currentIndex.value;
-    Log.w("下一页$value".i18n);
+    Log.w("下一页$value".ui);
     var max = detail.value.pageUrls.length;
     if (value >= max - 1) {
       nextChapter();
@@ -779,7 +779,7 @@ class ComicReaderController extends BaseController {
       return;
     }
     var value = currentIndex.value;
-    Log.w("上一页$value".i18n);
+    Log.w("上一页$value".ui);
     if (value == 0) {
       forwardChapter(toLastPage: true);
     } else {
@@ -914,7 +914,7 @@ class ComicReaderController extends BaseController {
         child: Column(
           children: [
             ListTile(
-              title: Text("吐槽(${viewPoints.length})".i18n),
+              title: Text("吐槽(${viewPoints.length})".ui),
               trailing: IconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
@@ -1022,14 +1022,14 @@ class ComicReaderController extends BaseController {
                   sendViewPoint(e);
                 },
                 decoration: InputDecoration(
-                  hintText: "发表吐槽".i18n,
+                  hintText: "发表吐槽".ui,
                   contentPadding: AppStyle.edgeInsetsH12,
                   border: const OutlineInputBorder(),
                   suffixIcon: TextButton(
                     onPressed: () {
                       sendViewPoint(tucaoController.text);
                     },
-                    child: Text("发布".i18n),
+                    child: Text("发布".ui),
                   ),
                 ),
               ),
@@ -1062,7 +1062,7 @@ class ComicReaderController extends BaseController {
         child: Column(
           children: [
             ListTile(
-              title: Text("设置".i18n),
+              title: Text("设置".ui),
               trailing: IconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
@@ -1076,13 +1076,13 @@ class ComicReaderController extends BaseController {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text('本作品阅读设置'.i18n),
-                      subtitle: Text('阅读方向、双页与封面设置仅用于这部作品'.i18n),
+                      title: Text('本作品阅读设置'.ui),
+                      subtitle: Text('阅读方向、双页与封面设置仅用于这部作品'.ui),
                       trailing: TextButton(
                         onPressed: preferences.value.isCustom
                             ? resetPreferences
                             : null,
-                        child: Text('恢复全局'.i18n),
+                        child: Text('恢复全局'.ui),
                       ),
                     ),
                     if (settings.brightnessSupported) ...[
@@ -1090,10 +1090,10 @@ class ComicReaderController extends BaseController {
                         child: ListTile(
                           title: Row(
                             children: [
-                              Text("屏幕亮度".i18n),
+                              Text("屏幕亮度".ui),
                               const Spacer(),
                               IconButton(
-                                tooltip: "跟随系统".i18n,
+                                tooltip: "跟随系统".ui,
                                 onPressed:
                                     settings.resetReaderBrightnessSetting,
                                 icon: const Icon(Remix.refresh_line, size: 18),
@@ -1121,8 +1121,8 @@ class ComicReaderController extends BaseController {
                           settings.setComicReaderHD(e);
                           loadDetail();
                         },
-                        title: Text("优先加载高清图".i18n),
-                        subtitle: Text("部分单行本可能未分页".i18n),
+                        title: Text("优先加载高清图".ui),
+                        subtitle: Text("部分单行本可能未分页".ui),
                       ),
                     ),
                     //AppStyle.vGap12,
@@ -1133,7 +1133,7 @@ class ComicReaderController extends BaseController {
                         padding: AppStyle.edgeInsetsT12,
                         child: buildBGItem(
                           child: ListTile(
-                            title: Text("阅读方向".i18n),
+                            title: Text("阅读方向".ui),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -1180,11 +1180,11 @@ class ComicReaderController extends BaseController {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               ListTile(
-                                title: Text("双页对开".i18n),
+                                title: Text("双页对开".ui),
                                 subtitle: Text(
                                   dualPageActive.value
-                                      ? "当前：双页".i18n
-                                      : "当前：单页".i18n,
+                                      ? "当前：双页".ui
+                                      : "当前：单页".ui,
                                   style: const TextStyle(fontSize: 12),
                                 ),
                                 trailing: Row(
@@ -1195,7 +1195,7 @@ class ComicReaderController extends BaseController {
                                         setDualPageMode(0);
                                       },
                                       selected: dualPageMode == 0,
-                                      child: Text("关闭".i18n),
+                                      child: Text("关闭".ui),
                                     ),
                                     AppStyle.hGap8,
                                     buildSelectedButton(
@@ -1203,7 +1203,7 @@ class ComicReaderController extends BaseController {
                                         setDualPageMode(1);
                                       },
                                       selected: dualPageMode == 1,
-                                      child: Text("宽屏".i18n),
+                                      child: Text("宽屏".ui),
                                     ),
                                     AppStyle.hGap8,
                                     buildSelectedButton(
@@ -1211,7 +1211,7 @@ class ComicReaderController extends BaseController {
                                         setDualPageMode(2);
                                       },
                                       selected: dualPageMode == 2,
-                                      child: Text("总是".i18n),
+                                      child: Text("总是".ui),
                                     ),
                                   ],
                                 ),
@@ -1220,9 +1220,9 @@ class ComicReaderController extends BaseController {
                                 SwitchListTile(
                                   value: coverAlone,
                                   onChanged: setCoverAlone,
-                                  title: Text("封面单独一页".i18n),
+                                  title: Text("封面单独一页".ui),
                                   subtitle: Text(
-                                    "第一页不与第二页并排显示".i18n,
+                                    "第一页不与第二页并排显示".ui,
                                     style: const TextStyle(fontSize: 12),
                                   ),
                                 ),
@@ -1254,9 +1254,9 @@ class ComicReaderController extends BaseController {
                               syncViewPointPages();
                               if (e) maybePrefetchNextChapter();
                             },
-                            title: Text("连续阅读".i18n),
+                            title: Text("连续阅读".ui),
                             subtitle: Text(
-                              "看到这话底部直接接上下一话".i18n,
+                              "看到这话底部直接接上下一话".ui,
                               style: const TextStyle(fontSize: 12),
                             ),
                           ),
@@ -1270,8 +1270,8 @@ class ComicReaderController extends BaseController {
                         onChanged: (e) {
                           settings.setComicReaderLeftHandMode(e);
                         },
-                        title: Text("操作反转".i18n),
-                        subtitle: Text("点击左侧下一页，右侧上一页".i18n),
+                        title: Text("操作反转".ui),
+                        subtitle: Text("点击左侧下一页，右侧上一页".ui),
                       ),
                     ),
                     AppStyle.vGap12,
@@ -1286,7 +1286,7 @@ class ComicReaderController extends BaseController {
                             exitFull();
                           }
                         },
-                        title: Text("全屏阅读".i18n),
+                        title: Text("全屏阅读".ui),
                       ),
                     ),
                     AppStyle.vGap12,
@@ -1296,7 +1296,7 @@ class ComicReaderController extends BaseController {
                         onChanged: (e) {
                           settings.setComicReaderShowStatus(e);
                         },
-                        title: Text("显示状态信息".i18n),
+                        title: Text("显示状态信息".ui),
                       ),
                     ),
                     AppStyle.vGap12,
@@ -1308,7 +1308,7 @@ class ComicReaderController extends BaseController {
                             settings.setComicReaderShowViewPoint(e);
                             syncViewPointPages();
                           },
-                          title: Text("显示吐槽".i18n),
+                          title: Text("显示吐槽".ui),
                         ),
                       ),
                     // AppStyle.vGap12,
@@ -1328,7 +1328,7 @@ class ComicReaderController extends BaseController {
                         onChanged: (e) {
                           settings.setComicReaderPageAnimation(e);
                         },
-                        title: Text("翻页动画".i18n),
+                        title: Text("翻页动画".ui),
                       ),
                     ),
                   ],
@@ -1375,9 +1375,9 @@ class ComicReaderController extends BaseController {
       mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
-          title: Text("条漫宽度".i18n),
+          title: Text("条漫宽度".ui),
           subtitle: Text(
-            "两侧空白也能滑动".i18n,
+            "两侧空白也能滑动".ui,
             style: const TextStyle(fontSize: 12),
           ),
           trailing: Row(
@@ -1387,21 +1387,21 @@ class ComicReaderController extends BaseController {
                 onTap: () => settings.setComicReaderVerticalWidthMode(
                     VerticalPageWidthMode.kFull),
                 selected: mode == VerticalPageWidthMode.kFull,
-                child: Text("铺满".i18n),
+                child: Text("铺满".ui),
               ),
               AppStyle.hGap8,
               buildSelectedButton(
                 onTap: () => settings.setComicReaderVerticalWidthMode(
                     VerticalPageWidthMode.kAuto),
                 selected: mode == VerticalPageWidthMode.kAuto,
-                child: Text("自动".i18n),
+                child: Text("自动".ui),
               ),
               AppStyle.hGap8,
               buildSelectedButton(
                 onTap: () => settings.setComicReaderVerticalWidthMode(
                     VerticalPageWidthMode.kCustom),
                 selected: mode == VerticalPageWidthMode.kCustom,
-                child: Text("自定义".i18n),
+                child: Text("自定义".ui),
               ),
             ],
           ),
@@ -1412,7 +1412,7 @@ class ComicReaderController extends BaseController {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                "直板手机铺满；方形折叠屏展开、平板或横屏时收窄到 16:9 的宽度".i18n,
+                "直板手机铺满；方形折叠屏展开、平板或横屏时收窄到 16:9 的宽度".ui,
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ),
@@ -1671,11 +1671,11 @@ class ComicReaderController extends BaseController {
   void sendViewPoint(String content) async {
     if (!supportsComments) return;
     if (!await UserService.instance.login()) {
-      SmartDialog.showToast("请先登录".i18n);
+      SmartDialog.showToast("请先登录".ui);
       return;
     }
     if (content.isEmpty) {
-      SmartDialog.showToast("内容不能为空".i18n);
+      SmartDialog.showToast("内容不能为空".ui);
       return;
     }
     Get.back();

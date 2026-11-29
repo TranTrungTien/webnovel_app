@@ -17,7 +17,7 @@ class LocalFavoritePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("本机收藏".i18n),
+        title: Text("本机收藏".ui),
       ),
       body: LayoutBuilder(builder: (context, constraints) {
         var count = constraints.maxWidth ~/ 160;
@@ -47,13 +47,13 @@ class LocalFavoritePage extends StatelessWidget {
                   TextButton.icon(
                     onPressed: controller.cancelFavorite,
                     icon: const Icon(Icons.favorite_border),
-                    label: Text("取消收藏".i18n),
+                    label: Text("取消收藏".ui),
                   ),
                   AppStyle.hGap8,
                   TextButton.icon(
                     onPressed: controller.cancelEdit,
                     icon: const Icon(Icons.cancel_outlined),
-                    label: Text("取消".i18n),
+                    label: Text("取消".ui),
                   ),
                 ],
               ),

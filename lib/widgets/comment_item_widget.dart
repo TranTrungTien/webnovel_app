@@ -168,7 +168,7 @@ class CommentItemWidget extends StatelessWidget {
           padding: AppStyle.edgeInsetsA8,
           child: Center(
               child: Text(
-            "点击展开${list.length - 2}条评论".i18n,
+            "点击展开${list.length - 2}条评论".ui,
             style: const TextStyle(fontSize: 12, color: Colors.grey),
           )),
         ),
@@ -310,7 +310,7 @@ class CommentItemWidget extends StatelessWidget {
           },
         ),
         ListTile(
-          title: Text("复制内容".i18n),
+          title: Text("复制内容".ui),
           leading: const Icon(Icons.content_copy),
           onTap: () {
             Utils.copyText(item.content.i18n);
@@ -319,7 +319,7 @@ class CommentItemWidget extends StatelessWidget {
           },
         ),
         ListTile(
-          title: Text("点赞评论".i18n),
+          title: Text("点赞评论".ui),
           leading: const Icon(Icons.thumb_up_outlined),
           onTap: () {
             AppNavigator.closePage();
@@ -327,7 +327,7 @@ class CommentItemWidget extends StatelessWidget {
           },
         ),
         ListTile(
-          title: Text("回复评论".i18n),
+          title: Text("回复评论".ui),
           leading: const Icon(Icons.message_outlined),
           onTap: () {
             AppNavigator.closePage();

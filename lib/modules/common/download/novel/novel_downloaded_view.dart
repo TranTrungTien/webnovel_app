@@ -76,7 +76,7 @@ class NovelDownloadedView extends StatelessWidget {
                   ),
                   AppStyle.vGap4,
                   Text(
-                    "已下载${item.chapterCount}章".i18n,
+                    "已下载${item.chapterCount}章".ui,
                     style: const TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ],

@@ -15,18 +15,18 @@ class ReadingStatsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("阅读统计".i18n),
+        title: Text("阅读统计".ui),
         actions: [
           TextButton(
             onPressed: () async {
               if (await DialogUtils.showAlertDialog(
-                "清空后无法恢复，确定要清除吗？".i18n,
-                title: "清除阅读统计".i18n,
+                "清空后无法恢复，确定要清除吗？".ui,
+                title: "清除阅读统计".ui,
               )) {
                 await stats.clear();
               }
             },
-            child: Text("清除".i18n),
+            child: Text("清除".ui),
           ),
         ],
       ),
@@ -45,15 +45,15 @@ class ReadingStatsPage extends StatelessWidget {
           children: [
             Row(
               children: [
-                _card("今天".i18n, today.chapters, today.seconds),
+                _card("今天".ui, today.chapters, today.seconds),
                 AppStyle.hGap12,
-                _card("最近 7 天".i18n, weekChapters, weekSeconds),
+                _card("最近 7 天".ui, weekChapters, weekSeconds),
               ],
             ),
             AppStyle.vGap12,
             Row(
               children: [
-                _card("总计".i18n, total.chapters, total.seconds),
+                _card("总计".ui, total.chapters, total.seconds),
                 AppStyle.hGap12,
                 _streakCard(),
               ],
@@ -61,24 +61,24 @@ class ReadingStatsPage extends StatelessWidget {
             AppStyle.vGap12,
             Padding(
               padding: AppStyle.edgeInsetsV8,
-              child: Text("最近 7 天".i18n, style: Get.textTheme.titleSmall),
+              child: Text("最近 7 天".ui, style: Get.textTheme.titleSmall),
             ),
             _chart(week),
             AppStyle.vGap12,
             Padding(
               padding: AppStyle.edgeInsetsV8,
-              child: Text("分类".i18n, style: Get.textTheme.titleSmall),
+              child: Text("分类".ui, style: Get.textTheme.titleSmall),
             ),
             ListTile(
-              title: Text("漫画".i18n),
+              title: Text("漫画".ui),
               trailing: Text(_chapterText(total.comicChapters)),
             ),
             ListTile(
-              title: Text("小说".i18n),
+              title: Text("小说".ui),
               trailing: Text(_chapterText(total.novelChapters)),
             ),
             ListTile(
-              title: Text("有阅读的天数".i18n),
+              title: Text("有阅读的天数".ui),
               trailing: Text(_dayText(stats.activeDays)),
             ),
           ],
@@ -130,7 +130,7 @@ class ReadingStatsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "连续阅读".i18n,
+              "连续阅读".ui,
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             AppStyle.vGap8,
@@ -140,7 +140,7 @@ class ReadingStatsPage extends StatelessWidget {
             ),
             AppStyle.vGap4,
             Text(
-              "今天没看不会中断".i18n,
+              "今天没看不会中断".ui,
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
@@ -194,25 +194,32 @@ class ReadingStatsPage extends StatelessWidget {
     );
   }
 
-  String _chapterText(int chapters) => '$chapters ${"话".i18n}';
+  String _chapterText(int chapters) => '$chapters ${"话".ui}';
 
-  String _dayText(int days) => '$days ${"天".i18n}';
+  String _dayText(int days) => '$days ${"天".ui}';
 
   String _durationText(int seconds) {
     if (seconds < 60) {
-      return '$seconds ${"秒".i18n}';
+      return '$seconds ${"秒".ui}';
     }
     var minutes = seconds ~/ 60;
     if (minutes < 60) {
-      return '$minutes ${"分钟".i18n}';
+      return '$minutes ${"分钟".ui}';
     }
     var hours = minutes ~/ 60;
     var rest = minutes % 60;
-    return '$hours ${"小时".i18n} $rest ${"分钟".i18n}';
+    return '$hours ${"小时".ui} $rest ${"分钟".ui}';
   }
 
   String _weekdayText(DateTime day) {
     const names = ["一", "二", "三", "四", "五", "六", "日"];
-    return names[(day.weekday - 1).clamp(0, 6)].i18n;
+    final index = (day.weekday - 1).clamp(0, 6);
+    if (AppI18n.locale.languageCode == 'en') {
+      return const ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index];
+    }
+    if (AppI18n.locale.languageCode == 'vi') {
+      return const ["T2", "T3", "T4", "T5", "T6", "T7", "CN"][index];
+    }
+    return names[index];
   }
 }

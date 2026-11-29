@@ -28,8 +28,8 @@ class CommentPage extends StatelessWidget {
               unselectedLabelColor:
                   Get.isDarkMode ? Colors.white70 : Colors.black87,
               tabs: [
-                Tab(text: "最新评论".i18n),
-                Tab(text: "热门评论".i18n),
+                Tab(text: "最新评论".ui),
+                Tab(text: "热门评论".ui),
               ],
             ),
           ),

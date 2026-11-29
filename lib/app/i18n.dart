@@ -1,52 +1,94 @@
 import 'dart:ui';
 
 import 'package:zai_x/app/i18n_dict.g.dart';
+import 'package:zai_x/app/i18n_translations.dart';
 
-/// UI 简繁转换：
-/// 源码字面量一律为简体；显示时依语言设置转换为繁体（台湾用语）。
+/// UI localization and Simplified/Traditional conversion for server content.
+/// UI literals use [I18nString.ui]; server-provided text uses [I18nString.i18n].
+/// Source literals are Simplified Chinese and Traditional output uses Taiwanese wording.
 /// 整句对照表由 tools/i18n/gen_dict.py 生成（OpenCC s2twp 品质）；
 /// 插值组合出的字串走逐字备援表。
 extension I18nString on String {
   String get i18n => AppI18n.convert(this);
+  String get ui => AppI18n.translate(this);
 }
 
 class AppI18n {
   AppI18n._();
 
-  /// 当前是否显示繁体
-  static bool useTraditional = false;
+  static const int followSystem = 0;
+  static const int simplifiedChinese = 1;
+  static const int traditionalChinese = 2;
+  static const int english = 3;
+  static const int vietnamese = 4;
+
+  static int _mode = english;
+
+  static bool get useTraditional =>
+      locale.languageCode == 'zh' && locale.countryCode == 'TW';
+
+  static set useTraditional(bool value) {
+    _mode = value ? traditionalChinese : simplifiedChinese;
+  }
+
+  static Locale get locale {
+    switch (_mode) {
+      case simplifiedChinese:
+        return const Locale('zh', 'CN');
+      case traditionalChinese:
+        return const Locale('zh', 'TW');
+      case vietnamese:
+        return const Locale('vi');
+      case followSystem:
+        return _supportedSystemLocale();
+      case english:
+      default:
+        return const Locale('en');
+    }
+  }
 
   /// 语言设置
   /// * [0] 跟随系统
   /// * [1] 简体中文
   /// * [2] 繁体中文
+  /// * [3] English
+  /// * [4] Tiếng Việt
   static void apply(int mode) {
-    if (mode == 1) {
-      useTraditional = false;
-    } else if (mode == 2) {
-      useTraditional = true;
-    } else {
-      useTraditional = _systemIsTraditional();
-    }
+    _mode = mode >= followSystem && mode <= vietnamese ? mode : english;
   }
 
-  static bool _systemIsTraditional() {
+  static Locale _supportedSystemLocale() {
     try {
       final locale = PlatformDispatcher.instance.locale;
-      if (locale.scriptCode == 'Hant') return true;
       const hantRegions = {'TW', 'HK', 'MO'};
-      if (locale.languageCode == 'zh' &&
-          hantRegions.contains(locale.countryCode)) {
-        return true;
+      if (locale.languageCode == 'zh') {
+        return locale.scriptCode == 'Hant' ||
+                hantRegions.contains(locale.countryCode)
+            ? const Locale('zh', 'TW')
+            : const Locale('zh', 'CN');
       }
-      final name = locale.toString();
-      if (name.startsWith('zh') &&
-          (name.contains('Hant') ||
-              hantRegions.any((r) => name.contains(r)))) {
-        return true;
+      if (locale.languageCode == 'vi') {
+        return const Locale('vi');
       }
+      if (locale.languageCode == 'en') return const Locale('en');
     } catch (_) {}
-    return false;
+    return const Locale('en');
+  }
+
+  static String translate(String text) {
+    if (text.isEmpty) return text;
+    final selectedLocale = locale;
+    if (selectedLocale.languageCode == 'en') {
+      return kEnglishTranslations[text] ??
+          translateDynamic(text, isVietnamese: false) ??
+          text;
+    }
+    if (selectedLocale.languageCode == 'vi') {
+      return kVietnameseTranslations[text] ??
+          translateDynamic(text, isVietnamese: true) ??
+          text;
+    }
+    return selectedLocale.countryCode == 'TW' ? convert(text) : text;
   }
 
   static String convert(String text) {
