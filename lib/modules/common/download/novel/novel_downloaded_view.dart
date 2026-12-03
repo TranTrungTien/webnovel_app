@@ -6,6 +6,7 @@ import 'package:zai_x/routes/app_navigator.dart';
 import 'package:zai_x/services/novel_download_service.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/status/app_empty_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
 
@@ -18,7 +19,7 @@ class NovelDownloadedView extends StatelessWidget {
       () => Stack(
         children: [
           EasyRefresh(
-            header: const MaterialHeader(),
+            header: paperPlaneHeader(),
             onRefresh: () async {
               NovelDownloadService.instance.updateDownlaoded();
             },

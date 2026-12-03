@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_refresh/easy_refresh.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
@@ -8,6 +9,7 @@ import 'package:zai_x/modules/user/level/user_level_controller.dart';
 import 'package:zai_x/services/user_exam_service.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 
 /// 用户等级：对应官方 App 点等级进入的页面
 class UserLevelPage extends StatelessWidget {
@@ -34,7 +36,8 @@ class UserLevelPage extends StatelessWidget {
         if (info == null) {
           return const AppLoaddingWidget();
         }
-        return RefreshIndicator(
+        return EasyRefresh(
+          header: paperPlaneHeader(),
           onRefresh: controller.load,
           child: LayoutBuilder(builder: (context, constraints) {
             final inset = constraints.maxWidth > 760

@@ -9,6 +9,7 @@ import 'hitomi_source.dart';
 import 'hitomi_tag_picker.dart';
 import 'hitomi_grid.dart';
 import 'hitomi_title.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class HitomiPage extends StatefulWidget {
   const HitomiPage(
@@ -257,7 +258,7 @@ class _HitomiPageState extends State<HitomiPage> {
       builder: (context, snapshot) {
         if (snapshot.hasError) return Center(child: Text('加载失败，请重试'.ui));
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const AppLoaddingWidget();
         }
         return _SavedHitomi(
             library: snapshot.data!, favorites: favorites, grid: grid);
@@ -413,8 +414,9 @@ class _HitomiPageState extends State<HitomiPage> {
                       grid(galleries),
                       if (loading)
                         const Padding(
-                            padding: EdgeInsets.all(20),
-                            child: Center(child: CircularProgressIndicator())),
+                          padding: EdgeInsets.all(12),
+                          child: AppLoaddingWidget.compact(width: 32),
+                        ),
                     ]));
           }),
           saved(true),

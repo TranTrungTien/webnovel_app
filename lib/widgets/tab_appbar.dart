@@ -35,14 +35,14 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
                 unselectedLabelColor:
                     Get.isDarkMode ? Colors.white70 : Colors.black87,
                 labelStyle: const TextStyle(
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
                 unselectedLabelStyle: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
-                labelPadding: AppStyle.edgeInsetsH12,
+                labelPadding: const EdgeInsets.symmetric(horizontal: 10),
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicatorColor: Colors.transparent,
                 dividerColor: Colors.transparent,

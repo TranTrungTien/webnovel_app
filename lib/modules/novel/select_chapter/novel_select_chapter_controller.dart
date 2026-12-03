@@ -15,6 +15,14 @@ class NovelSelectChapterController extends BaseController {
 
   RxList<NovelDetailVolume> volumes = RxList<NovelDetailVolume>();
 
+  static const int _chapterPageSize = 100;
+  int _chapterPage = 0;
+  int totalChapterCount = 0;
+  bool hasMoreChapters = false;
+  final isLoadingMoreChapters = false.obs;
+  final isSelectingAll = false.obs;
+  Future<void>? _chapterPageRequest;
+
   String novelTitle = "";
   String novelCover = "";
 
@@ -28,15 +36,26 @@ class NovelSelectChapterController extends BaseController {
   }
 
   /// 加载信息
-  void loadDetail() async {
+  Future<void> loadDetail() async {
+    if (loadding) return;
     try {
-      pageLoadding.value = true;
+      loadding = true;
+      pageLoadding.value = volumes.isEmpty;
       pageError.value = false;
       var result = await request.novelDetail(novelId: novelId);
       novelTitle = result.data.name;
       novelCover = result.data.cover;
-      var chpaterResult = await request.novelChapter(novelId: novelId);
-      var ls = chpaterResult.map((e) => NovelDetailVolume.fromJson(e)).toList();
+      final chapterPage = await request.novelChapter(
+        novelId: novelId,
+        page: 1,
+        pageSize: _chapterPageSize,
+      );
+      _chapterPage = chapterPage.page;
+      totalChapterCount = chapterPage.total;
+      hasMoreChapters = chapterPage.hasMore;
+      var ls = chapterPage.volumes
+          .map((e) => NovelDetailVolume.fromJson(e))
+          .toList();
       selectIds.value = {};
       for (var item in ls) {
         selectIds.addAll({
@@ -45,11 +64,68 @@ class NovelSelectChapterController extends BaseController {
       }
       volumes.value = ls;
     } catch (e) {
-      pageError.value = true;
-      errorMsg.value = e.toString();
+      if (volumes.isEmpty) {
+        pageError.value = true;
+        errorMsg.value = e.toString();
+      } else {
+        SmartDialog.showToast("无法刷新章节目录:$e".ui);
+      }
     } finally {
+      loadding = false;
       pageLoadding.value = false;
     }
+  }
+
+  Future<void> loadMoreChapters() async {
+    if (!hasMoreChapters || isLoadingMoreChapters.value) return;
+    isLoadingMoreChapters.value = true;
+    try {
+      await _loadNextChapterPage();
+    } catch (e) {
+      SmartDialog.showToast("无法读取更多章节:$e".ui);
+    } finally {
+      isLoadingMoreChapters.value = false;
+    }
+  }
+
+  Future<void> _loadNextChapterPage() {
+    final inFlight = _chapterPageRequest;
+    if (inFlight != null) return inFlight;
+    final request = _fetchNextChapterPage();
+    final tracked = request.whenComplete(() => _chapterPageRequest = null);
+    _chapterPageRequest = tracked;
+    return tracked;
+  }
+
+  Future<void> _fetchNextChapterPage() async {
+    final result = await request.novelChapter(
+      novelId: novelId,
+      page: _chapterPage + 1,
+      pageSize: _chapterPageSize,
+    );
+    for (final pageVolume in result.volumes) {
+      final existing = volumes.firstWhereOrNull(
+        (volume) => volume.volumeId == pageVolume.volumeId,
+      );
+      if (existing == null) {
+        final volume = NovelDetailVolume.fromJson(pageVolume);
+        volumes.add(volume);
+        selectIds[volume.volumeId] = <int>{}.obs;
+      } else {
+        existing.chapters.addAll(pageVolume.chapters.map(
+          (chapter) => NovelDetailChapter.fromJson(
+            chapter,
+            pageVolume.volumeId,
+            pageVolume.volumeName,
+            pageVolume.volumeOrder,
+          ),
+        ));
+      }
+    }
+    _chapterPage = result.page;
+    totalChapterCount = result.total;
+    hasMoreChapters = result.hasMore;
+    volumes.refresh();
   }
 
   void selectItem(NovelDetailChapter item) {
@@ -61,15 +137,27 @@ class NovelSelectChapterController extends BaseController {
     }
   }
 
-  void selectAll() {
-    for (var volume in volumes) {
-      for (var chapter in volume.chapters) {
-        var chapterIds = selectIds[volume.volumeId]!;
-        var id = "${novelId}_${volume.volumeId}_${chapter.chapterId}";
-        if (!NovelDownloadService.instance.downloadIds.contains(id)) {
-          chapterIds.add(chapter.chapterId);
-        }
+  Future<void> selectAll() async {
+    if (isSelectingAll.value) return;
+    isSelectingAll.value = hasMoreChapters;
+    try {
+      while (hasMoreChapters) {
+        await _loadNextChapterPage();
       }
+    } catch (e) {
+      SmartDialog.showToast("无法读取更多章节:$e".ui);
+      return;
+    } finally {
+      isSelectingAll.value = false;
+    }
+    for (var volume in volumes) {
+      final downloaded = NovelDownloadService.instance.downloadIds;
+      selectIds[volume.volumeId]!.addAll(
+        volume.chapters
+            .where((chapter) => !downloaded
+                .contains("${novelId}_${volume.volumeId}_${chapter.chapterId}"))
+            .map((chapter) => chapter.chapterId),
+      );
     }
   }
 

@@ -48,7 +48,8 @@ class NovelRankView extends StatelessWidget {
             child: PageListView(
               pageController: controller,
               firstRefresh: true,
-              showPageLoadding: false,
+              showPageLoadding: true,
+              loadingMessage: "加载中...".ui,
               separatorBuilder: (context, i) => Divider(
                 endIndent: 12,
                 indent: 12,
@@ -164,7 +165,7 @@ class NovelRankView extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     item.name.i18n,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),

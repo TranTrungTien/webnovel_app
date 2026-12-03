@@ -1,8 +1,28 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart' as physics;
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 import 'dart:math' as math;
+
+Header paperPlaneHeader({double triggerOffset = 100, bool clamping = true}) =>
+    MaterialHeader2(
+      triggerOffset: triggerOffset,
+      clamping: clamping,
+      child: const AppLoaddingWidget.compact(width: 40),
+    );
+
+Footer paperPlaneFooter({
+  double triggerOffset = 100,
+  double? infiniteOffset,
+  bool clamping = true,
+}) =>
+    MaterialFooter2(
+      triggerOffset: triggerOffset,
+      infiniteOffset: infiniteOffset,
+      clamping: clamping,
+      child: const AppLoaddingWidget.compact(width: 40),
+    );
 
 /// Material header.
 class MaterialHeader2 extends Header {

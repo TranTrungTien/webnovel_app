@@ -5,6 +5,7 @@ import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/services/ai/ai_search_models.dart';
 import 'package:zai_x/services/ai/ai_search_session.dart';
 import 'package:zai_x/widgets/net_image.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 /// AI 功能的强调色
 const Color kAiAccent = Color(0xFF8B5CF6);
@@ -137,11 +138,7 @@ class AiSearchResultView extends StatelessWidget {
       children.add(Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2, color: kAiAccent),
-          ),
+          const AppLoaddingWidget.compact(width: 24),
           AppStyle.hGap8,
           Flexible(child: Text(session.moreStage.value.ui, style: grey)),
         ],
@@ -185,38 +182,10 @@ class AiSearchResultView extends StatelessWidget {
 
   Widget _buildLoading(BuildContext context) {
     final summary = session.summary.value;
-    return Center(
-      child: Padding(
-        padding: AppStyle.edgeInsetsA24,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: kAiAccent,
-              ),
-            ),
-            AppStyle.vGap12,
-            Text(
-              session.stage.value.ui,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            if (summary.isNotEmpty) ...[
-              AppStyle.vGap8,
-              Text(
-                "AI 理解：$summary".ui,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey, fontSize: 13),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
+    final message = summary.isEmpty
+        ? session.stage.value.ui
+        : '${session.stage.value.ui}\n\n${"AI 理解：$summary".ui}';
+    return AppLoaddingWidget(message: message);
   }
 
   Widget _buildError(BuildContext context) {

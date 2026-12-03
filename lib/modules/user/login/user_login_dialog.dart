@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 import 'package:zai_x/modules/user/login/user_login_controller.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
@@ -81,13 +82,7 @@ class UserLoginDialog extends StatelessWidget {
                     onPressed:
                         controller.loadding.value ? null : controller.login,
                     child: controller.loadding.value
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                            ),
-                          )
+                        ? const AppLoaddingWidget.compact(width: 32)
                         : Text("登录".ui),
                   ),
                 ),

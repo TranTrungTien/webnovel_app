@@ -28,9 +28,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
       AppColor.novelThemes[controller.settings.novelReaderTheme.value]!.last;
 
   Widget _readerBody(Widget child) {
-    return AppPlatformInfo.isWindows
-        ? ExcludeSemantics(child: child)
-        : child;
+    return AppPlatformInfo.isWindows ? ExcludeSemantics(child: child) : child;
   }
 
   @override
@@ -118,7 +116,12 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                 Obx(
                   () => Visibility(
                     visible: controller.pageLoadding.value,
-                    child: const AppLoaddingWidget(),
+                    child: AppLoaddingWidget(
+                      messageColor: color,
+                      message: controller.loadingChapterList.value
+                          ? "正在加载章节目录...".ui
+                          : "正在加载章节内容，首次翻译可能需要 20–40 秒...".ui,
+                    ),
                   ),
                 ),
                 Obx(
@@ -127,6 +130,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                     child: AppErrorWidget(
                       errorMsg: controller.errorMsg.value,
                       onRefresh: () => controller.loadContent(),
+                      onBack: () => Get.back(),
                     ),
                   ),
                 ),
@@ -273,7 +277,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
         controller.nextChapter();
       },
       child: NovelHorizontalReader(
-        controller.content.value.i18n,
+        controller.content.value,
         controller: controller.pageController,
         reverse: controller.direction.value == ReaderDirection.kRightToLeft,
         style: TextStyle(
@@ -346,8 +350,8 @@ class NovelReaderPage extends GetView<NovelReaderController> {
             child: SingleChildScrollView(
               controller: controller.scrollController,
               child: Text(
-                controller.content.value.i18n,
-                textAlign: TextAlign.justify,
+                controller.content.value,
+                textAlign: TextAlign.start,
                 style: TextStyle(
                   fontFamily: controller.settings.novelReaderFontFamily,
                   fontWeight: FontWeight.w500,

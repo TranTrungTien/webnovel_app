@@ -82,6 +82,7 @@ class NovelSearchPage extends StatelessWidget {
             pageController: controller,
             firstRefresh: false,
             showPageLoadding: true,
+            loadingMessage: "正在搜索小说...".ui,
             separatorBuilder: (context, i) => Divider(
               endIndent: 12,
               indent: 12,
@@ -157,7 +158,7 @@ class NovelSearchPage extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     item.title.i18n,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),

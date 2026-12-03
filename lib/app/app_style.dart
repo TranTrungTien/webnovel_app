@@ -26,6 +26,9 @@ class AppStyle {
   );
 
   static ThemeData _applyWeights(ThemeData base) => base.copyWith(
+        // Keep pointer hover from painting large Material ink surfaces over
+        // controls (notably BottomNavigationBar items in Flutter Web).
+        hoverColor: Colors.transparent,
         textTheme: base.textTheme
             .merge(_weightOverlay)
             .apply(fontFamily: appFontFamily),

@@ -6,6 +6,7 @@ import 'package:zai_x/modules/novel/select_chapter/novel_select_chapter_controll
 import 'package:zai_x/services/novel_download_service.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
@@ -34,16 +35,13 @@ class NovelSelectChapterPage extends StatelessWidget {
       body: Stack(
         children: [
           EasyRefresh(
-            header: const MaterialHeader(),
+            header: paperPlaneHeader(),
             onRefresh: controller.loadDetail,
             child: _buildVolumes(),
           ),
-          Obx(
-            () => Visibility(
-              visible: controller.pageLoadding.value,
-              child: const AppLoaddingWidget(),
-            ),
-          ),
+          Obx(() => controller.pageLoadding.value
+              ? AppLoaddingWidget(message: "正在加载章节目录...".ui)
+              : const SizedBox.shrink()),
           Obx(
             () => Offstage(
               offstage: !controller.pageError.value,
@@ -61,17 +59,21 @@ class NovelSelectChapterPage extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    textStyle: const TextStyle(fontSize: 14),
-                  ),
-                  onPressed: controller.selectAll,
-                  icon: const Icon(
-                    Remix.checkbox_line,
-                    size: 20,
-                  ),
-                  label: Text("全选".ui),
-                ),
+                child: Obx(() => TextButton.icon(
+                      style: TextButton.styleFrom(
+                        textStyle: const TextStyle(fontSize: 14),
+                      ),
+                      onPressed: controller.isSelectingAll.value
+                          ? null
+                          : controller.selectAll,
+                      icon: controller.isSelectingAll.value
+                          ? const AppLoaddingWidget.compact(width: 20)
+                          : const Icon(Remix.checkbox_line, size: 20),
+                      label: Text(controller.isSelectingAll.value
+                          ? "正在加载 ${controller.volumes.fold<int>(0, (sum, volume) => sum + volume.chapters.length)}/${controller.totalChapterCount}"
+                              .ui
+                          : "全选".ui),
+                    )),
               ),
               Expanded(
                 child: TextButton.icon(
@@ -124,7 +126,9 @@ class NovelSelectChapterPage extends StatelessWidget {
       () {
         var volume = controller.selectIds[item.volumeId]!;
         return ExpansionTile(
-          title: Text("${item.volumeName}(共${item.chapters.length}话)".ui),
+          title: Text(
+            "${item.volumeName}(共${controller.totalChapterCount}话)".ui,
+          ),
           leading: SizedBox(
             width: 40,
             child: Checkbox(
@@ -144,31 +148,51 @@ class NovelSelectChapterPage extends StatelessWidget {
               },
             ),
           ),
-          children: item.chapters
-              .map(
-                (chapter) => CheckboxListTile(
-                  value: volume.contains(chapter.chapterId),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(
-                    chapter.chapterName.i18n,
-                    style: Get.textTheme.titleSmall,
-                  ),
-                  enabled: !NovelDownloadService.instance.downloadIds.contains(
-                      "${novelId}_${chapter.volumeId}_${chapter.chapterId}"),
-                  subtitle: NovelDownloadService.instance.downloadIds.contains(
-                          "${novelId}_${chapter.volumeId}_${chapter.chapterId}")
-                      ? Text("已下载".ui)
-                      : null,
-                  onChanged: (e) {
-                    if (e!) {
-                      volume.add(chapter.chapterId);
-                    } else {
-                      volume.remove(chapter.chapterId);
-                    }
-                  },
+          children: [
+            ...item.chapters.map(
+              (chapter) => CheckboxListTile(
+                value: volume.contains(chapter.chapterId),
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(
+                  chapter.chapterName.i18n,
+                  style: Get.textTheme.titleSmall,
                 ),
-              )
-              .toList(),
+                enabled: !NovelDownloadService.instance.downloadIds.contains(
+                    "${novelId}_${chapter.volumeId}_${chapter.chapterId}"),
+                subtitle: NovelDownloadService.instance.downloadIds.contains(
+                        "${novelId}_${chapter.volumeId}_${chapter.chapterId}")
+                    ? Text("已下载".ui)
+                    : null,
+                onChanged: (e) {
+                  if (e!) {
+                    volume.add(chapter.chapterId);
+                  } else {
+                    volume.remove(chapter.chapterId);
+                  }
+                },
+              ),
+            ),
+            if (controller.hasMoreChapters)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Obx(
+                  () => TextButton.icon(
+                    onPressed: controller.isLoadingMoreChapters.value
+                        ? null
+                        : controller.loadMoreChapters,
+                    icon: controller.isLoadingMoreChapters.value
+                        ? const AppLoaddingWidget.compact(width: 20)
+                        : const Icon(Icons.expand_more),
+                    label: Text(
+                      controller.isLoadingMoreChapters.value
+                          ? "正在加载章节...".ui
+                          : "加载更多章节（${item.chapters.length}/${controller.totalChapterCount}）"
+                              .ui,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );

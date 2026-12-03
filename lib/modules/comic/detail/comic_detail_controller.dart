@@ -68,9 +68,9 @@ class ComicDetailControler extends BaseController {
     super.onInit();
   }
 
-  void refreshDetail() {
+  Future<void> refreshDetail() async {
     getHistory();
-    loadDetail();
+    await loadDetail();
     loadSubscribeStatus();
   }
 
@@ -162,7 +162,7 @@ class ComicDetailControler extends BaseController {
     SmartDialog.showToast("已清除已读标记".ui);
   }
 
-  void refreshV1() async {
+  Future<void> refreshV1() async {
     try {
       var result =
           await request.comicDetail(comicId: comicId, priorityV1: true);
@@ -181,22 +181,29 @@ class ComicDetailControler extends BaseController {
   }
 
   /// 加载信息
-  void loadDetail() async {
+  Future<void> loadDetail() async {
+    if (loadding) return;
     try {
-      pageLoadding.value = true;
+      loadding = true;
+      pageLoadding.value = detail.value.id == 0;
       pageError.value = false;
       var result = await request.comicDetail(comicId: comicId);
       detail.value = result;
       if (result.volumes.isEmpty && !result.isHide) {
-        refreshV1();
+        await refreshV1();
       }
       if (result.isHide && AppSettingsService.instance.collectHideComic.value) {
         favorite();
       }
     } catch (e) {
-      pageError.value = true;
-      errorMsg.value = e.toString();
+      if (detail.value.id == 0) {
+        pageError.value = true;
+        errorMsg.value = e.toString();
+      } else {
+        SmartDialog.showToast("无法刷新漫画信息:$e".ui);
+      }
     } finally {
+      loadding = false;
       pageLoadding.value = false;
     }
   }

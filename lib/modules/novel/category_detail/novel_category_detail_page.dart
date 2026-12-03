@@ -107,6 +107,8 @@ class NovelCategoryDetailPage extends StatelessWidget {
         return PageGridView(
           pageController: controller,
           firstRefresh: true,
+          showPageLoadding: true,
+          loadingMessage: "加载中...".ui,
           crossAxisCount: count,
           padding: AppStyle.edgeInsetsA12,
           mainAxisSpacing: 12,

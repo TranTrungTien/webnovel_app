@@ -6,6 +6,7 @@ import 'package:zai_x/modules/comic/select_chapter/comic_select_chapter_controll
 import 'package:zai_x/services/comic_download_service.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
@@ -35,7 +36,7 @@ class ComicSelectChapterPage extends StatelessWidget {
       body: Stack(
         children: [
           EasyRefresh(
-            header: const MaterialHeader(),
+            header: paperPlaneHeader(),
             onRefresh: controller.loadDetail,
             child: _buildVolumes(),
           ),
@@ -97,8 +98,8 @@ class ComicSelectChapterPage extends StatelessWidget {
                     Remix.download_line,
                     size: 20,
                   ),
-                  label:
-                      Obx(() => Text("下载选中(${controller.chapterIds.length})".ui)),
+                  label: Obx(
+                      () => Text("下载选中(${controller.chapterIds.length})".ui)),
                 ),
               ),
             ],

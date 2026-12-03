@@ -1,4 +1,5 @@
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
@@ -23,7 +24,7 @@ class UserHomePage extends GetView<UserHomeController> {
           : const Color(0xfff5f7fa),
       body: SafeArea(
         child: EasyRefresh(
-          header: const MaterialHeader(),
+          header: paperPlaneHeader(),
           onRefresh: UserService.instance.refreshProfile,
           child: LayoutBuilder(builder: (context, constraints) {
             final inset = constraints.maxWidth > 860
@@ -140,9 +141,7 @@ class UserHomePage extends GetView<UserHomeController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      loggedIn
-                          ? profile?.nickname ?? user.nickname
-                          : '登录账号'.ui,
+                      loggedIn ? profile?.nickname ?? user.nickname : '登录账号'.ui,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium
@@ -205,9 +204,8 @@ class UserHomePage extends GetView<UserHomeController> {
                   onSelected: (value) {
                     if (value == 'logout') controller.logout();
                   },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'logout', child: Text('退出登录'.ui))
-                  ],
+                  itemBuilder: (_) =>
+                      [PopupMenuItem(value: 'logout', child: Text('退出登录'.ui))],
                 )
               else
                 const Icon(Icons.chevron_right),

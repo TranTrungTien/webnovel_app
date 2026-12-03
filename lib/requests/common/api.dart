@@ -16,20 +16,19 @@ class Api {
   static const String DOMAIN_NAME = "zaimanhua.com";
 
   /// V3接口，无加密
-  static const String BASE_URL = "https://v4api.zaimanhua.com/app/v1";
+  static const String BASE_URL = "http://localhost:3000/app/v1";
 
   /// 官方 App 较新的接口（专题等）
-  static const String BASE_URL_API = "https://v4api.zaimanhua.com/api/v1";
+  static const String BASE_URL_API = "http://localhost:3000/app/v1";
 
   /// 用户
-  static const String BASE_URL_USER = "https://account-api.zaimanhua.com/v1";
+  static const String BASE_URL_USER = "http://localhost:3000/v1";
 
   /// 签到
-  static const String BASE_SIGN_IN_USER = "https://m.zaimanhua.com/lpi/v1";
+  static const String BASE_SIGN_IN_USER = "http://localhost:3000/lpi/v1";
 
   /// Interface
-  static const String BASE_URL_INTERFACE =
-      "http://nninterface.$IDMZJ_DOMAIN_NAME";
+  static const String BASE_URL_INTERFACE = "http://localhost:3000/app/v1";
 
   /// V4 API的密钥
   static const V4_PRIVATE_KEY =

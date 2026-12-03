@@ -269,6 +269,10 @@ class AppNavigator {
     required String novelCover,
     required List<NovelDetailChapter> chapters,
     required NovelDetailChapter chapter,
+    int firstChapterPage = 1,
+    int lastChapterPage = 1,
+    bool hasPreviousChapterPage = false,
+    bool hasNextChapterPage = false,
   }) async {
     // 使用主路由跳转
     final fromDetail = currentContentRouteName == RoutePath.kNovelDetail;
@@ -278,6 +282,10 @@ class AppNavigator {
       "novelCover": novelCover,
       "chapters": chapters,
       "chapter": chapter,
+      "firstChapterPage": firstChapterPage,
+      "lastChapterPage": lastChapterPage,
+      "hasPreviousChapterPage": hasPreviousChapterPage,
+      "hasNextChapterPage": hasNextChapterPage,
     });
     markMainRoutePopped();
     if (fromDetail) {

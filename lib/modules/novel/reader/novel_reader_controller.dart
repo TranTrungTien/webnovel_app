@@ -17,6 +17,8 @@ import 'package:zai_x/app/controller/base_controller.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:zai_x/app/log.dart';
 import 'package:zai_x/models/novel/novel_detail_model.dart';
+import 'package:zai_x/models/novel/volume_detail_model.dart';
+import 'package:zai_x/modules/novel/reader/novel_content_formatter.dart';
 import 'package:zai_x/requests/novel_request.dart';
 import 'package:zai_x/services/db_service.dart';
 import 'package:zai_x/services/novel_download_service.dart';
@@ -39,6 +41,11 @@ class NovelReaderController extends BaseController {
   final String novelTitle;
   final String novelCover;
   final List<NovelDetailChapter> chapters;
+  int _firstChapterPage;
+  int _lastChapterPage;
+  bool hasPreviousChapterPage;
+  bool hasNextChapterPage;
+  static const int _chapterPageSize = 50;
   final FocusNode focusNode = FocusNode();
   NovelDetailChapter chapter;
   NovelReaderController({
@@ -47,8 +54,14 @@ class NovelReaderController extends BaseController {
     required this.novelCover,
     required this.chapters,
     required this.chapter,
-  }) {
-    chapterIndex.value = chapters.indexOf(chapter);
+    int firstChapterPage = 1,
+    int lastChapterPage = 1,
+    this.hasPreviousChapterPage = false,
+    this.hasNextChapterPage = false,
+  })  : _firstChapterPage = firstChapterPage,
+        _lastChapterPage = lastChapterPage {
+    final initialIndex = chapters.indexOf(chapter);
+    chapterIndex.value = initialIndex < 0 ? 0 : initialIndex;
   }
 
   /// 当前章节索引
@@ -90,6 +103,9 @@ class NovelReaderController extends BaseController {
 
   /// 是否是图片
   var isPicture = false.obs;
+
+  /// Reader is fetching an adjacent TOC page before loading its chapter body.
+  final loadingChapterList = false.obs;
 
   /// 是否为本地缓存
   var isLocal = false;
@@ -275,17 +291,11 @@ class NovelReaderController extends BaseController {
       } else {
         isPicture.value = false;
 
-        text = HtmlUnescape().convert(text);
-        text = text
-            .replaceAll('\r\n', '\n')
+        text = HtmlUnescape()
+            .convert(text)
             .replaceAll("<br/>", "\n")
-            .replaceAll('<br />', "\n")
-            .replaceAll('\n\n\n', "\n")
-            .replaceAll('\n\n', "\n")
-            .replaceAll('\n', "\n　　")
-            .replaceAll(RegExp(r"　　\s+"), "　　");
-
-        content.value = text;
+            .replaceAll('<br />', "\n");
+        content.value = NovelContentFormatter.format(text);
       }
       if (scrollController.hasClients) {
         scrollController.jumpTo(0);
@@ -332,17 +342,11 @@ class NovelReaderController extends BaseController {
       } else {
         isPicture.value = false;
 
-        text = HtmlUnescape().convert(text);
-        text = text
-            .replaceAll('\r\n', '\n')
+        text = HtmlUnescape()
+            .convert(text)
             .replaceAll("<br/>", "\n")
-            .replaceAll('<br />', "\n")
-            .replaceAll('\n\n\n', "\n")
-            .replaceAll('\n\n', "\n")
-            .replaceAll('\n', "\n　　")
-            .replaceAll(RegExp(r"　　\s+"), "　　");
-
-        content.value = text;
+            .replaceAll('<br />', "\n");
+        content.value = NovelContentFormatter.format(text);
       }
       if (scrollController.hasClients) {
         scrollController.jumpTo(0);
@@ -394,28 +398,105 @@ class NovelReaderController extends BaseController {
     );
   }
 
-  /// 下一章
-  void nextChapter() {
+  Future<NovelChapterPage> _chapterPageAt(int page) {
+    return request.novelChapter(
+      novelId: novelId,
+      page: page,
+      pageSize: _chapterPageSize,
+    );
+  }
+
+  List<NovelDetailChapter> _chaptersFromPage(NovelChapterPage page) =>
+      page.volumes
+          .expand((volume) =>
+              volume.chapters.map((chapter) => NovelDetailChapter.fromJson(
+                    chapter,
+                    volume.volumeId,
+                    volume.volumeName,
+                    volume.volumeOrder,
+                  )))
+          .toList();
+
+  /// 下一章；只在到达已载入目录末尾时请求下一页目录。
+  Future<void> nextChapter() async {
+    if (pageLoadding.value) return;
     if (chapterIndex.value == chapters.length - 1) {
-      SmartDialog.showToast("后面没有了".ui);
+      if (!hasNextChapterPage) {
+        SmartDialog.showToast("后面没有了".ui);
+        return;
+      }
+      uploadHistory();
+      pageLoadding.value = true;
+      loadingChapterList.value = true;
+      try {
+        final nextPage = _lastChapterPage + 1;
+        final chapterPage = await _chapterPageAt(nextPage);
+        final nextChapters = _chaptersFromPage(chapterPage);
+        if (nextChapters.isEmpty) {
+          hasNextChapterPage = false;
+          loadingChapterList.value = false;
+          pageLoadding.value = false;
+          SmartDialog.showToast("后面没有了".ui);
+          return;
+        }
+        chapters.addAll(nextChapters);
+        _lastChapterPage = nextPage;
+        hasNextChapterPage = chapterPage.hasMore;
+        chapterIndex.value += 1;
+        loadingChapterList.value = false;
+        await loadContent();
+      } catch (e) {
+        loadingChapterList.value = false;
+        pageLoadding.value = false;
+        SmartDialog.showToast("无法加载下一页章节目录:$e".ui);
+      }
       return;
     }
 
     uploadHistory();
     chapterIndex.value += 1;
-    loadContent();
+    await loadContent();
   }
 
   /// 上一章
-  void forwardChapter() {
+  Future<void> forwardChapter() async {
+    if (pageLoadding.value) return;
     if (chapterIndex.value == 0) {
-      SmartDialog.showToast("前面没有了".ui);
+      if (!hasPreviousChapterPage) {
+        SmartDialog.showToast("前面没有了".ui);
+        return;
+      }
+      uploadHistory();
+      pageLoadding.value = true;
+      loadingChapterList.value = true;
+      try {
+        final previousPage = _firstChapterPage - 1;
+        final chapterPage = await _chapterPageAt(previousPage);
+        final previousChapters = _chaptersFromPage(chapterPage);
+        if (previousChapters.isEmpty) {
+          hasPreviousChapterPage = false;
+          loadingChapterList.value = false;
+          pageLoadding.value = false;
+          SmartDialog.showToast("前面没有了".ui);
+          return;
+        }
+        chapters.insertAll(0, previousChapters);
+        _firstChapterPage = previousPage;
+        hasPreviousChapterPage = previousPage > 1;
+        chapterIndex.value = previousChapters.length - 1;
+        loadingChapterList.value = false;
+        await loadContent();
+      } catch (e) {
+        loadingChapterList.value = false;
+        pageLoadding.value = false;
+        SmartDialog.showToast("无法加载上一页章节目录:$e".ui);
+      }
       return;
     }
 
     uploadHistory();
     chapterIndex.value -= 1;
-    loadContent();
+    await loadContent();
   }
 
   /// 下一页
@@ -765,7 +846,8 @@ class NovelReaderController extends BaseController {
               onTap: () async {
                 Get.back();
                 try {
-                  final path = await NovelFontService.instance.pickAndInstallFont(
+                  final path =
+                      await NovelFontService.instance.pickAndInstallFont(
                     existingFontPaths: settings.novelReaderFontPaths,
                   );
                   if (path != null) {

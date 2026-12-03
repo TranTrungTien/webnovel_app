@@ -104,7 +104,8 @@ class ComicSearchController extends BasePageController<SearchComicItem> {
   }
 
   Future<void> removeHistory(String text) async {
-    await SearchHistoryService.remove(AppConstant.kTypeComic, text, ai: _aiMode);
+    await SearchHistoryService.remove(AppConstant.kTypeComic, text,
+        ai: _aiMode);
     loadHistory();
   }
 
@@ -241,8 +242,8 @@ class ComicSearchController extends BasePageController<SearchComicItem> {
   }
 
   @override
-  Future loadData() async {
-    await super.loadData();
+  Future loadData({bool showPageLoading = true}) async {
+    await super.loadData(showPageLoading: showPageLoading);
     // 官方没结果、但本地索引有：不要盖上「空白」或错误画面
     if (hiddenResults.isNotEmpty) {
       pageEmpty.value = false;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'hitomi_source.dart';
 import 'tag_search.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class HitomiTagPicker extends StatefulWidget {
   const HitomiTagPicker(
@@ -97,10 +98,16 @@ class _HitomiTagPickerState extends State<HitomiTagPicker> {
                               child: Text('加载失败，请重试'.ui)));
                     }
                     if (snapshot.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const AppLoaddingWidget(
+                        width: 72,
+                        padding: EdgeInsets.zero,
+                      );
                     }
                     if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const AppLoaddingWidget(
+                        width: 72,
+                        padding: EdgeInsets.zero,
+                      );
                     }
                     final tags = searchTags(snapshot.data!, keyword);
                     if (tags.isEmpty) {

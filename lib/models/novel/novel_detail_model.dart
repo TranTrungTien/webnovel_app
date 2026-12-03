@@ -23,6 +23,8 @@ class NovelDetailInfo {
     required this.lastUpdateTime,
     required this.cover,
     required this.hotHits,
+    required this.wordCount,
+    required this.sourceChapterCount,
     required this.introduction,
     required this.types,
     required this.authors,
@@ -42,6 +44,8 @@ class NovelDetailInfo {
         lastUpdateTime: 0,
         cover: "",
         hotHits: 0,
+        wordCount: 0,
+        sourceChapterCount: 0,
         introduction: "",
         types: [],
         authors: "",
@@ -61,11 +65,13 @@ class NovelDetailInfo {
         lastUpdateTime: item.lastUpdateTime.toInt(),
         cover: item.cover,
         hotHits: item.hotHits.toInt(),
+        wordCount: item.wordCount,
+        sourceChapterCount: item.chapterCount,
         introduction: item.introduction,
         types: item.types,
         authors: item.authors,
         firstLetter: item.firstLetter,
-        subscribeNum: 0,
+        subscribeNum: item.subscribeNum,
       );
 
   factory NovelDetailInfo.fromV4(NovelDetailProto item) => NovelDetailInfo(
@@ -80,6 +86,8 @@ class NovelDetailInfo {
         lastUpdateTime: item.lastUpdateTime.toInt(),
         cover: item.cover,
         hotHits: item.hotHits.toInt(),
+        wordCount: 0,
+        sourceChapterCount: 0,
         introduction: item.introduction,
         types: item.types,
         authors: item.authors,
@@ -98,6 +106,8 @@ class NovelDetailInfo {
   int lastUpdateTime;
   String cover;
   int hotHits;
+  int wordCount;
+  int sourceChapterCount;
   String introduction;
   List<String> types;
   String authors;

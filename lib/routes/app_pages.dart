@@ -89,6 +89,11 @@ class AppPages {
           novelCover: Get.arguments["novelCover"],
           chapters: Get.arguments["chapters"],
           chapter: Get.arguments["chapter"],
+          firstChapterPage: Get.arguments["firstChapterPage"] ?? 1,
+          lastChapterPage: Get.arguments["lastChapterPage"] ?? 1,
+          hasPreviousChapterPage:
+              Get.arguments["hasPreviousChapterPage"] ?? false,
+          hasNextChapterPage: Get.arguments["hasNextChapterPage"] ?? false,
         ),
       ),
     ),

@@ -8,11 +8,12 @@ import 'package:zai_x/services/comic_completion_service.dart';
 import 'package:zai_x/widgets/keep_alive_wrapper.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:zai_x/widgets/custom_header.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:zai_x/modules/bookshelf/recent_comics.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/shadow_card.dart';
-import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
 
@@ -34,7 +35,7 @@ class ComicSubscribeView extends StatelessWidget {
                   .floor()
                   .clamp(1, 24);
               return Obx(() => EasyRefresh(
-                    header: const MaterialHeader(),
+                    header: paperPlaneHeader(),
                     controller: controller.easyRefreshController,
                     onRefresh: controller.refreshData,
                     child: CustomScrollView(
@@ -205,10 +206,7 @@ class ComicSubscribeView extends StatelessWidget {
     final saved = controller.savedAt.value;
     return Row(children: [
       if (controller.refreshing.value) ...[
-        const SizedBox(
-            width: 12,
-            height: 12,
-            child: CircularProgressIndicator(strokeWidth: 2)),
+        const AppLoaddingWidget.compact(width: 20),
         const SizedBox(width: 8),
       ],
       Expanded(
@@ -426,11 +424,7 @@ class ComicSubscribeView extends StatelessWidget {
               loading
                   ? const Padding(
                       padding: EdgeInsets.only(left: 6),
-                      child: SizedBox(
-                        width: 12,
-                        height: 12,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
+                      child: const AppLoaddingWidget.compact(width: 20),
                     )
                   : const Icon(
                       Icons.arrow_drop_down,

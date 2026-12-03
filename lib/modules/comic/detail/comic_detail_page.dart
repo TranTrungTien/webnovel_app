@@ -9,6 +9,7 @@ import 'package:zai_x/services/user_service.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
@@ -59,7 +60,7 @@ class ComicDetailPage extends StatelessWidget {
             () => Offstage(
               offstage: controller.detail.value.id == 0,
               child: EasyRefresh(
-                header: const MaterialHeader(),
+                header: paperPlaneHeader(),
                 onRefresh: controller.refreshDetail,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),

@@ -48,6 +48,9 @@ class NovelDetailDataModel {
     required this.lastUpdateTime,
     required this.cover,
     required this.hotHits,
+    required this.wordCount,
+    required this.chapterCount,
+    required this.subscribeNum,
     required this.introduction,
     required this.types,
     required this.authors,
@@ -85,6 +88,10 @@ class NovelDetailDataModel {
       lastUpdateTime: asT<int>(json['last_update_time'])!,
       cover: asT<String>(json['cover'])!,
       hotHits: asT<int?>(json['hot_hits']) ?? 0,
+      wordCount: asT<int?>(json['word_count']) ?? 0,
+      chapterCount: asT<int?>(json['chapter_count']) ??
+          volume!.fold<int>(0, (sum, item) => sum + item.sumChapters),
+      subscribeNum: asT<int?>(json['sub_nums'] ?? json['subscribe_num']) ?? 0,
       introduction: asT<String>(json['introduction'])!,
       types: types!,
       authors: asT<String>(json['authors'])!,
@@ -104,6 +111,9 @@ class NovelDetailDataModel {
   int lastUpdateTime;
   String cover;
   int hotHits;
+  int wordCount;
+  int chapterCount;
+  int subscribeNum;
   String introduction;
   List<String> types;
   String authors;
@@ -127,6 +137,9 @@ class NovelDetailDataModel {
         'last_update_time': lastUpdateTime,
         'cover': cover,
         'hot_hits': hotHits,
+        'word_count': wordCount,
+        'chapter_count': chapterCount,
+        'sub_nums': subscribeNum,
         'introduction': introduction,
         'types': types,
         'authors': authors,

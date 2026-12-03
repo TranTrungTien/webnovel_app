@@ -188,8 +188,7 @@ class LocalStorageService extends GetxService {
   late Box settingsBox;
   Future init() async {
     // [WEB_UI_PLACEHOLDER] Hive uses browser storage instead of a native path.
-    final path =
-        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
+    final path = kIsWeb ? null : (await getApplicationSupportDirectory()).path;
     settingsBox = await Hive.openBox(
       "LocalStorage",
       path: path,
@@ -237,7 +236,9 @@ class LocalStorageService extends GetxService {
     try {
       var novelDir = await getNovelCacheDirectory();
 
-      var fileName = p.join(novelDir.path, "${volumeId}_$chapterId.txt");
+      // Version the server-content cache because the paragraph structure is now
+      // preserved. Older cache files flattened <p>/<br> boundaries.
+      var fileName = p.join(novelDir.path, "${volumeId}_${chapterId}_p2.txt");
       var file = File(fileName);
       await file.writeAsString(content);
     } catch (e) {
@@ -251,7 +252,7 @@ class LocalStorageService extends GetxService {
     if (kIsWeb) return null;
     try {
       var novelDir = await getNovelCacheDirectory();
-      var fileName = p.join(novelDir.path, "${volumeId}_$chapterId.txt");
+      var fileName = p.join(novelDir.path, "${volumeId}_${chapterId}_p2.txt");
       var file = File(fileName);
 
       if (await file.exists()) {
@@ -259,6 +260,20 @@ class LocalStorageService extends GetxService {
         return content;
       }
       return null;
+    } catch (e) {
+      Log.logPrint(e);
+      return null;
+    }
+  }
+
+  /// Returns a legacy unversioned cache for offline fallback during migration.
+  Future<String?> getLegacyNovelContent(
+      {required int volumeId, required int chapterId}) async {
+    if (kIsWeb) return null;
+    try {
+      final novelDir = await getNovelCacheDirectory();
+      final file = File(p.join(novelDir.path, "${volumeId}_$chapterId.txt"));
+      return await file.exists() ? file.readAsString() : null;
     } catch (e) {
       Log.logPrint(e);
       return null;

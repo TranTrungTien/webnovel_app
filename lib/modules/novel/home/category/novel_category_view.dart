@@ -23,6 +23,8 @@ class NovelCategoryView extends StatelessWidget {
           pageController: controller,
           firstRefresh: true,
           loadMore: false,
+          showPageLoadding: true,
+          loadingMessage: "加载中...".ui,
           crossAxisCount: count,
           padding: AppStyle.edgeInsetsH12.copyWith(bottom: 12),
           mainAxisSpacing: 12,

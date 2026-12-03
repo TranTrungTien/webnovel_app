@@ -2,6 +2,7 @@ import 'package:universal_io/io.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class LocalImage extends StatefulWidget {
   final String path;
@@ -63,9 +64,7 @@ class _LocalImageState extends State<LocalImage> {
         },
         frameBuilder: (context, child, frame, synchronous) {
           if (frame == null) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const AppLoaddingWidget.compact(width: 36);
           }
 
           if (_notifiedPath != widget.path && widget.onLoaded != null) {

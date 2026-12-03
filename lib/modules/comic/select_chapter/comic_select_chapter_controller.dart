@@ -27,7 +27,7 @@ class ComicSelectChapterController extends BaseController {
     super.onInit();
   }
 
-  void refreshV1() async {
+  Future<void> refreshV1() async {
     try {
       var result =
           await request.comicDetail(comicId: comicId, priorityV1: true);
@@ -49,16 +49,18 @@ class ComicSelectChapterController extends BaseController {
   }
 
   /// 加载信息
-  void loadDetail() async {
+  Future<void> loadDetail() async {
+    if (loadding) return;
     try {
-      pageLoadding.value = true;
+      loadding = true;
+      pageLoadding.value = volumes.isEmpty;
       pageError.value = false;
       var result = await request.comicDetail(comicId: comicId);
       comicTitle = result.title;
       comicCover = result.cover;
       islong = result.isLong;
       if (result.volumes.isEmpty && !result.isHide) {
-        refreshV1();
+        await refreshV1();
       } else {
         for (var volume in result.volumes) {
           volume.sortType.value = 1;
@@ -67,9 +69,14 @@ class ComicSelectChapterController extends BaseController {
         volumes.value = result.volumes;
       }
     } catch (e) {
-      pageError.value = true;
-      errorMsg.value = e.toString();
+      if (volumes.isEmpty) {
+        pageError.value = true;
+        errorMsg.value = e.toString();
+      } else {
+        SmartDialog.showToast("无法刷新章节目录:$e".ui);
+      }
     } finally {
+      loadding = false;
       pageLoadding.value = false;
     }
   }

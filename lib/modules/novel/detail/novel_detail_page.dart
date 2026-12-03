@@ -7,7 +7,9 @@ import 'package:zai_x/modules/novel/detail/novel_detail_controller.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
 
@@ -44,7 +46,7 @@ class NovelDetailPage extends StatelessWidget {
             () => Offstage(
               offstage: controller.detail.value.novelId == 0,
               child: EasyRefresh(
-                header: const MaterialHeader(),
+                header: paperPlaneHeader(),
                 onRefresh: controller.refreshDetail,
                 child: ListView(
                   padding: AppStyle.edgeInsetsA12,
@@ -58,7 +60,8 @@ class NovelDetailPage extends StatelessWidget {
                             ListTile(
                               contentPadding: EdgeInsets.zero,
                               title: Text(
-                                "上次看到：${controller.history.value?.volumeName ?? ".ui"} ${controller.history.value?.chapterName ?? ""}",
+                                "上次看到：${controller.history.value?.volumeName ?? ""} ${controller.history.value?.chapterName ?? ""}"
+                                    .ui,
                                 style: Get.textTheme.titleSmall,
                               ),
                               trailing: const Icon(Icons.chevron_right),
@@ -80,12 +83,16 @@ class NovelDetailPage extends StatelessWidget {
               ),
             ),
           ),
-          Obx(
-            () => Visibility(
-              visible: controller.pageLoadding.value,
-              child: const AppLoaddingWidget(),
-            ),
-          ),
+          Obx(() {
+            final message = controller.pageLoadding.value
+                ? "正在加载小说信息和目录...".ui
+                : controller.isLocatingHistory.value
+                    ? "正在定位上次阅读章节...".ui
+                    : null;
+            return message == null
+                ? const SizedBox.shrink()
+                : AppLoaddingWidget(message: message);
+          }),
           Obx(
             () => Offstage(
               offstage: !controller.pageError.value,
@@ -120,7 +127,8 @@ class NovelDetailPage extends StatelessWidget {
                           : Remix.heart_line,
                       size: 20,
                     ),
-                    label: Text(controller.subscribeStatus.value ? "取消".ui : "订阅".ui),
+                    label: Text(
+                        controller.subscribeStatus.value ? "取消".ui : "订阅".ui),
                   ),
                 ),
               ),
@@ -206,22 +214,44 @@ class NovelDetailPage extends StatelessWidget {
                         )
                         .toList(),
                   ),
+                  if (controller.detail.value.types.isNotEmpty)
+                    _buildInfoItems(
+                      iconData: Remix.hashtag,
+                      children: controller.detail.value.types
+                          .map(
+                            (tag) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: Theme.of(Get.context!)
+                                    .colorScheme
+                                    .primaryContainer
+                                    .withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                tag,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
                   _buildInfo(
                     title:
-                        controller.detail.value.types.map((e) => e).join("/"),
-                    iconData: Remix.hashtag,
-                  ),
-                  _buildInfo(
-                    title: "人气 ${controller.detail.value.hotHits}".ui,
-                    iconData: Remix.fire_line,
-                  ),
-                  _buildInfo(
-                    title: "订阅 ${controller.detail.value.subscribeNum}".ui,
-                    iconData: Remix.heart_line,
+                        "字数:${NumberFormat.decimalPattern(AppI18n.locale.toString()).format(controller.detail.value.wordCount)}"
+                            .ui,
+                    iconData: Remix.book_open_line,
                   ),
                   _buildInfo(
                     title:
-                        "${Utils.formatTimestampToDate(controller.detail.value.lastUpdateTime)} ${controller.detail.value.status}",
+                        "章节数:${controller.detail.value.sourceChapterCount}".ui,
+                    iconData: Icons.format_list_numbered,
+                  ),
+                  _buildInfo(
+                    title: controller.detail.value.lastUpdateTime > 0
+                        ? "${Utils.formatTimestampToDate(controller.detail.value.lastUpdateTime)} ${controller.detail.value.status}"
+                        : controller.detail.value.status,
                     iconData: Icons.schedule,
                   ),
                 ],
@@ -246,6 +276,19 @@ class NovelDetailPage extends StatelessWidget {
           ),
         ),
         AppStyle.vGap12,
+        Obx(
+          () => SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: controller.read,
+              icon: const Icon(Icons.menu_book_rounded, size: 18),
+              label: Text(
+                controller.history.value != null ? "继续阅读".ui : "立即阅读".ui,
+              ),
+            ),
+          ),
+        ),
+        AppStyle.vGap12,
         Divider(
           color: Colors.grey.withValues(alpha: .2),
           height: 1.0,
@@ -261,7 +304,7 @@ class NovelDetailPage extends StatelessWidget {
             .map(
               (item) => ExpansionTile(
                 title: Text(
-                  "${item.volumeName}(共${item.chapters.length}章)".ui,
+                  "${item.volumeName}(共${controller.totalChapterCount}章)".ui,
                   style: Get.textTheme.titleSmall,
                 ),
                 tilePadding: AppStyle.edgeInsetsH4,
@@ -297,6 +340,26 @@ class NovelDetailPage extends StatelessWidget {
                       );
                     },
                   ),
+                  if (controller.hasMoreChapters)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Obx(
+                        () => TextButton.icon(
+                          onPressed: controller.isLoadingMoreChapters.value
+                              ? null
+                              : controller.loadMoreChapters,
+                          icon: controller.isLoadingMoreChapters.value
+                              ? const AppLoaddingWidget.compact(width: 24)
+                              : const Icon(Icons.expand_more),
+                          label: Text(
+                            controller.isLoadingMoreChapters.value
+                                ? "正在加载章节...".ui
+                                : "加载更多章节（${item.chapters.length}/${controller.totalChapterCount}）"
+                                    .ui,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             )

@@ -54,8 +54,8 @@ class NovelSubscribeController
   }
 
   @override
-  Future loadData() async {
-    await super.loadData();
+  Future loadData({bool showPageLoading = true}) async {
+    await super.loadData(showPageLoading: showPageLoading);
     if (sort.value == 0) {
       return;
     }

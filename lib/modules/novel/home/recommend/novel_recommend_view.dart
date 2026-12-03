@@ -147,7 +147,7 @@ class NovelRecommendView extends StatelessWidget {
                 AppStyle.vGap8,
                 Text(
                   item.title.i18n,
-                  maxLines: 1,
+                  maxLines: 2,
                   style: const TextStyle(height: 1.2),
                   overflow: TextOverflow.ellipsis,
                 ),

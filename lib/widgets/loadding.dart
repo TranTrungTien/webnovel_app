@@ -1,20 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class LoaddingWidget extends StatelessWidget {
   const LoaddingWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: AppStyle.edgeInsetsA24,
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const CircularProgressIndicator(),
-      ),
-    );
+    return const AppLoaddingWidget();
   }
 }

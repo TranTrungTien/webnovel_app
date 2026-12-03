@@ -4,12 +4,13 @@ import 'package:zai_x/app/controller/base_controller.dart';
 import 'package:zai_x/widgets/status/app_empty_widget.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import 'package:get/get.dart';
 
-class PageGridView extends StatelessWidget {
+class PageGridView extends StatefulWidget {
   final BasePageController pageController;
   final IndexedWidgetBuilder itemBuilder;
   final EdgeInsets? padding;
@@ -19,6 +20,7 @@ class PageGridView extends StatelessWidget {
   final double crossAxisSpacing, mainAxisSpacing;
   final int crossAxisCount;
   final bool loadMore;
+  final String? loadingMessage;
   const PageGridView({
     required this.itemBuilder,
     required this.pageController,
@@ -30,32 +32,50 @@ class PageGridView extends StatelessWidget {
     this.mainAxisSpacing = 0.0,
     required this.crossAxisCount,
     this.loadMore = true,
+    this.loadingMessage,
     super.key,
   });
 
   @override
+  State<PageGridView> createState() => _PageGridViewState();
+}
+
+class _PageGridViewState extends State<PageGridView> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.firstRefresh) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.pageController.loadInitialData();
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final pageController = widget.pageController;
     return Obx(
       () => Stack(
         children: [
           EasyRefresh(
-            header: const MaterialHeader(),
-            footer: loadMore
-                ? const MaterialFooter(
+            header: paperPlaneHeader(),
+            footer: widget.loadMore
+                ? paperPlaneFooter(
                     clamping: false, infiniteOffset: 70, triggerOffset: 70)
                 : null,
             controller: pageController.easyRefreshController,
-            refreshOnStart: firstRefresh,
-            onLoad: loadMore ? pageController.loadData : null,
-            onRefresh: pageController.refreshData,
+            onLoad: widget.loadMore
+                ? () => pageController.loadData(showPageLoading: false)
+                : null,
+            onRefresh: () => pageController.refreshData(showPageLoading: false),
             child: MasonryGridView.count(
-              padding: padding ?? EdgeInsets.zero,
+              padding: widget.padding ?? EdgeInsets.zero,
               controller: pageController.scrollController,
               itemCount: pageController.list.length,
-              itemBuilder: itemBuilder,
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: crossAxisSpacing,
-              mainAxisSpacing: mainAxisSpacing,
+              itemBuilder: widget.itemBuilder,
+              crossAxisCount: widget.crossAxisCount,
+              crossAxisSpacing: widget.crossAxisSpacing,
+              mainAxisSpacing: widget.mainAxisSpacing,
             ),
           ),
           Visibility(
@@ -65,8 +85,9 @@ class PageGridView extends StatelessWidget {
             ),
           ),
           Visibility(
-            visible: (showPageLoadding && pageController.pageLoadding.value),
-            child: const AppLoaddingWidget(),
+            visible: ((widget.showPageLoadding || widget.firstRefresh) &&
+                pageController.pageLoadding.value),
+            child: AppLoaddingWidget(message: widget.loadingMessage),
           ),
           Visibility(
             visible: pageController.pageError.value,

@@ -3,6 +3,7 @@ import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/app/utils.dart';
 import 'package:zai_x/modules/common/webview/webview_controller.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -120,15 +121,10 @@ class WebViewPage extends StatelessWidget {
             ),
           ),
           Positioned.fill(
-            top: 0,
-            left: 0,
             child: Obx(
               () => Offstage(
                 offstage: !controller.pageLoadding.value,
-                child: Container(
-                  alignment: Alignment.topLeft,
-                  child: const LinearProgressIndicator(),
-                ),
+                child: const AppLoaddingWidget(),
               ),
             ),
           )

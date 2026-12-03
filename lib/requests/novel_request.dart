@@ -17,10 +17,33 @@ class NovelRequest {
   /// 轻小说-推荐
   Future<List<NovelRecommendModel>> recommend() async {
     var list = <NovelRecommendModel>[];
-    var result =
-        await HttpClient.instance.getJson('/novel/recommend', checkCode: true, withDefaultParameter: true);
+    var result = await HttpClient.instance.getJson('/novel/recommend',
+        checkCode: true, withDefaultParameter: true);
     for (var item in result["recommendList"]) {
       list.add(NovelRecommendModel.fromJson(item));
+    }
+    return list;
+  }
+
+  /// 轻小说-发现（男频 / 女频 / 完本）
+  Future<List<NovelLatestModel>> discover({
+    required String channel,
+    int sort = 0,
+    int page = 1,
+  }) async {
+    var list = <NovelLatestModel>[];
+    var result = await HttpClient.instance.getJson(
+      '/novel/discover',
+      queryParameters: {
+        "channel": channel,
+        "sort": sort,
+        "page": page,
+        "size": 20,
+      },
+      checkCode: true,
+    );
+    for (var item in result["novelList"]) {
+      list.add(NovelLatestModel.fromJson(item));
     }
     return list;
   }
@@ -93,7 +116,7 @@ class NovelRequest {
       '/novel/filter/list',
       queryParameters: {
         "tagId": cateId,
-        "status": 0,
+        "status": status,
         "sortType": sort,
         "page": page,
         "size": 20,
@@ -198,19 +221,23 @@ class NovelRequest {
   }
 
   /// 小说章节
-  Future<List<NovelVolumeDetailModel>> novelChapter({
+  Future<NovelChapterPage> novelChapter({
     required int novelId,
+    int page = 1,
+    int pageSize = 50,
+    int? aroundChapterId,
   }) async {
     var result = await HttpClient.instance.getJson(
       '/novel/chapter/$novelId',
+      queryParameters: {
+        "page": page,
+        "pageSize": pageSize,
+        if (aroundChapterId != null) "chapterId": aroundChapterId,
+      },
       needLogin: true,
       checkCode: true,
     );
-    var list = <NovelVolumeDetailModel>[];
-    for (var item in result["data"]) {
-      list.add(NovelVolumeDetailModel.fromJson(item));
-    }
-    return list;
+    return NovelChapterPage.fromJson(result as Map<String, dynamic>);
   }
 
   /// 小说正文内容
@@ -229,12 +256,25 @@ class NovelRequest {
     if (localContent != null) {
       return localContent;
     }
-    var result = await HttpClient.instance.getText(
-      Api.getNovelContentUrl(volumeId: volumeId, chapterId: chapterId),
-      baseUrl: "",
-      withDefaultParameter: false,
-      cancel: cancel,
+    final legacyContent =
+        await LocalStorageService.instance.getLegacyNovelContent(
+      volumeId: volumeId,
+      chapterId: chapterId,
     );
+    late final String result;
+    try {
+      result = await HttpClient.instance.getText(
+        Api.getNovelContentUrl(volumeId: volumeId, chapterId: chapterId),
+        baseUrl: "",
+        withDefaultParameter: false,
+        cancel: cancel,
+        timeoutRetries: 4,
+      );
+    } catch (_) {
+      if (cancel?.isCancelled ?? false) rethrow;
+      if (legacyContent != null) return legacyContent;
+      rethrow;
+    }
     if (cache) {
       await LocalStorageService.instance.saveNovelContent(
         volumeId: volumeId,

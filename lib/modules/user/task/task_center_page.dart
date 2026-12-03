@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_refresh/easy_refresh.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/app/i18n.dart';
@@ -7,6 +8,7 @@ import 'package:zai_x/modules/user/task/task_center_controller.dart';
 import 'package:zai_x/services/app_settings_service.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 
 /// 任务中心：显示官方任务进度，可手动或自动领取奖励
 class TaskCenterPage extends StatelessWidget {
@@ -45,7 +47,8 @@ class TaskCenterPage extends StatelessWidget {
             onRefresh: controller.loadTasks,
           );
         }
-        return RefreshIndicator(
+        return EasyRefresh(
+          header: paperPlaneHeader(),
           onRefresh: controller.loadTasks,
           child: ListView(
             children: [

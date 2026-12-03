@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/services/app_settings_service.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class NetImage extends StatefulWidget {
   final String picUrl;
@@ -62,8 +63,7 @@ class _NetImageState extends State<NetImage>
   Widget build(BuildContext context) {
     var picUrl = widget.picUrl;
 
-    // [WEB_UI_PLACEHOLDER] Avoid cross-origin image failures in browser review.
-    if (kIsWeb || picUrl.isEmpty) {
+    if (picUrl.isEmpty) {
       return Container(
         decoration: BoxDecoration(
           color: Colors.grey.withValues(alpha: .1),
@@ -99,7 +99,7 @@ class _NetImageState extends State<NetImage>
           shape: BoxShape.rectangle,
           handleLoadingProgress: widget.progress,
           borderRadius: BorderRadius.circular(widget.borderRadius),
-          headers: widget.headers,
+          headers: kIsWeb ? null : widget.headers,
           loadStateChanged: (e) {
             if (e.extendedImageLoadState == LoadState.loading) {
               animationController.reset();
@@ -113,9 +113,7 @@ class _NetImageState extends State<NetImage>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(
-                        value: progress,
-                      ),
+                      const AppLoaddingWidget.compact(width: 36),
                       AppStyle.vGap4,
                       Text(
                         '${((progress ?? 0.0) * 100).toInt()}%',

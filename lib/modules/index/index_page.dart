@@ -61,10 +61,10 @@ class IndexPage extends GetView<IndexController> {
     });
   }
 
-  static const _labels = ['漫画', '资讯', '轻小说', '书架', '我的', '画廊'];
+  static const _labels = ['漫画', '发现', '轻小说', '书架', '我的', '画廊'];
   static const _icons = [
     Remix.book_2_line,
-    Remix.article_line,
+    Remix.compass_3_line,
     Remix.book_open_line,
     Remix.book_marked_line,
     Remix.user_smile_line,
@@ -72,7 +72,7 @@ class IndexPage extends GetView<IndexController> {
   ];
   static const _activeIcons = [
     Remix.book_2_fill,
-    Remix.article_fill,
+    Remix.compass_3_fill,
     Remix.book_open_fill,
     Remix.book_marked_fill,
     Remix.user_smile_fill,

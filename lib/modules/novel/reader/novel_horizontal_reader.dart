@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:zai_x/app/log.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class NovelHorizontalReader extends StatefulWidget {
   final String text;
@@ -106,7 +107,8 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
     Size chineseCharSize = calcFontSize("中".i18n,
         fontSize: fontSize.toDouble(), lineHeight: lineHeight);
     fontHieght = chineseCharSize.height;
-    Size englishCharSize = calcFontSize("z",
+    Size englishCharSize = calcFontSize(
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
         fontSize: fontSize.toDouble(), lineHeight: lineHeight);
     Size symbolCharSize = calcFontSize(",",
         fontSize: fontSize.toDouble(), lineHeight: lineHeight);
@@ -125,7 +127,7 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
         maxLine: maxLine,
         lineHeight: lineHeight,
         chineseWidth: chineseCharSize.width,
-        englishWidth: englishCharSize.width,
+        englishWidth: englishCharSize.width / 52 * 1.06,
         symbolWidth: symbolCharSize.width,
         spaceWidth: spaceCharSize.width,
       ),
@@ -146,76 +148,76 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
     ComputeParameter parameter,
   ) {
     var str = parameter.content;
+    final chars = <CharInfo>[];
+    final punctuationExp = RegExp(r"\p{P}", unicode: true);
+    final cjkExp = RegExp(r"[\u3400-\u9fff\uf900-\ufaff]");
+    bool isSpace(int rune) =>
+        rune == 0x20 || rune == 0x09 || rune == 0x00a0 || rune == 0x3000;
+    bool isCombining(int rune) =>
+        (rune >= 0x0300 && rune <= 0x036f) ||
+        (rune >= 0x1ab0 && rune <= 0x1aff) ||
+        (rune >= 0x1dc0 && rune <= 0x1dff) ||
+        (rune >= 0x20d0 && rune <= 0x20ff) ||
+        (rune >= 0xfe20 && rune <= 0xfe2f);
+    double runeWidth(int rune) => isCombining(rune)
+        ? 0
+        : cjkExp.hasMatch(String.fromCharCode(rune))
+            ? parameter.chineseWidth
+            : parameter.englishWidth;
 
-    Log.w("字数:${str.length}".ui);
-
-    // 定义正则表达式（匹配中文字符、英文单词、符号、全角符号、数字串）
-    //RegExp reg = RegExp(r"([\u4e00-\u9fa5]|\b\w+\b|\x20|　|\S|\p{Han}|\n)");
-    RegExp reg = RegExp(r"([^\x00-\xff]|\b\w+\b|\p{P}|\x20|\S|\u3000|\n)");
-
-    // 使用正则表达式分割字符串
-    List<String> resultList =
-        reg.allMatches(str).map((match) => match.group(0) ?? "").toList();
-    List<CharInfo> chars = [];
-    final chineseExp = RegExp(r"[^\x00-\xff]");
-    final wordExp = RegExp(r"\w+");
-
-    final symbolExp = RegExp(r"\p{P}");
-
-    final newLineExp = RegExp(r"\n");
-
-    for (var item in resultList) {
-      if (chineseExp.hasMatch(item)) {
-        chars.add(
-          CharInfo(
-            text: item,
-            width: parameter.chineseWidth,
-            type: CharType.chinese,
-          ),
-        );
-        continue;
+    final wordBuffer = StringBuffer();
+    var wordWidth = 0.0;
+    void flushWord() {
+      if (wordBuffer.isEmpty) return;
+      final word = wordBuffer.toString();
+      if (wordWidth <= parameter.width) {
+        chars.add(CharInfo(text: word, width: wordWidth, type: CharType.word));
+      } else {
+        // Only unusually long unspaced words are split; combining marks stay attached.
+        for (final rune in word.runes) {
+          final char = String.fromCharCode(rune);
+          if (isCombining(rune) && chars.isNotEmpty && chars.last.type == CharType.word) {
+            final last = chars.removeLast();
+            chars.add(CharInfo(text: last.text + char, width: last.width, type: CharType.word));
+          } else {
+            chars.add(CharInfo(text: char, width: runeWidth(rune), type: CharType.word));
+          }
+        }
       }
-      if (wordExp.hasMatch(item)) {
-        chars.add(
-          CharInfo(
-              text: item,
-              width: parameter.englishWidth * item.length,
-              type: CharType.word),
-        );
-        continue;
-      }
-      if (newLineExp.hasMatch(item)) {
-        chars.add(
-          CharInfo(text: "", width: 0, type: CharType.newline),
-        );
-        continue;
-      }
-      if (item == " ") {
-        chars.add(
-          CharInfo(
-            text: item,
-            width: parameter.spaceWidth,
-            type: CharType.symbol,
-          ),
-        );
-        continue;
-      }
-      if (symbolExp.hasMatch(item)) {
-        chars.add(
-          CharInfo(
-              text: item, width: parameter.symbolWidth, type: CharType.symbol),
-        );
-        continue;
-      }
-
-      chars.add(
-        CharInfo(
-          text: item,
-          width: parameter.symbolWidth,
-          type: CharType.symbol,
-        ),
-      );
+      wordBuffer.clear();
+      wordWidth = 0;
     }
+
+    for (final rune in str.runes) {
+      final char = String.fromCharCode(rune);
+      if (rune == 0x0d) continue;
+      if (rune == 0x0a) {
+        flushWord();
+        chars.add(CharInfo(text: "", width: 0, type: CharType.newline));
+      } else if (isSpace(rune)) {
+        flushWord();
+        chars.add(CharInfo(
+          text: char,
+          width: rune == 0x3000 ? parameter.chineseWidth : parameter.spaceWidth,
+          type: CharType.symbol,
+        ));
+      } else if (cjkExp.hasMatch(char)) {
+        flushWord();
+        chars.add(CharInfo(text: char, width: parameter.chineseWidth, type: CharType.chinese));
+      } else if (punctuationExp.hasMatch(char)) {
+        if (wordBuffer.isNotEmpty && "，。！？；：,.!?;:)]}」』】”’'\"".contains(char)) {
+          wordBuffer.write(char);
+          wordWidth += parameter.symbolWidth;
+        } else {
+          flushWord();
+          chars.add(CharInfo(text: char, width: parameter.symbolWidth, type: CharType.symbol));
+        }
+      } else {
+        wordBuffer.write(char);
+        wordWidth += runeWidth(rune);
+      }
+    }
+    flushWord();
 
     //开始分页
     List<String> rows = [];
@@ -237,10 +239,16 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
         continue;
       }
       //是否超出了最大宽度
-      if ((rowWidth + item.width) > parameter.width) {
+      if ((rowWidth + item.width) > parameter.width && rowStr.isNotEmpty) {
         rows.add(rowStr);
         rowStr = "";
         rowWidth = 0;
+      }
+      if (rowStr.isEmpty &&
+          item.type == CharType.symbol &&
+          item.text != '\u3000' &&
+          item.text.trim().isEmpty) {
+        continue;
       }
       rowStr += item.text;
       rowWidth += item.width;
@@ -280,12 +288,11 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
   @override
   Widget build(BuildContext context) {
     return textPages.isEmpty
-        ? Center(
-            child: Text(
-              "加载中...".ui,
-              style: widget.style,
-            ),
-          )
+        // The reader page owns the network-load state. An empty text means its
+        // full-page loader is active; keeping a second loader here duplicates it.
+        ? widget.text.isEmpty
+            ? const SizedBox.shrink()
+            : AppLoaddingWidget(message: "正在排版章节...".ui)
         : PageView.builder(
             controller: widget.controller,
             reverse: widget.reverse,
@@ -333,7 +340,7 @@ class NovelTextPainter extends CustomPainter {
       final textPainter = TextPainter(
         text: textSpan,
         maxLines: 1,
-        textAlign: TextAlign.justify,
+        textAlign: TextAlign.start,
         textDirection: TextDirection.ltr,
       );
       textPainter.layout(maxWidth: size.width);

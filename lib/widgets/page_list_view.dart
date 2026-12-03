@@ -4,12 +4,13 @@ import 'package:zai_x/app/controller/base_controller.dart';
 import 'package:zai_x/widgets/status/app_empty_widget.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 
 import 'package:get/get.dart';
 
 typedef IndexedWidgetBuilder = Widget Function(BuildContext context, int index);
 
-class PageListView extends StatelessWidget {
+class PageListView extends StatefulWidget {
   final BasePageController pageController;
   final IndexedWidgetBuilder itemBuilder;
   final IndexedWidgetBuilder? separatorBuilder;
@@ -19,6 +20,7 @@ class PageListView extends StatelessWidget {
   final bool showPageLoadding;
   final bool loadMore;
   final Widget? header;
+  final String? loadingMessage;
   const PageListView({
     required this.itemBuilder,
     required this.pageController,
@@ -29,45 +31,65 @@ class PageListView extends StatelessWidget {
     this.onLoginSuccess,
     this.loadMore = true,
     this.header,
+    this.loadingMessage,
     super.key,
   });
 
   @override
+  State<PageListView> createState() => _PageListViewState();
+}
+
+class _PageListViewState extends State<PageListView> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.firstRefresh) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.pageController.loadInitialData();
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final pageController = widget.pageController;
     return Obx(
       () => Stack(
         children: [
           EasyRefresh(
-            header: const MaterialHeader(),
-            footer: loadMore
-                ? const MaterialFooter(
+            header: paperPlaneHeader(),
+            footer: widget.loadMore
+                ? paperPlaneFooter(
                     clamping: false, infiniteOffset: 70, triggerOffset: 70)
                 : null,
             controller: pageController.easyRefreshController,
-            refreshOnStart: firstRefresh,
-            onLoad: loadMore ? pageController.loadData : null,
-            onRefresh: pageController.refreshData,
+            onLoad: widget.loadMore
+                ? () => pageController.loadData(showPageLoading: false)
+                : null,
+            onRefresh: () => pageController.refreshData(showPageLoading: false),
             child: ListView.separated(
-              padding: padding ?? EdgeInsets.zero,
+              padding: widget.padding ?? EdgeInsets.zero,
               controller: pageController.scrollController,
-              itemCount: header == null
+              itemCount: widget.header == null
                   ? pageController.list.length
                   : pageController.list.length + 1,
-              itemBuilder: header == null
-                  ? itemBuilder
+              itemBuilder: widget.header == null
+                  ? widget.itemBuilder
                   : (context, index) {
                       if (index == 0) {
-                        return header;
+                        return widget.header!;
                       }
-                      return itemBuilder.call(context, index - 1);
+                      return widget.itemBuilder.call(context, index - 1);
                     },
-              separatorBuilder: header == null
-                  ? (separatorBuilder ?? (context, i) => const SizedBox())
+              separatorBuilder: widget.header == null
+                  ? (widget.separatorBuilder ??
+                      (context, i) => const SizedBox())
                   : (context, index) {
                       if (index == 0) {
                         return const SizedBox();
                       }
-                      return separatorBuilder?.call(context, index - 1) ??
+                      return widget.separatorBuilder
+                              ?.call(context, index - 1) ??
                           const SizedBox();
                     },
             ),
@@ -79,8 +101,9 @@ class PageListView extends StatelessWidget {
             ),
           ),
           Visibility(
-            visible: (showPageLoadding && pageController.pageLoadding.value),
-            child: const AppLoaddingWidget(),
+            visible: ((widget.showPageLoadding || widget.firstRefresh) &&
+                pageController.pageLoadding.value),
+            child: AppLoaddingWidget(message: widget.loadingMessage),
           ),
           Visibility(
             visible: pageController.pageError.value,

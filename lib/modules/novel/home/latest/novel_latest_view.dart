@@ -21,7 +21,8 @@ class NovelLatestView extends StatelessWidget {
       child: PageListView(
         pageController: controller,
         firstRefresh: true,
-        showPageLoadding: false,
+        showPageLoadding: true,
+        loadingMessage: "加载中...".ui,
         separatorBuilder: (context, i) => Divider(
           endIndent: 12,
           indent: 12,
@@ -59,33 +60,30 @@ class NovelLatestView extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     item.title.i18n,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text.rich(
-                    TextSpan(children: [
-                      const WidgetSpan(
-                          child: Icon(
-                        Icons.account_circle,
-                        color: Colors.grey,
-                        size: 18,
-                      )),
-                      const TextSpan(
-                        text: " ",
-                      ),
-                      TextSpan(
-                          text: item.authors,
-                          style:
-                              const TextStyle(color: Colors.grey, fontSize: 14))
-                    ]),
+                  Text(
+                    [
+                      if (item.authors != null && item.authors!.trim().isNotEmpty)
+                        item.authors!.trim(),
+                      if ((item.types ?? '').trim().isNotEmpty)
+                        item.types!.trim(),
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.grey, fontSize: 13),
                   ),
-                  const SizedBox(height: 2),
-                  Text((item.types ?? "").i18n,
-                      style: const TextStyle(color: Colors.grey, fontSize: 14)),
-                  const SizedBox(height: 2),
-                  Text((item.lastName ?? "").i18n,
-                      style: const TextStyle(color: Colors.grey, fontSize: 14)),
+                  const SizedBox(height: 4),
+                  Text(
+                    (item.synopsis ?? '').trim().isNotEmpty
+                        ? item.synopsis!.trim()
+                        : (item.lastName ?? "").i18n,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.grey, fontSize: 13),
+                  ),
                 ],
               ),
             ),

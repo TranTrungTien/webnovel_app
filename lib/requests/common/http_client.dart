@@ -22,7 +22,7 @@ class HttpClient {
     dio = Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 20),
-        receiveTimeout: const Duration(seconds: 20),
+        receiveTimeout: const Duration(seconds: 90),
         sendTimeout: const Duration(seconds: 20),
       ),
     );
@@ -57,6 +57,7 @@ class HttpClient {
     bool needLogin = false,
     ResponseType responseType = ResponseType.json,
     bool checkCode = false,
+    int timeoutRetries = 0,
   }) async {
     Map<String, dynamic> header = {};
     queryParameters ??= <String, dynamic>{};
@@ -70,30 +71,41 @@ class HttpClient {
       }
     }
 
-    try {
-      var result = await dio.get(
-        baseUrl + path,
-        queryParameters: queryParameters,
-        options: Options(
-          responseType: responseType,
-          headers: header,
-        ),
-        cancelToken: cancel,
-      );
-      if (checkCode && result.data is Map) {
-        var data = result.data as Map;
-        checkErrno(data);
-        return result.data['data'];
+    var retriesRemaining = timeoutRetries;
+    while (true) {
+      try {
+        var result = await dio.get(
+          baseUrl + path,
+          queryParameters: queryParameters,
+          options: Options(
+            responseType: responseType,
+            headers: header,
+          ),
+          cancelToken: cancel,
+        );
+        if (checkCode && result.data is Map) {
+          var data = result.data as Map;
+          checkErrno(data);
+          return result.data['data'];
+        }
+        return result.data;
+      } on DioException catch (e) {
+        if (e.type == DioExceptionType.cancel) {
+          rethrow;
+        }
+        if (retriesRemaining > 0 &&
+            (e.type == DioExceptionType.connectionTimeout ||
+                e.type == DioExceptionType.receiveTimeout ||
+                e.error is TimeoutException)) {
+          retriesRemaining--;
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          continue;
+        }
+        if (e.type == DioExceptionType.badResponse) {
+          return throw AppError("请求失败：${e.response?.statusCode ?? -1}".ui);
+        }
+        throw AppError("请求失败,请检查网络".ui);
       }
-      return result.data;
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.cancel) {
-        rethrow;
-      }
-      if (e.type == DioExceptionType.badResponse) {
-        return throw AppError("请求失败：${e.response?.statusCode ?? -1}".ui);
-      }
-      throw AppError("请求失败,请检查网络".ui);
     }
   }
 
@@ -110,6 +122,7 @@ class HttpClient {
     CancelToken? cancel,
     bool withDefaultParameter = true,
     bool needLogin = false,
+    int timeoutRetries = 0,
     bool checkCode = false,
   }) async {
     var result = await get(
@@ -121,6 +134,7 @@ class HttpClient {
       needLogin: needLogin,
       responseType: ResponseType.json,
       checkCode: checkCode,
+      timeoutRetries: timeoutRetries,
     );
     if (result is Map || result is List) {
       return result;
@@ -143,6 +157,7 @@ class HttpClient {
     CancelToken? cancel,
     bool withDefaultParameter = true,
     bool needLogin = false,
+    int timeoutRetries = 0,
   }) async {
     return await get(
       path,
@@ -152,6 +167,7 @@ class HttpClient {
       withDefaultParameter: withDefaultParameter,
       needLogin: needLogin,
       responseType: ResponseType.plain,
+      timeoutRetries: timeoutRetries,
     );
   }
 

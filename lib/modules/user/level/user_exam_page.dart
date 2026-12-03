@@ -5,6 +5,7 @@ import 'package:zai_x/models/user/user_exam_model.dart';
 import 'package:zai_x/modules/user/level/user_exam_controller.dart';
 import 'package:zai_x/services/ai/ai_exam_solver.dart';
 import 'package:zai_x/services/user_exam_service.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 /// AI 一键答题的进度、检查与成绩
 class UserExamPage extends GetView<UserExamController> {
@@ -84,33 +85,8 @@ class UserExamPage extends GetView<UserExamController> {
   }
 
   Widget _progress(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(
-              width: 40,
-              height: 40,
-              child: CircularProgressIndicator(),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              controller.stageText.value.ui,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "通常需要一两分钟，请留在这个页面".ui,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey),
-            ),
-          ],
-        ),
-      ),
+    return AppLoaddingWidget(
+      message: "${controller.stageText.value.ui}\n\n${"通常需要一两分钟，请留在这个页面".ui}",
     );
   }
 

@@ -8,8 +8,7 @@ import 'package:zai_x/app/event_bus.dart';
 import 'package:zai_x/app/utils.dart';
 import 'package:zai_x/modules/comic/home/comic_home_page.dart';
 import 'package:zai_x/modules/bookshelf/bookshelf_page.dart';
-import 'package:zai_x/modules/news/home/news_home_controller.dart';
-import 'package:zai_x/modules/news/home/news_home_page.dart';
+import 'package:zai_x/modules/novel/discover/novel_discover_page.dart';
 import 'package:zai_x/modules/novel/home/novel_home_controller.dart';
 import 'package:zai_x/modules/novel/home/novel_home_page.dart';
 import 'package:zai_x/modules/user/user_home_page.dart';
@@ -71,8 +70,7 @@ class IndexController extends GetxController {
   void setIndex(int i) {
     if (i == 5 && !hitomiEnabled.value) return;
     if (i == 1 && pages[i] is SizedBox) {
-      Get.put(NewsHomeController());
-      pages[i] = const NewsHomePage();
+      pages[i] = NovelDiscoverPage();
     } else if (i == 2 && pages[i] is SizedBox) {
       Get.put(NovelHomeController());
       pages[i] = NovelHomePage();

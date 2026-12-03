@@ -12,6 +12,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/app/single_instance.dart'
     if (dart.library.html) 'package:zai_x/app/single_instance_web.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 /// 桌面端也允许用鼠标拖动滚动（PageView 默认不支持鼠标拖拽）
 class _MouseScrollBehavior extends MaterialScrollBehavior {
@@ -262,9 +263,8 @@ class DialogUtils {
                     );
                   }
                 },
-                loadingBuilder: (context, event) => const Center(
-                  child: CircularProgressIndicator(),
-                ),
+                loadingBuilder: (context, event) =>
+                    const AppLoaddingWidget.compact(width: 48),
                 pageController: pageController,
                 onPageChanged: ((i) {
                   index.value = i;

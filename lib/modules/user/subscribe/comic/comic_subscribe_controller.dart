@@ -124,12 +124,14 @@ class ComicSubscribeController
   }
 
   @override
-  Future<void> refreshData() => _refresh(background: false);
+  Future<void> refreshData({bool showPageLoading = true}) =>
+      _refresh(background: false);
 
   Future<void> refreshInBackground() => _refresh(background: true);
 
   @override
-  Future<void> loadData() => refreshData();
+  Future<void> loadData({bool showPageLoading = true}) =>
+      refreshData(showPageLoading: showPageLoading);
 
   Future<void> _refresh({required bool background}) async {
     if (_owner != _currentOwner) _switchAccount();

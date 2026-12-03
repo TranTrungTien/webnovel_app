@@ -52,6 +52,39 @@ class NovelVolumeDetailModel {
       };
 }
 
+class NovelChapterPage {
+  NovelChapterPage({
+    required this.volumes,
+    required this.page,
+    required this.pageSize,
+    required this.total,
+    required this.hasMore,
+  });
+
+  final List<NovelVolumeDetailModel> volumes;
+  final int page;
+  final int pageSize;
+  final int total;
+  final bool hasMore;
+
+  factory NovelChapterPage.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] as List<dynamic>? ?? const [];
+    final pagination = json['pagination'] as Map<String, dynamic>? ?? const {};
+    final volumes = data
+        .whereType<Map<String, dynamic>>()
+        .map(NovelVolumeDetailModel.fromJson)
+        .toList();
+    return NovelChapterPage(
+      volumes: volumes,
+      page: (pagination['page'] as num?)?.toInt() ?? 1,
+      pageSize: (pagination['page_size'] as num?)?.toInt() ?? 50,
+      total: (pagination['total'] as num?)?.toInt() ??
+          volumes.fold<int>(0, (sum, volume) => sum + volume.chapters.length),
+      hasMore: pagination['has_more'] as bool? ?? false,
+    );
+  }
+}
+
 class NovelVolumeDetailChapterModel {
   NovelVolumeDetailChapterModel({
     required this.chapterId,

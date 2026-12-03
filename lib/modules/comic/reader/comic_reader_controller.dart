@@ -5,6 +5,7 @@ import 'package:zai_x/app/platform_info.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:zai_x/widgets/custom_header.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -927,7 +928,7 @@ class ComicReaderController extends BaseController {
             ),
             Expanded(
               child: EasyRefresh(
-                header: const MaterialHeader(),
+                header: paperPlaneHeader(),
                 onRefresh: () async {
                   loadViewPoints();
                 },

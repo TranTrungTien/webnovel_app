@@ -57,9 +57,9 @@ class BaseController extends GetxController {
 class BaseDataController<T> extends BaseController {
   T? data;
   Future loadData() async {
+    if (loadding) return;
+    loadding = true;
     try {
-      if (loadding) return;
-      loadding = true;
       pageError.value = false;
       pageLoadding.value = true;
       error = null;
@@ -87,43 +87,51 @@ class BasePageController<T> extends BaseController {
   int pageSize = 24;
   var canLoadMore = false.obs;
   var list = <T>[].obs;
+  bool _hasLoadedOnce = false;
 
-  Future refreshData() async {
+  Future refreshData({bool showPageLoading = true}) async {
+    if (loadding) return;
     currentPage = 1;
-    list.clear();
-    await loadData();
+    await loadData(showPageLoading: showPageLoading);
   }
 
-  Future loadData() async {
+  /// Initial fetch is deliberately separate from EasyRefresh's pull header so
+  /// the page-level loading state is the only indicator on first entry.
+  Future loadInitialData() async {
+    if (_hasLoadedOnce || loadding) return;
+    await refreshData();
+  }
+
+  Future loadData({bool showPageLoading = true}) async {
+    if (loadding) return;
+    loadding = true;
     try {
-      if (loadding) return;
-      loadding = true;
       pageError.value = false;
-      pageEmpty.value = false;
+      if (list.isEmpty) pageEmpty.value = false;
       notLogin.value = false;
       error = null;
-      pageLoadding.value = currentPage == 1;
+      final requestPage = currentPage;
+      pageLoadding.value = showPageLoading && requestPage == 1 && list.isEmpty;
 
-      var result = await getData(currentPage, pageSize);
-      //是否可以加载更多
+      var result = await getData(requestPage, pageSize);
       if (result.isNotEmpty) {
-        currentPage++;
+        currentPage = requestPage + 1;
         canLoadMore.value = true;
         pageEmpty.value = false;
       } else {
         canLoadMore.value = false;
-        if (currentPage == 1) {
+        if (requestPage == 1) {
           pageEmpty.value = true;
         }
       }
-      // 赋值数据
-      if (currentPage == 1) {
+      if (requestPage == 1) {
         list.value = result;
       } else {
         list.addAll(result);
       }
+      _hasLoadedOnce = true;
     } catch (e) {
-      handleError(e, showPageError: currentPage == 1);
+      handleError(e, showPageError: currentPage == 1 && list.isEmpty);
     } finally {
       loadding = false;
       pageLoadding.value = false;
@@ -135,6 +143,9 @@ class BasePageController<T> extends BaseController {
   }
 
   void scrollToTopOrRefresh() {
+    // The page-level loader already represents the active first/API request.
+    // Triggering EasyRefresh here as well shows a second compact indicator.
+    if (loadding) return;
     if (scrollController.offset > 0) {
       scrollController.animateTo(
         0,

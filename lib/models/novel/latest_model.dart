@@ -17,6 +17,7 @@ class NovelLatestModel {
     this.lastName,
     this.status,
     this.types,
+    this.synopsis,
     this.subNums,
   });
 
@@ -30,6 +31,7 @@ class NovelLatestModel {
         lastName: asT<String?>(json['last_name']),
         status: asT<String?>(json['status']),
         types: asT<String?>(json['types']),
+        synopsis: asT<String?>(json['synopsis']),
         subNums: asT<int?>(json['sub_nums']),
       );
 
@@ -41,6 +43,7 @@ class NovelLatestModel {
   String? lastName;
   String? status;
   String? types;
+  String? synopsis;
   int? subNums;
 
   @override

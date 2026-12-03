@@ -33,6 +33,14 @@ class NovelDetailControler extends BaseController {
   /// 阅读记录
   Rx<NovelHistory?> history = Rx<NovelHistory?>(null);
 
+  static const int _chapterPageSize = 50;
+  int _chapterPage = 0;
+  int totalChapterCount = 0;
+  bool hasMoreChapters = false;
+  final isLoadingMoreChapters = false.obs;
+  final isLocatingHistory = false.obs;
+  Future<List<NovelDetailChapter>>? _chapterPageRequest;
+
   /// 更新小说记录
   StreamSubscription<dynamic>? updateNovelSubscription;
 
@@ -56,9 +64,9 @@ class NovelDetailControler extends BaseController {
     super.onInit();
   }
 
-  void refreshDetail() {
+  Future<void> refreshDetail() async {
     getHistory();
-    loadDetail();
+    await loadDetail();
     loadSubscribeStatus();
   }
 
@@ -86,30 +94,103 @@ class NovelDetailControler extends BaseController {
   }
 
   /// 加载信息
-  void loadDetail() async {
+  Future<void> loadDetail() async {
+    if (loadding) return;
     try {
-      pageLoadding.value = true;
+      loadding = true;
+      pageLoadding.value = detail.value.novelId == 0;
       pageError.value = false;
       var result = await request.novelDetail(novelId: novelId);
 
       detail.value = NovelDetailInfo.fromJson(result.data);
       await loadChapter();
     } catch (e) {
-      pageError.value = true;
-      errorMsg.value = e.toString();
+      if (detail.value.novelId == 0) {
+        pageError.value = true;
+        errorMsg.value = e.toString();
+      } else {
+        SmartDialog.showToast("无法刷新小说信息:$e".ui);
+      }
     } finally {
+      loadding = false;
       pageLoadding.value = false;
     }
   }
 
   Future loadChapter() async {
     try {
-      var result = await request.novelChapter(novelId: novelId);
+      final result = await request.novelChapter(
+        novelId: novelId,
+        page: 1,
+        pageSize: _chapterPageSize,
+      );
+      _chapterPage = result.page;
+      totalChapterCount = result.total;
+      hasMoreChapters = result.hasMore;
       detail.value.volume.value =
-          result.map((e) => NovelDetailVolume.fromJson(e)).toList();
+          result.volumes.map((e) => NovelDetailVolume.fromJson(e)).toList();
     } catch (e) {
       SmartDialog.showToast("无法读取小说章节:$e".ui);
     }
+  }
+
+  Future<void> loadMoreChapters() async {
+    if (!hasMoreChapters || isLoadingMoreChapters.value) return;
+    isLoadingMoreChapters.value = true;
+    try {
+      await _loadNextChapterPage();
+    } catch (e) {
+      SmartDialog.showToast("无法读取更多章节:$e".ui);
+    } finally {
+      isLoadingMoreChapters.value = false;
+    }
+  }
+
+  Future<List<NovelDetailChapter>> _loadNextChapterPage() {
+    final inFlight = _chapterPageRequest;
+    if (inFlight != null) return inFlight;
+    final request = _fetchNextChapterPage();
+    final tracked = request.whenComplete(() => _chapterPageRequest = null);
+    _chapterPageRequest = tracked;
+    return tracked;
+  }
+
+  Future<List<NovelDetailChapter>> _fetchNextChapterPage() async {
+    final result = await request.novelChapter(
+      novelId: novelId,
+      page: _chapterPage + 1,
+      pageSize: _chapterPageSize,
+    );
+    final loaded = <NovelDetailChapter>[];
+    for (final pageVolume in result.volumes) {
+      final pageChapters = pageVolume.chapters
+          .map((chapter) => NovelDetailChapter.fromJson(
+                chapter,
+                pageVolume.volumeId,
+                pageVolume.volumeName,
+                pageVolume.volumeOrder,
+              ))
+          .toList();
+      loaded.addAll(pageChapters);
+      final existing = detail.value.volume.firstWhereOrNull(
+        (volume) => volume.volumeId == pageVolume.volumeId,
+      );
+      if (existing == null) {
+        detail.value.volume.add(NovelDetailVolume(
+          volumeId: pageVolume.volumeId,
+          volumeName: pageVolume.volumeName,
+          volumeOrder: pageVolume.volumeOrder,
+          chapters: pageChapters,
+        ));
+      } else {
+        existing.chapters.addAll(pageChapters);
+      }
+    }
+    _chapterPage = result.page;
+    totalChapterCount = result.total;
+    hasMoreChapters = result.hasMore;
+    detail.value.volume.refresh();
+    return loaded;
   }
 
   /// 检查订阅状态
@@ -160,7 +241,7 @@ class NovelDetailControler extends BaseController {
   }
 
   /// 开始/继续阅读
-  void read() {
+  Future<void> read() async {
     if (detail.value.volume.isEmpty) {
       SmartDialog.showToast("没有可阅读的章节".ui);
       return;
@@ -193,17 +274,19 @@ class NovelDetailControler extends BaseController {
           novelTitle: detail.value.name,
           chapter: chapter,
           chapters: chapters,
+          firstChapterPage: 1,
+          lastChapterPage: _chapterPage,
+          hasNextChapterPage: hasMoreChapters,
         );
       } else {
-        SmartDialog.showToast("未找到历史记录对应章节，将从头开始阅读".ui);
-        readStart();
+        await _readHistoryChapter(history.value!.chapterId);
       }
     } else {
       readStart();
     }
   }
 
-  void readStart() {
+  Future<void> readStart() async {
     //从头开始
     List<NovelDetailChapter> chapters = [];
     for (var volume in detail.value.volume) {
@@ -216,10 +299,14 @@ class NovelDetailControler extends BaseController {
       novelTitle: detail.value.name,
       chapter: chapter,
       chapters: chapters,
+      firstChapterPage: 1,
+      lastChapterPage: _chapterPage,
+      hasNextChapterPage: hasMoreChapters,
     );
   }
 
-  void readChapter(NovelDetailVolume volume, NovelDetailChapter item) {
+  Future<void> readChapter(
+      NovelDetailVolume volume, NovelDetailChapter item) async {
     List<NovelDetailChapter> chapters = [];
     for (var volume in detail.value.volume) {
       chapters.addAll(volume.chapters);
@@ -231,7 +318,53 @@ class NovelDetailControler extends BaseController {
       novelTitle: detail.value.name,
       chapters: chapters,
       chapter: item,
+      firstChapterPage: 1,
+      lastChapterPage: _chapterPage,
+      hasNextChapterPage: hasMoreChapters,
     );
+  }
+
+  Future<void> _readHistoryChapter(int chapterId) async {
+    isLocatingHistory.value = true;
+    try {
+      final page = await request.novelChapter(
+        novelId: novelId,
+        pageSize: _chapterPageSize,
+        aroundChapterId: chapterId,
+      );
+      final chapters = page.volumes
+          .expand((volume) =>
+              volume.chapters.map((chapter) => NovelDetailChapter.fromJson(
+                    chapter,
+                    volume.volumeId,
+                    volume.volumeName,
+                    volume.volumeOrder,
+                  )))
+          .toList();
+      final chapter =
+          chapters.firstWhereOrNull((item) => item.chapterId == chapterId);
+      if (chapter == null || chapters.isEmpty) {
+        SmartDialog.showToast("未找到历史章节，将从头开始阅读".ui);
+        readStart();
+        return;
+      }
+      final pageCount = (page.total / page.pageSize).ceil();
+      AppNavigator.toNovelReader(
+        novelId: novelId,
+        novelCover: detail.value.cover,
+        novelTitle: detail.value.name,
+        chapters: chapters,
+        chapter: chapter,
+        firstChapterPage: page.page,
+        lastChapterPage: page.page,
+        hasPreviousChapterPage: page.page > 1,
+        hasNextChapterPage: page.page < pageCount,
+      );
+    } catch (e) {
+      SmartDialog.showToast("无法定位历史章节:$e".ui);
+    } finally {
+      isLocatingHistory.value = false;
+    }
   }
 
   void toAuthorDetail(String e) {

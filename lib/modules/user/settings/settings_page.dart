@@ -8,6 +8,7 @@ import 'package:zai_x/modules/user/settings/settings_controller.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 import 'package:zai_x/services/comic_index/comic_index_service.dart';
 import 'package:zai_x/services/notification_service.dart';
 import 'package:zai_x/services/subscribe_notify_scheduler.dart';
@@ -607,11 +608,7 @@ class SettingsPage extends StatelessWidget {
       title: Text("本地漫画索引".ui),
       subtitle: Text(subtitle),
       trailing: comicIndex.updating.value
-          ? const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const AppLoaddingWidget.compact(width: 32)
           : OutlinedButton(
               onPressed: () => _updateComicIndex(comicIndex),
               child: Text("检查更新".ui),
