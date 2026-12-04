@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class NovelRankModel {
   NovelRankModel({
@@ -27,22 +22,20 @@ class NovelRankModel {
 
   factory NovelRankModel.fromJson(Map<String, dynamic> json) {
     return NovelRankModel(
-      id: asT<int>(json['id']) ?? 0,
-      title: asT<String>(json['title']) ?? '',
-      authors: asT<String>(json['authors']) ?? '',
-      cover: asT<String>(json['cover']) ?? '',
-      hotHits: asT<int>(json['hot_hits']) ?? 0,
-      lastName: asT<String>(json['last_name']) ?? '',
-      lastUpdateVolumeName: asT<String>(json['last_update_volume_name']) ?? '',
-      lastUpdateVolumeId: asT<int>(json['last_update_volume_id']) ?? 0,
-      lastUpdateChapterName:
-          asT<String>(json['last_update_chapter_name']) ?? '',
-      lastUpdateChapterId: asT<int>(json['last_update_chapter_id']) ?? 0,
-      status: asT<String>(json['status']) ?? '',
-      typesText: asT<String>(json['types']) ?? '',
-      subNums: asT<int>(json['sub_nums']) ?? 0,
-      // Some older endpoints may still return this field.
-      lastUpdateTime: asT<int>(json['last_update_time']) ?? 0,
+      id: asInt(json['id']),
+      title: asString(json['title']),
+      authors: asString(json['authors']),
+      cover: asString(json['cover']),
+      hotHits: asInt(json['hot_hits']),
+      lastName: asString(json['last_name']),
+      lastUpdateVolumeName: asString(json['last_update_volume_name']),
+      lastUpdateVolumeId: asInt(json['last_update_volume_id']),
+      lastUpdateChapterName: asString(json['last_update_chapter_name']),
+      lastUpdateChapterId: asInt(json['last_update_chapter_id']),
+      status: asString(json['status']),
+      typesText: asString(json['types']),
+      subNums: asInt(json['sub_nums']),
+      lastUpdateTime: asInt(json['last_update_time']),
     );
   }
 
@@ -61,7 +54,6 @@ class NovelRankModel {
   int subNums;
   int lastUpdateTime;
 
-  // Compatibility getters for existing UI/business code.
   String get name => title;
 
   List<String> get types => typesText
@@ -73,9 +65,7 @@ class NovelRankModel {
   int get subscribeAmount => subNums;
 
   @override
-  String toString() {
-    return jsonEncode(this);
-  }
+  String toString() => jsonEncode(this);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,

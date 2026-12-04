@@ -311,8 +311,7 @@ class ComicRequest {
         }
       } catch (e) {
         errorMsg += "\n${priorityV1 ? "V4" : "V1"}：$e";
-        throw AppError(
-            "ComicID:$comicId\n无法读取漫画信息，可能需要登录或有等级限制\n$errorMsg".ui);
+        throw AppError("ComicID:$comicId\n无法读取漫画信息，可能需要登录或有等级限制\n$errorMsg".ui);
       }
     }
     return info;

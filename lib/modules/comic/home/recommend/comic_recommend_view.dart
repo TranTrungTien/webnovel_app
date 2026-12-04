@@ -323,7 +323,7 @@ class ComicRecommendView extends StatelessWidget {
   static int gridCount(double width, int itemWidth, int min, int itemCount) {
     var count = width ~/ itemWidth;
     if (count < min) count = min;
-    if (itemCount <= 0) return count;
+    if (itemCount <= 0 || itemCount < min) return min;
     if (itemCount < count) return itemCount;
     for (var d = count; d >= min; d--) {
       if (itemCount % d == 0) return d;

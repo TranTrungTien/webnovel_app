@@ -35,9 +35,7 @@ class ComicReaderPage extends GetView<ComicReaderController> {
   const ComicReaderPage({super.key});
 
   Widget _readerBody(Widget child) {
-    return AppPlatformInfo.isWindows
-        ? ExcludeSemantics(child: child)
-        : child;
+    return AppPlatformInfo.isWindows ? ExcludeSemantics(child: child) : child;
   }
 
   @override

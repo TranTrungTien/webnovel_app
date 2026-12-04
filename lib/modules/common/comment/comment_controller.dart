@@ -6,5 +6,12 @@ class CommentController extends GetxController
   final int type;
   final int objId;
   CommentController(this.type, this.objId);
-  late TabController tabController = TabController(length: 2, vsync: this);
+  late final TabController tabController =
+      TabController(length: 2, vsync: this);
+
+  @override
+  void onClose() {
+    tabController.dispose();
+    super.onClose();
+  }
 }

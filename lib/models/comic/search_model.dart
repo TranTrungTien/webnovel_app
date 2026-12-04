@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class ComicSearchModel {
   ComicSearchModel({
@@ -24,17 +19,17 @@ class ComicSearchModel {
 
   factory ComicSearchModel.fromJson(Map<String, dynamic> json) =>
       ComicSearchModel(
-        id: asT<int>(json['id'])!,
-        authors: asT<String?>(json['authors']),
-        copyright: asT<int?>(json['copyright']),
-        cover: asT<String?>(json['cover']),
-        hotHits: asT<int?>(json['hot_hits']),
-        lastName: asT<String?>(json['last_name']),
-        status: asT<String?>(json['status']),
-        title: asT<String>(json['title'])!,
-        types: asT<String?>(json['types']),
-        aliasName: asT<String?>(json['alias_name']),
-        comicPy: asT<String?>(json['comic_py']),
+        id: asInt(json['id']),
+        authors: asNullableString(json['authors']),
+        copyright: asNullableInt(json['copyright']),
+        cover: asNullableString(json['cover']),
+        hotHits: asNullableInt(json['hot_hits']),
+        lastName: asNullableString(json['last_name']),
+        status: asNullableString(json['status']),
+        title: asString(json['title']),
+        types: asNullableString(json['types']),
+        aliasName: asNullableString(json['alias_name']),
+        comicPy: asNullableString(json['comic_py']),
       );
 
   int id;
@@ -50,9 +45,7 @@ class ComicSearchModel {
   String? comicPy;
 
   @override
-  String toString() {
-    return jsonEncode(this);
-  }
+  String toString() => jsonEncode(this);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,

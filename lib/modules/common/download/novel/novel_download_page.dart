@@ -32,7 +32,8 @@ class NovelDownloadPage extends StatelessWidget {
                   () => Tab(
                       text: NovelDownloadService.instance.taskQueues.isEmpty
                           ? "下载中".ui
-                          : "下载中(${NovelDownloadService.instance.taskQueues.length})".ui),
+                          : "下载中(${NovelDownloadService.instance.taskQueues.length})"
+                              .ui),
                 )
               ],
             ),

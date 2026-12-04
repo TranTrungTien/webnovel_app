@@ -1,13 +1,7 @@
 import 'dart:convert';
 
 import 'package:get/get.dart';
-
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class UserSubscribeNovelModel {
   UserSubscribeNovelModel({
@@ -17,6 +11,7 @@ class UserSubscribeNovelModel {
     this.subReaded,
     this.lastUpdateChapterId,
     this.lastUpdateChapterName,
+    this.lastUpdateTime = 0,
     this.comicPy,
     this.status,
     required this.readingRecord,
@@ -25,17 +20,20 @@ class UserSubscribeNovelModel {
 
   factory UserSubscribeNovelModel.fromJson(Map<String, dynamic> json) =>
       UserSubscribeNovelModel(
-        id: asT<int>(json['id'])!,
-        title: asT<String>(json['title'])!,
-        cover: asT<String?>(json['cover']),
-        subReaded: asT<int?>(json['sub_readed']),
-        lastUpdateChapterId: asT<int?>(json['last_update_chapter_id']),
-        lastUpdateChapterName: asT<String?>(json['last_update_chapter_name']),
-        comicPy: asT<String?>(json['comic_py']),
-        status: asT<String?>(json['status']),
+        id: asInt(json['id']),
+        title: asString(json['title']),
+        cover: asNullableString(json['cover']),
+        subReaded: asNullableInt(json['sub_readed']),
+        lastUpdateChapterId: asNullableInt(json['last_update_chapter_id']),
+        lastUpdateChapterName:
+            asNullableString(json['last_update_chapter_name']),
+        lastUpdateTime:
+            asInt(json['last_update_time'] ?? json['last_updatetime']),
+        comicPy: asNullableString(json['comic_py']),
+        status: asNullableString(json['status']),
         readingRecord: UserSubscribeNovelReadingRecordModel.fromJson(
-            asT<Map<String, dynamic>>(json['readingRecord'])!),
-        hasNew: (asT<int>(json['sub_readed']) == 0).obs,
+            asJsonMap(json['readingRecord'])),
+        hasNew: (asNullableInt(json['sub_readed']) == 0).obs,
       );
 
   int id;
@@ -44,12 +42,16 @@ class UserSubscribeNovelModel {
   int? subReaded;
   int? lastUpdateChapterId;
   String? lastUpdateChapterName;
+  int lastUpdateTime;
   String? comicPy;
   String? status;
   UserSubscribeNovelReadingRecordModel readingRecord;
 
   var isChecked = false.obs;
   var hasNew = false.obs;
+
+  int get updateSortKey =>
+      lastUpdateTime > 0 ? lastUpdateTime : (lastUpdateChapterId ?? 0);
 
   @override
   String toString() {
@@ -63,6 +65,7 @@ class UserSubscribeNovelModel {
         'sub_readed': subReaded,
         'last_update_chapter_id': lastUpdateChapterId,
         'last_update_chapter_name': lastUpdateChapterName,
+        'last_update_time': lastUpdateTime,
         'comic_py': comicPy,
         'status': status,
         'readingRecord': readingRecord,
@@ -87,17 +90,17 @@ class UserSubscribeNovelReadingRecordModel {
   factory UserSubscribeNovelReadingRecordModel.fromJson(
           Map<String, dynamic> json) =>
       UserSubscribeNovelReadingRecordModel(
-        typeName: asT<String?>(json['type_name']),
-        uid: asT<int?>(json['uid']),
-        source: asT<int?>(json['source']),
-        bizId: asT<int?>(json['biz_id']),
-        chapterId: asT<int?>(json['chapter_id']),
-        viewingTime: asT<int?>(json['viewing_time']),
-        record: asT<int?>(json['record']),
-        volumeId: asT<int?>(json['volume_id']),
-        totalNum: asT<int?>(json['total_num']),
-        chapterName: asT<String?>(json['chapter_name']),
-        volumeName: asT<String?>(json['volume_name']),
+        typeName: asNullableString(json['type_name']),
+        uid: asNullableInt(json['uid']),
+        source: asNullableInt(json['source']),
+        bizId: asNullableInt(json['biz_id']),
+        chapterId: asNullableInt(json['chapter_id']),
+        viewingTime: asNullableInt(json['viewing_time']),
+        record: asNullableInt(json['record']),
+        volumeId: asNullableInt(json['volume_id']),
+        totalNum: asNullableInt(json['total_num']),
+        chapterName: asNullableString(json['chapter_name']),
+        volumeName: asNullableString(json['volume_name']),
       );
 
   String? typeName;

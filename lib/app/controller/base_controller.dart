@@ -88,6 +88,7 @@ class BasePageController<T> extends BaseController {
   var canLoadMore = false.obs;
   var list = <T>[].obs;
   bool _hasLoadedOnce = false;
+  bool _controllersDisposed = false;
 
   Future refreshData({bool showPageLoading = true}) async {
     if (loadding) return;
@@ -146,7 +147,7 @@ class BasePageController<T> extends BaseController {
     // The page-level loader already represents the active first/API request.
     // Triggering EasyRefresh here as well shows a second compact indicator.
     if (loadding) return;
-    if (scrollController.offset > 0) {
+    if (scrollController.hasClients && scrollController.offset > 0) {
       scrollController.animateTo(
         0,
         duration: const Duration(milliseconds: 200),
@@ -155,5 +156,15 @@ class BasePageController<T> extends BaseController {
     } else {
       easyRefreshController.callRefresh();
     }
+  }
+
+  @override
+  void onClose() {
+    if (!_controllersDisposed) {
+      _controllersDisposed = true;
+      scrollController.dispose();
+      easyRefreshController.dispose();
+    }
+    super.onClose();
   }
 }

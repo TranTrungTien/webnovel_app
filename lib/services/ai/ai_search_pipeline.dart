@@ -101,11 +101,11 @@ class AiSearchPipeline {
     // 条件与代表作分成两个请求同时送出：AI 输出越长越慢，拆开可以少等几秒
     final titlesFuture = chat
         .completeJson(
-          system: AiSearchEngine.titlesSystemPrompt(kind),
-          user: query,
-          reasoningEffort: 'none',
-          cancel: cancel,
-        )
+      system: AiSearchEngine.titlesSystemPrompt(kind),
+      user: query,
+      reasoningEffort: 'none',
+      cancel: cancel,
+    )
         .then<Map<String, dynamic>?>((json) => json, onError: (Object e) {
       // 代表作只是加分项，失败不影响搜索；取消则交给下面的条件请求处理
       if (e is! AiSearchCancelled) onError?.call(e);
@@ -319,7 +319,8 @@ class AiSearchPipeline {
       for (final hit in run._hits)
         if (hit.source == AiHitSource.title) hit.work.id,
     };
-    final batches = AiSearchEngine.splitBatches(works, AiSearchEngine.batchSize);
+    final batches =
+        AiSearchEngine.splitBatches(works, AiSearchEngine.batchSize);
     final answers = await Future.wait([
       for (final batch in batches) _rerank(run, batch, named, cancel),
     ]);

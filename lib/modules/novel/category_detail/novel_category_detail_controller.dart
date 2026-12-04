@@ -20,7 +20,8 @@ class NovelCategoryDetailController
   }
 
   String getTitle() {
-    var items = filters.where((x) => x.selectId.value != 0 && x.title != "排序".ui);
+    var items =
+        filters.where((x) => x.selectId.value != 0 && x.title != "排序".ui);
 
     if (items.isEmpty) {
       return "全部小说".ui;
@@ -75,7 +76,8 @@ class NovelCategoryDetailController
       var sort = filters.first.selectId.value;
       var status = filters[1].selectId.value;
       var cateId =
-          filters.firstWhereOrNull((x) => x.title == "题材".ui)?.selectId.value ?? 0;
+          filters.firstWhereOrNull((x) => x.title == "题材".ui)?.selectId.value ??
+              0;
 
       return await request.categoryNovel(
           cateId: cateId, status: status, sort: sort, page: page - 1);

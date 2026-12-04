@@ -75,14 +75,12 @@ class NovelSubscribeController
         return;
       case 2:
         list.sort(
-          (a, b) => (b.lastUpdateChapterId ?? 0)
-              .compareTo(a.lastUpdateChapterId ?? 0),
+          (a, b) => b.updateSortKey.compareTo(a.updateSortKey),
         );
         break;
       case 3:
         list.sort(
-          (a, b) => (a.lastUpdateChapterId ?? 0)
-              .compareTo(b.lastUpdateChapterId ?? 0),
+          (a, b) => a.updateSortKey.compareTo(b.updateSortKey),
         );
         break;
       default:

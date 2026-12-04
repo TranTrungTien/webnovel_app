@@ -32,6 +32,13 @@ class ComicHomeController extends GetxController
     super.onInit();
   }
 
+  @override
+  void onClose() {
+    streamSubscription?.cancel();
+    tabController.dispose();
+    super.onClose();
+  }
+
   void refreshOrScrollTop() {
     var tabIndex = tabController.index;
     BasePageController? controller;

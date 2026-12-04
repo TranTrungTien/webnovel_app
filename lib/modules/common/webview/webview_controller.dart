@@ -8,19 +8,41 @@ import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class WebViewPageController extends BaseController {
+  static const Set<String> _trustedCookieDomains = {
+    'dmzj.com',
+    'idmzj.com',
+    'muwai.com',
+    'zaimanhua.com',
+  };
+
   final String url;
   WebViewPageController(this.url);
   final WebViewController webViewController = WebViewController();
   var title = "加载中".obs;
+
   @override
   void onInit() {
     initWebView();
     super.onInit();
   }
 
-  void initWebView() async {
-    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+  bool _isTrustedCookieHost(String host) {
+    final normalized = host.toLowerCase();
+    return _trustedCookieDomains.any(
+      (domain) => normalized == domain || normalized.endsWith('.$domain'),
+    );
+  }
 
+  void initWebView() async {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      pageLoadding.value = false;
+      pageError.value = true;
+      errorMsg.value = 'Invalid URL';
+      return;
+    }
+
+    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
     webViewController.setBackgroundColor(
         Get.isDarkMode ? Colors.black : AppColor.backgroundColor);
     webViewController.setNavigationDelegate(
@@ -33,23 +55,23 @@ class WebViewPageController extends BaseController {
           title.value = (await webViewController.getTitle()) ?? "";
         },
         onNavigationRequest: (NavigationRequest request) {
-          var uri = Uri.parse(request.url);
+          var nextUri = Uri.tryParse(request.url);
           Log.d(request.url);
-          if (uri.scheme == "https" || uri.scheme == "http") {
+          if (nextUri != null &&
+              (nextUri.scheme == "https" || nextUri.scheme == "http")) {
             return NavigationDecision.navigate;
           }
-
           return NavigationDecision.prevent;
         },
       ),
     );
-    webViewController.loadRequest(Uri.parse(url), headers: {
-      "Cookie": UserService.instance.userProfile.value?.cookieVal ?? "",
-    });
 
-    /// TODO 无法加载Mixed Content
-    /// 19年的问题了，Flutter还没解决...
-    /// https://github.com/flutter/flutter/issues/43595
+    final cookie = UserService.instance.userProfile.value?.cookieVal ?? "";
+    final headers = <String, String>{};
+    if (cookie.isNotEmpty && _isTrustedCookieHost(uri.host)) {
+      headers["Cookie"] = cookie;
+    }
+    webViewController.loadRequest(uri, headers: headers);
   }
 
   void refreshWeb() {

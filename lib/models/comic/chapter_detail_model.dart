@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class ComicChapterDetailModel {
   ComicChapterDetailModel({
@@ -21,33 +16,24 @@ class ComicChapterDetailModel {
   });
 
   factory ComicChapterDetailModel.fromJson(Map<String, dynamic> json) {
-    final List<String>? pageUrl = json['page_url'] is List ? <String>[] : null;
-    if (pageUrl != null) {
-      for (final dynamic item in json['page_url']!) {
-        if (item != null) {
-          pageUrl.add(asT<String>(item)!);
-        }
-      }
-    }
+    final pageUrl = asJsonList(json['page_url'])
+        .where((e) => e != null)
+        .map((e) => e.toString())
+        .toList();
+    final pageUrlHd = asJsonList(json['page_url_hd'])
+        .where((e) => e != null)
+        .map((e) => e.toString())
+        .toList();
 
-    final List<String>? pageUrlHd =
-        json['page_url_hd'] is List ? <String>[] : null;
-    if (pageUrlHd != null) {
-      for (final dynamic item in json['page_url_hd']!) {
-        if (item != null) {
-          pageUrlHd.add(asT<String>(item)!);
-        }
-      }
-    }
     return ComicChapterDetailModel(
-      chapterId: asT<int>(json['chapter_id'])!,
-      comicId: asT<int>(json['comic_id'])!,
-      title: asT<String>(json['title'])!,
-      chapterOrder: asT<int>(json['chapter_order'])!,
-      direction: asT<int>(json['direction'])!,
-      pageUrl: pageUrl!,
-      picnum: asT<int>(json['picnum'])!,
-      pageUrlHd: pageUrlHd!,
+      chapterId: asInt(json['chapter_id']),
+      comicId: asInt(json['comic_id']),
+      title: asString(json['title']),
+      chapterOrder: asInt(json['chapter_order']),
+      direction: asInt(json['direction']),
+      pageUrl: pageUrl,
+      picnum: asInt(json['picnum']),
+      pageUrlHd: pageUrlHd,
       canRead: asT<bool?>(json['canRead']),
     );
   }
@@ -60,11 +46,8 @@ class ComicChapterDetailModel {
   List<String> pageUrl;
   int picnum;
   List<String> pageUrlHd;
-
-  /// 没有阅读权限时为 false，且 page_url 为空
   bool? canRead;
 
-  /// 没有拿到任何图片（通常就是 canRead=false）
   bool get isLocked => pageUrl.isEmpty && pageUrlHd.isEmpty;
 
   @override

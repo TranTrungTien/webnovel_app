@@ -24,11 +24,14 @@ class NovelDownloader {
   final NovelRequest request = NovelRequest();
   DownloadStatus get status => info.value.status;
   CancelToken? cancelToken;
-  Dio dio = Dio(BaseOptions(
+  final Dio dio = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 20),
+    receiveTimeout: const Duration(seconds: 60),
     headers: {
       'Referer': "http://www.zaimanhua.com/",
     },
   ));
+
   void start() {
     _startDownload();
   }
@@ -42,11 +45,13 @@ class NovelDownloader {
     updateStatus(DownloadStatus.pause);
   }
 
-  void cancel() async {
-    var result = await DialogUtils.showAlertDialog("确定要取消此任务吗?".ui,
-        title: "取消任务".ui);
-    if (!result) {
-      return;
+  Future<void> cancel({bool confirm = true}) async {
+    if (confirm) {
+      var result =
+          await DialogUtils.showAlertDialog("确定要取消此任务吗?".ui, title: "取消任务".ui);
+      if (!result) {
+        return;
+      }
     }
     cancelToken?.cancel();
     cancelToken = null;
@@ -66,18 +71,21 @@ class NovelDownloader {
   void _startDownload() async {
     updateStatus(DownloadStatus.downloading);
     retryTime = 0;
-    await _downloadContent();
-    int i = 0;
-    for (var url in info.value.imageUrls) {
-      try {
-        if (status != DownloadStatus.downloading) {
-          break;
-        }
+    try {
+      await _downloadContent();
+    } catch (_) {
+      // Status and logging are already handled in _downloadContent.
+      return;
+    }
 
+    for (var i = 0; i < info.value.imageUrls.length; i++) {
+      if (status != DownloadStatus.downloading) {
+        break;
+      }
+      try {
         retryTime = 0;
-        await _downloadImage(url, i);
-        i++;
-      } catch (e) {
+        await _downloadImage(info.value.imageUrls[i], i);
+      } catch (_) {
         break;
       }
     }
@@ -98,7 +106,6 @@ class NovelDownloader {
       var fileName = await _saveContent(content);
       var subStr =
           content.substring(0, content.length < 200 ? content.length : 200);
-      //检查是否是插画
       if (subStr.contains(RegExp('<img.*?>'))) {
         List<String> imgs = [];
         for (var item in RegExp(r'<img.*?src=[' '""](.*?)[' '""].*?>')
@@ -142,7 +149,6 @@ class NovelDownloader {
 
   Future _downloadImage(String url, int index) async {
     try {
-      //检查本地是否有缓存，有缓存直接复制本地的
       Uint8List bytes;
       var localFile = await getCachedImageFile(url);
       if (localFile != null) {
@@ -162,7 +168,9 @@ class NovelDownloader {
       var baseName = Uri.parse(url).path;
       var fileName = await _saveImage(bytes, index, p.extension(baseName));
       info.update((val) {
-        val!.imageFiles.add(fileName);
+        if (!val!.imageFiles.contains(fileName)) {
+          val.imageFiles.add(fileName);
+        }
       });
       await _saveInfo();
     } catch (e) {
@@ -198,7 +206,8 @@ class NovelDownloader {
   Future<String> _saveImage(
       Uint8List bytes, int index, String extension) async {
     var dir = info.value.savePath;
-    var fileName = "${(index + 1).toString().padLeft(3, "0")}$extension";
+    var ext = extension.isEmpty ? ".jpg" : extension;
+    var fileName = "${(index + 1).toString().padLeft(3, "0")}$ext";
     var file = File(p.join(dir, fileName));
     if (!await file.exists()) {
       file = await file.create(recursive: true);
@@ -226,8 +235,14 @@ class NovelDownloader {
   Future _delete() async {
     try {
       var dir = Directory(info.value.savePath);
-      await dir.delete(recursive: true);
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+      }
+    } catch (e) {
+      Log.logPrint(e);
     } finally {
+      dio.close(force: true);
+      NovelDownloadService.instance.downloadIds.remove(info.value.taskId);
       await NovelDownloadService.instance.box.delete(info.value.taskId);
       updateStatus(DownloadStatus.cancel);
     }

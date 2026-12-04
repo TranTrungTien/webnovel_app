@@ -20,6 +20,12 @@ class AddCommentController extends BaseController {
   final CommentRequest request = CommentRequest();
   final TextEditingController textEditingController = TextEditingController();
 
+  @override
+  void onClose() {
+    textEditingController.dispose();
+    super.onClose();
+  }
+
   void submit() async {
     if (textEditingController.text.isEmpty) {
       SmartDialog.showToast("内容不能为空".ui);

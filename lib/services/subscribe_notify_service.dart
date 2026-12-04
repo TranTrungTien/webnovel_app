@@ -9,10 +9,6 @@ import 'package:zai_x/requests/common/api.dart';
 import 'package:zai_x/services/notification_service.dart';
 
 /// 訂閱更新提醒。
-///
-/// 主進程與 Workmanager 背景 isolate 共用同一套檢查邏輯，因此完全不碰 GetX，
-/// 也不直接讀寫主進程的 Hive box（多 isolate 同時開同一個 box 並不安全），
-/// 改用應用私有目錄下的一份小 JSON 當作交換狀態。
 class SubscribeNotifyService {
   SubscribeNotifyService._();
 
@@ -51,7 +47,6 @@ class SubscribeNotifyService {
     }
   }
 
-  /// 主進程把目前的開關與登入狀態同步給背景任務
   static Future<void> syncState({
     required bool enabled,
     required String token,
@@ -62,10 +57,6 @@ class SubscribeNotifyService {
     await writeState(state);
   }
 
-  /// 執行一次檢查
-  ///
-  /// * [force] 為 true 時忽略開關（供設定頁的「立即檢查」使用）
-  /// * 回傳這次偵測到的更新項目
   static Future<List<SubscribeUpdateItem>> check({bool force = false}) async {
     var state = await readState();
     if (!force && state['enabled'] != true) {
@@ -81,7 +72,6 @@ class SubscribeNotifyService {
       return const [];
     }
 
-    // 只提醒「上次看到之後才更新」的項目，避免每次都重複通知同一話
     var seen = Map<String, dynamic>.from(
       (state['seen'] as Map?) ?? <String, dynamic>{},
     );
@@ -100,7 +90,6 @@ class SubscribeNotifyService {
     return fresh;
   }
 
-  /// 檢查並在有更新時發出通知
   static Future<List<SubscribeUpdateItem>> checkAndNotify(
       {bool force = false}) async {
     var fresh = await check(force: force);
@@ -119,13 +108,12 @@ class SubscribeNotifyService {
     return fresh;
   }
 
-  /// 讀取未讀的漫畫訂閱
   static Future<List<SubscribeUpdateItem>> _fetchUnread(String token) async {
+    final dio = Dio(BaseOptions(
+      connectTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 20),
+    ));
     try {
-      var dio = Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 20),
-        receiveTimeout: const Duration(seconds: 20),
-      ));
       var result = await dio.get(
         '${Api.BASE_URL}/comic/sub/list',
         queryParameters: {
@@ -165,6 +153,8 @@ class SubscribeNotifyService {
     } catch (e) {
       Log.logPrint(e);
       return const [];
+    } finally {
+      dio.close();
     }
   }
 }
@@ -182,4 +172,3 @@ class SubscribeUpdateItem {
     required this.chapterName,
   });
 }
-

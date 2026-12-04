@@ -31,9 +31,8 @@ class UserProfileModel {
     // 1) {"personalInfo": {...}}
     // 2) {...} (already personal info object)
     final dynamic personalInfoRaw = json['personalInfo'];
-    final Map<String, dynamic> info = personalInfoRaw is Map<String, dynamic>
-        ? personalInfoRaw
-        : json;
+    final Map<String, dynamic> info =
+        personalInfoRaw is Map<String, dynamic> ? personalInfoRaw : json;
 
     final bool isMember = asT<bool>(info['isMember']) ?? false;
     final String? memberExpireTime = asT<String?>(info['memberExpireTime']);

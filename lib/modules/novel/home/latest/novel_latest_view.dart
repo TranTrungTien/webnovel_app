@@ -66,7 +66,8 @@ class NovelLatestView extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     [
-                      if (item.authors != null && item.authors!.trim().isNotEmpty)
+                      if (item.authors != null &&
+                          item.authors!.trim().isNotEmpty)
                         item.authors!.trim(),
                       if ((item.types ?? '').trim().isNotEmpty)
                         item.types!.trim(),

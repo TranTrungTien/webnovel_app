@@ -3,6 +3,7 @@ import 'package:zai_x/app/platform_info.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:zai_x/app/app_color.dart';
 import 'package:zai_x/app/app_constant.dart';
@@ -349,20 +350,71 @@ class NovelReaderPage extends GetView<NovelReaderController> {
             },
             child: SingleChildScrollView(
               controller: controller.scrollController,
-              child: Text(
-                controller.content.value,
-                textAlign: TextAlign.start,
-                style: TextStyle(
+              child: Obx(() {
+                final textColor = AppColor
+                    .novelThemes[controller.settings.novelReaderTheme.value]!
+                    .last;
+                final textStyle = TextStyle(
                   fontFamily: controller.settings.novelReaderFontFamily,
                   fontWeight: FontWeight.w500,
                   fontSize:
                       controller.settings.novelReaderFontSize.value.toDouble(),
                   height: controller.settings.novelReaderLineSpacing.value,
-                  color: AppColor
-                      .novelThemes[controller.settings.novelReaderTheme.value]!
-                      .last,
-                ),
-              ),
+                  color: textColor,
+                );
+                if (controller.paragraphs.isEmpty) {
+                  return Text(
+                    controller.content.value,
+                    textAlign: TextAlign.start,
+                    style: textStyle,
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final para in controller.paragraphs)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onLongPress: () => _showParagraphFeedbackSheet(para),
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: Text(
+                            para.isHumanLocked
+                                ? "　　${para.textVi} ✓"
+                                : "　　${para.textVi}",
+                            textAlign: TextAlign.start,
+                            style: textStyle,
+                          ),
+                        ),
+                      ),
+                    if (controller.isStreaming.value)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: textColor.withValues(alpha: 0.7),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              "AI đang dịch tiếp...",
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: textColor.withValues(alpha: 0.7),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                );
+              }),
             ),
           ),
         ),
@@ -481,13 +533,8 @@ class NovelReaderPage extends GetView<NovelReaderController> {
     if (controller.direction.value == ReaderDirection.kUpToDown) {
       return Obx(
         () {
-          var value = controller.progress.value;
+          var value = controller.progress.value.clamp(0.0, 1.0);
           var max = 1.0;
-          if (value > max) {
-            return const SizedBox(
-              height: 48,
-            );
-          }
           return SizedBox(
             height: 48,
             child: Row(
@@ -668,5 +715,125 @@ class NovelReaderPage extends GetView<NovelReaderController> {
         ],
       ),
     );
+  }
+
+  void _showParagraphFeedbackSheet(NovelParagraphItem para) {
+    final textController = TextEditingController(text: para.textVi);
+    String selectedIssue = 'WRONG_PRONOUN';
+    bool submitting = false;
+
+    const issues = <MapEntry<String, String>>[
+      MapEntry('WRONG_PRONOUN', 'Sai xưng hô'),
+      MapEntry('UNNATURAL', 'Dịch cứng'),
+      MapEntry('WRONG_TERM', 'Sai thuật ngữ'),
+      MapEntry('GOOD_EXAMPLE', 'Dịch hay'),
+    ];
+
+    Get.bottomSheet(
+      StatefulBuilder(
+        builder: (context, setModalState) {
+          return SafeArea(
+            child: Container(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            "Hiệu đính đoạn #${para.seqIndex}",
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        if (para.isHumanLocked)
+                          const Chip(
+                            label:
+                                Text("Đã khóa", style: TextStyle(fontSize: 11)),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: issues.map((entry) {
+                        final selected = selectedIssue == entry.key;
+                        return ChoiceChip(
+                          label: Text(entry.value),
+                          selected: selected,
+                          onSelected: (_) {
+                            setModalState(() => selectedIssue = entry.key);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: textController,
+                      maxLines: 5,
+                      minLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: "Bản dịch chuẩn (tùy chọn sửa trực tiếp)",
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: submitting
+                            ? null
+                            : () async {
+                                setModalState(() => submitting = true);
+                                try {
+                                  final edited = textController.text.trim();
+                                  final isChanged = edited.isNotEmpty &&
+                                      edited != para.textVi;
+                                  await controller.submitParagraphFeedback(
+                                    seqIndex: para.seqIndex,
+                                    rating:
+                                        selectedIssue == 'GOOD_EXAMPLE' ? 5 : 2,
+                                    issueType: selectedIssue,
+                                    correctedVi: isChanged ? edited : null,
+                                  );
+                                  Get.back();
+                                  SmartDialog.showToast(
+                                    isChanged
+                                        ? "Đã khóa bản sửa & dạy lại AI"
+                                        : "Đã gửi phản hồi cho AI",
+                                  );
+                                } catch (e) {
+                                  setModalState(() => submitting = false);
+                                  SmartDialog.showToast(
+                                      "Gửi phản hồi thất bại: $e");
+                                }
+                              },
+                        child: Text(
+                            submitting ? "Đang gửi..." : "Lưu & dạy lại AI"),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      isScrollControlled: true,
+    ).whenComplete(() => textController.dispose());
   }
 }

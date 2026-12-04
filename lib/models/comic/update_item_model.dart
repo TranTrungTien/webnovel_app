@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class ComicUpdateItemModel {
   ComicUpdateItemModel({
@@ -23,16 +18,17 @@ class ComicUpdateItemModel {
 
   factory ComicUpdateItemModel.fromJson(Map<String, dynamic> json) =>
       ComicUpdateItemModel(
-        comicId: asT<int>(json['comic_id'])!,
-        title: asT<String>(json['title'])!,
-        islong: asT<int?>(json['islong']),
-        authors: asT<String?>(json['authors']),
-        types: asT<String?>(json['types']),
-        cover: asT<String?>(json['cover']),
-        status: asT<String?>(json['status']),
-        lastUpdateChapterName: asT<String?>(json['last_update_chapter_name']),
-        lastUpdateChapterId: asT<int?>(json['last_update_chapter_id']),
-        lastUpdatetime: asT<int?>(json['last_updatetime']),
+        comicId: asInt(json['comic_id']),
+        title: asString(json['title']),
+        islong: asNullableInt(json['islong']),
+        authors: asNullableString(json['authors']),
+        types: asNullableString(json['types']),
+        cover: asNullableString(json['cover']),
+        status: asNullableString(json['status']),
+        lastUpdateChapterName:
+            asNullableString(json['last_update_chapter_name']),
+        lastUpdateChapterId: asNullableInt(json['last_update_chapter_id']),
+        lastUpdatetime: asNullableInt(json['last_updatetime']),
       );
 
   int comicId;
@@ -47,9 +43,7 @@ class ComicUpdateItemModel {
   int? lastUpdatetime;
 
   @override
-  String toString() {
-    return jsonEncode(this);
-  }
+  String toString() => jsonEncode(this);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'comic_id': comicId,

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:zai_x/app/app_error.dart';
+import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/models/news/news_banner_model.dart';
 import 'package:zai_x/models/news/news_list_item_model.dart';
 import 'package:zai_x/models/news/news_stat_model.dart';
@@ -9,6 +11,14 @@ import 'package:zai_x/requests/common/http_client.dart';
 import 'package:zai_x/services/user_service.dart';
 
 class NewsRequest {
+  int _requireUid() {
+    final uid = int.tryParse(UserService.instance.userId);
+    if (uid == null) {
+      throw AppError("请先登录".ui);
+    }
+    return uid;
+  }
+
   /// 新闻分类
   Future<List<NewsTagModel>> category() async {
     var list = <NewsTagModel>[];
@@ -32,8 +42,6 @@ class NewsRequest {
   }
 
   /// 读取新闻列表
-  /// - [id] 新闻分类ID
-  /// - [page] 页数，从1开始
   Future<List<NewsListItemModel>> getNewsList(int id, int page) async {
     var result = await HttpClient.instance.getJson(
       '/news/list/$id/${id == 0 ? 2 : 3}/$page',
@@ -48,7 +56,6 @@ class NewsRequest {
   }
 
   /// 新闻数据
-  /// - [newsId] 新闻ID
   Future<NewsStatModel> stat(int newsId) async {
     var result = await HttpClient.instance.getJson(
       '/v3/article/total/$newsId.json',
@@ -59,7 +66,6 @@ class NewsRequest {
   }
 
   /// 新闻点赞
-  /// - [newsId] 新闻ID
   Future<bool> like(int newsId) async {
     await HttpClient.instance.getJson(
       '/article/mood/$newsId',
@@ -70,10 +76,9 @@ class NewsRequest {
   }
 
   /// 新闻检查收藏
-  /// - [newsId] 新闻ID
   Future<bool> checkCollect(int newsId) async {
-    var uid = UserService.instance.userId;
-    var par = {"uid": int.parse(uid), "sub_id": newsId};
+    final uid = _requireUid();
+    var par = {"uid": uid, "sub_id": newsId};
     var parJson = jsonEncode(par);
     var sign = Api.sign(parJson, 'app_news_sub');
 
@@ -86,14 +91,14 @@ class NewsRequest {
       },
     );
 
-    return json.decode(result)["result"] == 809;
+    final decoded = result is String ? json.decode(result) : result;
+    return decoded is Map && decoded["result"] == 809;
   }
 
   /// 新闻收藏
-  /// - [newsId] 新闻ID
   Future<bool> collect(int newsId) async {
-    var uid = UserService.instance.userId;
-    var par = {"uid": int.parse(uid), "sub_id": newsId};
+    final uid = _requireUid();
+    var par = {"uid": uid, "sub_id": newsId};
     var parJson = jsonEncode(par);
     var sign = Api.sign(parJson, 'app_news_sub');
 
@@ -106,14 +111,14 @@ class NewsRequest {
       },
     );
 
-    return json.decode(result)["result"] == 1000;
+    final decoded = result is String ? json.decode(result) : result;
+    return decoded is Map && decoded["result"] == 1000;
   }
 
   /// 移除收藏
-  /// - [newsId] 新闻ID
   Future<bool> delCollect(int newsId) async {
-    var uid = UserService.instance.userId;
-    var par = {"uid": int.parse(uid), "sub_id": newsId};
+    final uid = _requireUid();
+    var par = {"uid": uid, "sub_id": newsId};
     var parJson = jsonEncode(par);
     var sign = Api.sign(parJson, 'app_news_sub');
 
@@ -126,6 +131,7 @@ class NewsRequest {
       },
     );
 
-    return json.decode(result)["result"] == 1000;
+    final decoded = result is String ? json.decode(result) : result;
+    return decoded is Map && decoded["result"] == 1000;
   }
 }

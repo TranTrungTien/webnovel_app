@@ -1,3 +1,5 @@
+import 'package:zai_x/services/local_storage_service.dart';
+import 'package:dio/dio.dart';
 import 'dart:async';
 import 'package:universal_io/io.dart';
 import 'package:zai_x/app/platform_info.dart';
@@ -6,10 +8,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:zai_x/app/app_color.dart';
 import 'package:zai_x/app/app_constant.dart';
-import 'package:zai_x/app/dialog_utils.dart';
-import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/models/db/download_status.dart';
 import 'package:zai_x/models/db/novel_download_info.dart';
 import 'package:zai_x/services/app_settings_service.dart';
@@ -22,15 +21,13 @@ import 'package:zai_x/modules/novel/reader/novel_content_formatter.dart';
 import 'package:zai_x/requests/novel_request.dart';
 import 'package:zai_x/services/db_service.dart';
 import 'package:zai_x/services/novel_download_service.dart';
-import 'package:zai_x/services/novel_font_service.dart';
 import 'package:zai_x/services/reader_volume_key_service.dart';
 import 'package:zai_x/services/reading_stats_service.dart';
 import 'package:zai_x/services/user_service.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'widgets/novel_reader_sheets.dart';
 import 'package:html_unescape/html_unescape.dart';
-import 'package:remixicon/remixicon.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 // ignore: depend_on_referenced_packages
 import 'package:path/path.dart' as p;
@@ -101,6 +98,14 @@ class NovelReaderController extends BaseController {
   /// 文本内容
   var content = "".obs;
 
+  /// 结构化段落列表（支持 SSE 实时流式展示与长按校对）
+  final RxList<NovelParagraphItem> paragraphs = <NovelParagraphItem>[].obs;
+
+  /// 是否正在接收 AI 实时翻译流
+  final RxBool isStreaming = false.obs;
+
+  CancelToken? _streamCancelToken;
+
   /// 是否是图片
   var isPicture = false.obs;
 
@@ -115,6 +120,9 @@ class NovelReaderController extends BaseController {
 
   var contentLength = 0;
   int _restoreIndex = 0;
+
+  /// Prevents stale async chapter loads from overwriting a newer chapter.
+  int _loadGeneration = 0;
 
   /// 是否显示控制器
   var showControls = false.obs;
@@ -213,6 +221,8 @@ class NovelReaderController extends BaseController {
 
   @override
   void onClose() {
+    _loadGeneration++;
+    _streamCancelToken?.cancel('reader_closed');
     WakelockPlus.disable().catchError((e) => Log.logPrint(e));
     settings.restoreSystemBrightness();
     scrollController.removeListener(listenVertical);
@@ -222,6 +232,9 @@ class NovelReaderController extends BaseController {
     exitFull();
     uploadHistory();
     _saveReadingTime();
+    focusNode.dispose();
+    pageController.dispose();
+    scrollController.dispose();
     super.onClose();
   }
 
@@ -244,28 +257,67 @@ class NovelReaderController extends BaseController {
     UserService.instance.claimTasksSoon();
   }
 
-  /// 加载内容
+  /// 加载内容（离线 -> 短期缓存 -> SSE 实时流式翻译 -> 兜底纯文本接口）
   Future loadContent() async {
+    final generation = ++_loadGeneration;
+    _streamCancelToken?.cancel('chapter_switched');
+    final cancelToken = CancelToken();
+    _streamCancelToken = cancelToken;
+
     try {
       pageLoadding.value = true;
       pageError.value = false;
+      isStreaming.value = false;
       content.value = "";
+      paragraphs.clear();
       currentIndex.value = 0;
       isLocal = false;
-      chapter = chapters[chapterIndex.value];
+      final targetChapter = chapters[chapterIndex.value];
+      chapter = targetChapter;
       _restoreIndex = _historyIndexForCurrentChapter();
 
-      //查询本地是否存在
-      var localInfo = NovelDownloadService.instance.box
-          .get("${novelId}_${chapter.volumeId}_${chapter.chapterId}");
+      // 1. 查询离线下载
+      var localInfo = NovelDownloadService.instance.box.get(
+          "${novelId}_${targetChapter.volumeId}_${targetChapter.chapterId}");
       if (localInfo != null && localInfo.status == DownloadStatus.complete) {
-        return await loadFromLocal(localInfo);
+        return await loadFromLocal(localInfo, generation: generation);
       }
 
-      var text = await request.novelContent(
-        volumeId: chapter.volumeId,
-        chapterId: chapter.chapterId,
+      // 2. 查询本地短期缓存
+      final cachedText = await LocalStorageService.instance.getNovelContent(
+        volumeId: targetChapter.volumeId,
+        chapterId: targetChapter.chapterId,
       );
+      if (isClosed || generation != _loadGeneration) return;
+
+      String text;
+      if (cachedText != null && cachedText.trim().isNotEmpty) {
+        text = cachedText;
+        _syncParagraphsFromPlainText(text);
+      } else {
+        // 3. 尝试 SSE 实时流式翻译（约 1.5s 出首段）
+        final streamedText = await _tryStreamChapterContent(
+          targetChapter: targetChapter,
+          generation: generation,
+          cancelToken: cancelToken,
+        );
+        if (isClosed || generation != _loadGeneration) return;
+        if (streamedText != null) {
+          contentLength = streamedText.length;
+          uploadHistory();
+          restoreHistoryPosition();
+          return;
+        }
+
+        // 4. 兜底回退到纯文本接口
+        text = await request.novelContent(
+          volumeId: targetChapter.volumeId,
+          chapterId: targetChapter.chapterId,
+          cancel: cancelToken,
+        );
+        if (isClosed || generation != _loadGeneration) return;
+        _syncParagraphsFromPlainText(text);
+      }
 
       contentLength = text.length;
 
@@ -307,22 +359,25 @@ class NovelReaderController extends BaseController {
       //上传记录
       restoreHistoryPosition();
     } catch (e) {
+      if (isClosed || generation != _loadGeneration) return;
       pageError.value = true;
       errorMsg.value = e.toString();
     } finally {
-      pageLoadding.value = false;
+      if (!isClosed && generation == _loadGeneration) {
+        pageLoadding.value = false;
+      }
     }
-
-    //SmartDialog.dismiss(status: SmartStatus.loading);
   }
 
-  Future loadFromLocal(NovelDownloadInfo local) async {
+  Future loadFromLocal(NovelDownloadInfo local, {int? generation}) async {
+    final activeGeneration = generation ?? ++_loadGeneration;
     try {
       isLocal = true;
       var file = File(p.join(NovelDownloadService.instance.savePath,
           local.taskId, local.fileName));
 
       var text = await file.readAsString();
+      if (isClosed || activeGeneration != _loadGeneration) return;
 
       //检查是否是插画
       if (local.isImage) {
@@ -357,27 +412,22 @@ class NovelReaderController extends BaseController {
       //上传记录
       restoreHistoryPosition();
     } catch (e) {
+      if (isClosed || activeGeneration != _loadGeneration) return;
       pageError.value = true;
       errorMsg.value = e.toString();
     } finally {
-      pageLoadding.value = false;
+      if (!isClosed && activeGeneration == _loadGeneration) {
+        pageLoadding.value = false;
+      }
     }
   }
 
   /// 预加载下一话
-  void preloadContent() async {
-    try {
-      if (chapterIndex.value == chapters.length - 1) {
-        return;
-      }
-      var nextChapter = chapters[chapterIndex.value + 1];
-      await request.novelContent(
-        volumeId: nextChapter.volumeId,
-        chapterId: nextChapter.chapterId,
-      );
-    } catch (e) {
-      Log.logPrint(e);
-    }
+  /// webnovel-server v1.5+ already prefetches +2 upcoming chapters asynchronously
+  /// via its durable MongoDB queue on every chapter read. Avoid firing a duplicate
+  /// blocking HTTP request from the client that consumes the 8 req/min rate limit.
+  void preloadContent() {
+    // No-op: handled server-side by webnovel-server +2 prefetch queue.
   }
 
   /// 上传历史记录
@@ -542,433 +592,17 @@ class NovelReaderController extends BaseController {
   }
 
   /// 显示设置
-  void showSettings() {
-    setShowControls();
+  void showSettings() => NovelReaderSheets.showSettings(this);
 
-    showModalBottomSheet(
-      context: Get.context!,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(12),
-          topRight: Radius.circular(12),
-        ),
-      ),
-      constraints: const BoxConstraints(
-        maxWidth: 500,
-      ),
-      backgroundColor: AppStyle.darkTheme.scaffoldBackgroundColor,
-      builder: (context) => Theme(
-        data: AppStyle.darkTheme,
-        child: Column(
-          children: [
-            ListTile(
-              title: Text("设置".ui),
-              trailing: IconButton(
-                onPressed: Get.back,
-                icon: const Icon(Icons.close),
-              ),
-              contentPadding: AppStyle.edgeInsetsL12,
-            ),
-            Expanded(
-              child: Obx(
-                () => ListView(
-                  padding: AppStyle.edgeInsetsA12,
-                  children: [
-                    if (settings.brightnessSupported) ...[
-                      buildBGItem(
-                        child: ListTile(
-                          title: Row(
-                            children: [
-                              Text("屏幕亮度".ui),
-                              const Spacer(),
-                              IconButton(
-                                tooltip: "跟随系统".ui,
-                                onPressed:
-                                    settings.resetReaderBrightnessSetting,
-                                icon: const Icon(Remix.refresh_line, size: 18),
-                              ),
-                            ],
-                          ),
-                          subtitle: Slider(
-                            value: settings.readerBrightness.value < 0
-                                ? 0.5
-                                : settings.readerBrightness.value,
-                            min: 0.05,
-                            max: 1.0,
-                            onChanged: (e) {
-                              settings.setReaderBrightness(e);
-                            },
-                          ),
-                        ),
-                      ),
-                      AppStyle.vGap12,
-                    ],
-                    buildBGItem(
-                      child: ListTile(
-                        title: Text("阅读方向".ui),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            buildSelectedButton(
-                              onTap: () {
-                                setDirection(ReaderDirection.kLeftToRight);
-                              },
-                              selected: settings.novelReaderDirection.value ==
-                                  ReaderDirection.kLeftToRight,
-                              child: const Icon(Remix.arrow_right_line),
-                            ),
-                            AppStyle.hGap8,
-                            buildSelectedButton(
-                              onTap: () {
-                                setDirection(ReaderDirection.kRightToLeft);
-                              },
-                              selected: settings.novelReaderDirection.value ==
-                                  ReaderDirection.kRightToLeft,
-                              child: const Icon(Remix.arrow_left_line),
-                            ),
-                            AppStyle.hGap8,
-                            buildSelectedButton(
-                              onTap: () {
-                                setDirection(ReaderDirection.kUpToDown);
-                              },
-                              selected: settings.novelReaderDirection.value ==
-                                  ReaderDirection.kUpToDown,
-                              child: const Icon(Remix.arrow_down_line),
-                            )
-                          ],
-                        ),
-                      ),
-                    ),
-                    AppStyle.vGap12,
-                    buildBGItem(
-                      child: ListTile(
-                        title: Text("阅读主题".ui),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: AppColor.novelThemes.keys
-                              .map(
-                                (e) => GestureDetector(
-                                  onTap: () {
-                                    settings.setNovelReaderTheme(e);
-                                  },
-                                  child: Container(
-                                    margin: AppStyle.edgeInsetsL8,
-                                    height: 36,
-                                    width: 36,
-                                    decoration: BoxDecoration(
-                                      color: AppColor.novelThemes[e]!.first,
-                                      borderRadius: AppStyle.radius24,
-                                    ),
-                                    child: Visibility(
-                                      visible: AppColor.novelThemes.keys
-                                              .toList()
-                                              .indexOf(e) ==
-                                          settings.novelReaderTheme.value,
-                                      child: Icon(
-                                        Icons.check,
-                                        color: AppColor.novelThemes[e]!.last,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      ),
-                    ),
-                    AppStyle.vGap12,
-                    buildBGItem(
-                      child: SwitchListTile(
-                        value: settings.novelReaderLeftHandMode.value,
-                        onChanged: (e) {
-                          settings.setNovelReaderLeftHandMode(e);
-                        },
-                        title: Text("操作反转".ui),
-                        subtitle: Text("点击左侧下一页，右侧上一页".ui),
-                      ),
-                    ),
-                    AppStyle.vGap12,
-                    buildBGItem(
-                      child: SwitchListTile(
-                        value: settings.novelReaderShowStatus.value,
-                        onChanged: (e) {
-                          settings.setNovelReaderShowStatus(e);
-                        },
-                        title: Text("显示状态信息".ui),
-                      ),
-                    ),
-                    AppStyle.vGap12,
-                    buildBGItem(
-                      child: SwitchListTile(
-                        value: settings.novelReaderPageAnimation.value,
-                        onChanged: (e) {
-                          settings.setNovelReaderPageAnimation(e);
-                        },
-                        title: Text("翻页动画".ui),
-                      ),
-                    ),
-                    AppStyle.vGap12,
-                    buildBGItem(
-                      child: ListTile(
-                        title: Text("字体大小".ui),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () {
-                                settings.setNovelReaderFontSize(
-                                  settings.novelReaderFontSize.value + 1,
-                                );
-                              },
-                              child: const Icon(
-                                Icons.add,
-                                color: Colors.grey,
-                              ),
-                            ),
-                            AppStyle.hGap12,
-                            Text("${settings.novelReaderFontSize.value}"),
-                            AppStyle.hGap12,
-                            OutlinedButton(
-                              onPressed: () {
-                                settings.setNovelReaderFontSize(
-                                  settings.novelReaderFontSize.value - 1,
-                                );
-                              },
-                              child: const Icon(
-                                Icons.remove,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    AppStyle.vGap12,
-                    buildBGItem(
-                      child: ListTile(
-                        title: Text("字体".ui),
-                        subtitle: Text(settings.novelReaderFontName),
-                        onTap: showFontDialog,
-                        trailing: const Icon(
-                          Icons.chevron_right,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ),
-                    AppStyle.vGap12,
-                    buildBGItem(
-                      child: ListTile(
-                        title: Text("行距".ui),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () {
-                                settings.setNovelReaderLineSpacing(
-                                  settings.novelReaderLineSpacing.value + 0.1,
-                                );
-                              },
-                              child: const Icon(
-                                Icons.add,
-                                color: Colors.grey,
-                              ),
-                            ),
-                            AppStyle.hGap12,
-                            Text((settings.novelReaderLineSpacing.value)
-                                .toStringAsFixed(1)),
-                            AppStyle.hGap12,
-                            OutlinedButton(
-                              onPressed: () {
-                                settings.setNovelReaderLineSpacing(
-                                  settings.novelReaderLineSpacing.value - 0.1,
-                                );
-                              },
-                              child: const Icon(
-                                Icons.remove,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 设置阅读方向
   void setDirection(int value) {
     settings.setNovelReaderDirection(value);
     direction.value = value;
   }
 
-  void showFontDialog() {
-    Get.dialog(
-      Obx(
-        () => SimpleDialog(
-          title: Text("选择字体".ui),
-          children: [
-            RadioListTile<String>(
-              title: Text("系统默认".ui),
-              value: '',
-              groupValue: settings.novelReaderFontPath.value,
-              onChanged: (value) async {
-                Get.back();
-                await settings.setNovelReaderFontPath(value ?? '');
-              },
-            ),
-            ...settings.novelReaderFontPaths.map(
-              (path) => RadioListTile<String>(
-                title: Text(NovelFontService.instance.getFontName(path)),
-                controlAffinity: ListTileControlAffinity.leading,
-                secondary: IconButton(
-                  tooltip: "删除字体".ui,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => deleteFont(path),
-                ),
-                value: path,
-                groupValue: settings.novelReaderFontPath.value,
-                onChanged: (value) async {
-                  Get.back();
-                  await settings.setNovelReaderFontPath(value ?? '');
-                },
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.add),
-              title: Text("导入字体".ui),
-              onTap: () async {
-                Get.back();
-                try {
-                  final path =
-                      await NovelFontService.instance.pickAndInstallFont(
-                    existingFontPaths: settings.novelReaderFontPaths,
-                  );
-                  if (path != null) {
-                    await settings.addNovelReaderFontPath(path);
-                  }
-                } catch (e) {
-                  SmartDialog.showToast(e.toString());
-                }
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> deleteFont(String path) async {
-    final fontName = NovelFontService.instance.getFontName(path);
-    final result = await DialogUtils.showAlertDialog(
-      "删除后需要重新导入才能再次使用。".ui,
-      title: "删除字体「$fontName」？".ui,
-      confirm: "删除".ui,
-    );
-    if (!result) {
-      return;
-    }
-    try {
-      await settings.deleteNovelReaderFontPath(path);
-      SmartDialog.showToast("删除成功".ui);
-    } catch (e) {
-      SmartDialog.showToast(e.toString());
-    }
-  }
-
-  Widget buildBGItem({required Widget child}) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: AppStyle.radius8,
-        color: AppStyle.darkTheme.cardColor,
-      ),
-      child: child,
-    );
-  }
-
-  Widget buildSelectedButton(
-      {required Widget child, bool selected = false, Function()? onTap}) {
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: selected ? Colors.blue : Colors.grey,
-        side: BorderSide(
-          color: selected ? Colors.blue : Colors.grey,
-        ),
-      ),
-      onPressed: onTap,
-      child: child,
-    );
-  }
+  void showFontDialog() => NovelReaderSheets.showFontDialog(this);
 
   /// 显示目录
-  void showMenu() {
-    setShowControls();
-    showModalBottomSheet(
-      context: Get.context!,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(12),
-          topRight: Radius.circular(12),
-        ),
-      ),
-      constraints: const BoxConstraints(
-        maxWidth: 500,
-      ),
-      backgroundColor: AppStyle.darkTheme.scaffoldBackgroundColor,
-      builder: (context) => Theme(
-        data: AppStyle.darkTheme,
-        child: Column(
-          children: [
-            ListTile(
-              title: Text("目录(${chapters.length})".ui),
-              trailing: IconButton(
-                onPressed: Get.back,
-                icon: const Icon(Icons.close),
-              ),
-              contentPadding: AppStyle.edgeInsetsL12,
-            ),
-            Divider(
-              height: 1.0,
-              color: Colors.grey.withValues(alpha: .2),
-            ),
-            Expanded(
-              child: ScrollablePositionedList.separated(
-                initialScrollIndex: chapterIndex.value,
-                itemCount: chapters.length,
-                separatorBuilder: (_, i) => Divider(
-                  indent: 12,
-                  endIndent: 12,
-                  height: 1.0,
-                  color: Colors.grey.withValues(alpha: .2),
-                ),
-                itemBuilder: (_, i) {
-                  var item = chapters[i];
-                  return ListTile(
-                    selected: i == chapterIndex.value,
-                    title: Text(item.chapterName.i18n),
-                    subtitle: Text(item.volumeName.i18n),
-                    onTap: () {
-                      uploadHistory();
-                      chapterIndex.value = i;
-                      loadContent();
-                      Get.back();
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-      routeSettings: const RouteSettings(name: "/modalBottomSheet"),
-    );
-  }
+  void showMenu() => NovelReaderSheets.showMenu(this);
 
   /// 设置显示/隐藏控制按钮
   void setShowControls() {
@@ -980,6 +614,7 @@ class NovelReaderController extends BaseController {
       }
     }
     Future.delayed(const Duration(milliseconds: 100), () {
+      if (isClosed) return;
       showControls.value = !showControls.value;
     });
   }
@@ -1054,6 +689,7 @@ class NovelReaderController extends BaseController {
   }
 
   void _tryRestoreByRatio(double ratio, {required int retry}) {
+    if (isClosed) return;
     if (direction.value == ReaderDirection.kUpToDown) {
       if (!scrollController.hasClients) {
         if (retry < 10) {
@@ -1166,4 +802,139 @@ class NovelReaderController extends BaseController {
       nextPage();
     }
   }
+
+  void _syncParagraphsFromPlainText(String rawText) {
+    final cleaned = rawText
+        .replaceAll('\r\n', '\n')
+        .split(RegExp(r'\n\s*\n'))
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    paragraphs.assignAll([
+      for (var i = 0; i < cleaned.length; i++)
+        NovelParagraphItem(seqIndex: i + 1, textVi: cleaned[i]),
+    ]);
+  }
+
+  String _composeParagraphsForDisplay() {
+    final sorted = [...paragraphs]
+      ..sort((a, b) => a.seqIndex.compareTo(b.seqIndex));
+    return sorted.map((p) => "　　${p.textVi}").join("\n\n");
+  }
+
+  /// Connects to `GET /app/v1/novel/stream/chapter` and streams paragraphs in real time.
+  /// Returns full text on success, or `null` if SSE fails before any paragraph arrives.
+  Future<String?> _tryStreamChapterContent({
+    required NovelDetailChapter targetChapter,
+    required int generation,
+    required CancelToken cancelToken,
+  }) async {
+    final bySeq = <int, NovelParagraphItem>{};
+    bool receivedAnyParagraph = false;
+
+    try {
+      isStreaming.value = true;
+      await for (final ev in request.streamNovelChapter(
+        volumeId: targetChapter.volumeId,
+        chapterId: targetChapter.chapterId,
+        cancel: cancelToken,
+      )) {
+        if (isClosed || generation != _loadGeneration) return null;
+
+        if (ev.type == 'paragraph_translated' &&
+            ev.seqIndex != null &&
+            ev.textVi != null &&
+            ev.textVi!.trim().isNotEmpty) {
+          bySeq[ev.seqIndex!] = NovelParagraphItem(
+            seqIndex: ev.seqIndex!,
+            textVi: ev.textVi!.trim(),
+            isHumanLocked: ev.isHumanLocked,
+          );
+          final ordered = bySeq.values.toList()
+            ..sort((a, b) => a.seqIndex.compareTo(b.seqIndex));
+          paragraphs.assignAll(ordered);
+          isPicture.value = false;
+          content.value = _composeParagraphsForDisplay();
+
+          if (!receivedAnyParagraph) {
+            receivedAnyParagraph = true;
+            pageLoadding.value = false;
+          }
+        } else if (ev.type == 'done') {
+          break;
+        } else if (ev.type == 'error') {
+          if (!receivedAnyParagraph) return null;
+          SmartDialog.showToast(ev.message ?? "Dịch chương gặp gián đoạn");
+          break;
+        }
+      }
+
+      if (!receivedAnyParagraph) return null;
+      final plainText = paragraphs.map((p) => p.textVi).join('\n\n');
+      await LocalStorageService.instance.saveNovelContent(
+        volumeId: targetChapter.volumeId,
+        chapterId: targetChapter.chapterId,
+        content: plainText,
+      );
+      return plainText;
+    } catch (e) {
+      if (cancelToken.isCancelled) rethrow;
+      Log.logPrint("[NovelSSE] Fallback to plain-text due to: $e");
+      return receivedAnyParagraph
+          ? paragraphs.map((p) => p.textVi).join('\n\n')
+          : null;
+    } finally {
+      if (!isClosed && generation == _loadGeneration) {
+        isStreaming.value = false;
+      }
+    }
+  }
+
+  /// Submits human-in-the-loop correction/feedback for a paragraph and updates UI immediately.
+  Future<void> submitParagraphFeedback({
+    required int seqIndex,
+    required int rating,
+    required String issueType,
+    String? correctedVi,
+  }) async {
+    await request.submitParagraphFeedback(
+      volumeId: chapter.volumeId,
+      chapterId: chapter.chapterId,
+      seqIndex: seqIndex,
+      rating: rating,
+      issueType: issueType,
+      correctedVi: correctedVi,
+    );
+
+    final trimmed = correctedVi?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      final idx = paragraphs.indexWhere((p) => p.seqIndex == seqIndex);
+      if (idx != -1) {
+        paragraphs[idx] = NovelParagraphItem(
+          seqIndex: seqIndex,
+          textVi: trimmed,
+          isHumanLocked: true,
+        );
+        paragraphs.refresh();
+        content.value = _composeParagraphsForDisplay();
+        await LocalStorageService.instance.saveNovelContent(
+          volumeId: chapter.volumeId,
+          chapterId: chapter.chapterId,
+          content: paragraphs.map((p) => p.textVi).join('\n\n'),
+        );
+      }
+    }
+  }
+}
+
+class NovelParagraphItem {
+  final int seqIndex;
+  final String textVi;
+  final bool isHumanLocked;
+
+  const NovelParagraphItem({
+    required this.seqIndex,
+    required this.textVi,
+    this.isHumanLocked = false,
+  });
 }

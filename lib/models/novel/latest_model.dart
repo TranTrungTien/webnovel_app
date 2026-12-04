@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class NovelLatestModel {
   NovelLatestModel({
@@ -23,16 +18,16 @@ class NovelLatestModel {
 
   factory NovelLatestModel.fromJson(Map<String, dynamic> json) =>
       NovelLatestModel(
-        id: asT<int>(json['id'])!,
-        title: asT<String>(json['title'])!,
-        authors: asT<String?>(json['authors']),
-        cover: asT<String?>(json['cover']),
-        hotHits: asT<int?>(json['hot_hits']),
-        lastName: asT<String?>(json['last_name']),
-        status: asT<String?>(json['status']),
-        types: asT<String?>(json['types']),
-        synopsis: asT<String?>(json['synopsis']),
-        subNums: asT<int?>(json['sub_nums']),
+        id: asInt(json['id']),
+        title: asString(json['title']),
+        authors: asNullableString(json['authors']),
+        cover: asNullableString(json['cover']),
+        hotHits: asNullableInt(json['hot_hits']),
+        lastName: asNullableString(json['last_name']),
+        status: asNullableString(json['status']),
+        types: asNullableString(json['types']),
+        synopsis: asNullableString(json['synopsis']),
+        subNums: asNullableInt(json['sub_nums']),
       );
 
   int id;
@@ -60,6 +55,7 @@ class NovelLatestModel {
         'last_name': lastName,
         'status': status,
         'types': types,
+        'synopsis': synopsis,
         'sub_nums': subNums,
       };
 }

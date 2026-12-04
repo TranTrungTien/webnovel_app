@@ -1,8 +1,7 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
-import 'package:zai_x/app/app_color.dart';
 import 'package:zai_x/app/app_style.dart';
-import 'package:zai_x/app/utils.dart';
+import 'package:zai_x/models/novel/detail_model.dart';
 import 'package:zai_x/modules/novel/detail/novel_detail_controller.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
@@ -166,14 +165,19 @@ class NovelDetailPage extends StatelessWidget {
   }
 
   Widget _buildHeader() {
+    const hiddenMetadataKeys = {'word_count', 'chapter_count'};
+    final metadata = controller.detail.value.metadata
+        .where((field) => !hiddenMetadataKeys.contains(field.key))
+        .toList();
+    final compactMetadata =
+        metadata.where((field) => field.type != 'long_text');
+    final descriptions = metadata.where((field) => field.type == 'long_text');
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        //信息
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             NetImage(
               controller.detail.value.cover,
@@ -191,89 +195,13 @@ class NovelDetailPage extends StatelessWidget {
                     controller.detail.value.name.i18n,
                     style: Get.textTheme.titleMedium,
                   ),
-                  AppStyle.vGap8,
-                  _buildInfoItems(
-                    iconData: Remix.user_smile_line,
-                    children: controller.detail.value.authors
-                        .split("/")
-                        .map(
-                          (e) => GestureDetector(
-                            onTap: () => controller.toAuthorDetail(e),
-                            child: Text(
-                              e,
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.2,
-                                decoration: TextDecoration.underline,
-                                color: Get.isDarkMode
-                                    ? Colors.white
-                                    : AppColor.black333,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                  if (controller.detail.value.types.isNotEmpty)
-                    _buildInfoItems(
-                      iconData: Remix.hashtag,
-                      children: controller.detail.value.types
-                          .map(
-                            (tag) => Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Theme.of(Get.context!)
-                                    .colorScheme
-                                    .primaryContainer
-                                    .withValues(alpha: 0.45),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                tag,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  _buildInfo(
-                    title:
-                        "字数:${NumberFormat.decimalPattern(AppI18n.locale.toString()).format(controller.detail.value.wordCount)}"
-                            .ui,
-                    iconData: Remix.book_open_line,
-                  ),
-                  _buildInfo(
-                    title:
-                        "章节数:${controller.detail.value.sourceChapterCount}".ui,
-                    iconData: Icons.format_list_numbered,
-                  ),
-                  _buildInfo(
-                    title: controller.detail.value.lastUpdateTime > 0
-                        ? "${Utils.formatTimestampToDate(controller.detail.value.lastUpdateTime)} ${controller.detail.value.status}"
-                        : controller.detail.value.status,
-                    iconData: Icons.schedule,
-                  ),
+                  if (compactMetadata.isNotEmpty) AppStyle.vGap8,
+                  for (final field in compactMetadata)
+                    _buildMetadataField(field),
                 ],
               ),
             ),
           ],
-        ),
-        AppStyle.vGap12,
-        GestureDetector(
-          onTap: () {
-            controller.expandDescription.value =
-                !controller.expandDescription.value;
-          },
-          child: Text(
-            controller.detail.value.introduction.i18n,
-            style: const TextStyle(
-              color: Colors.grey,
-              fontSize: 14,
-            ),
-            maxLines: controller.expandDescription.value ? 999 : 2,
-            overflow: TextOverflow.ellipsis,
-          ),
         ),
         AppStyle.vGap12,
         Obx(
@@ -288,6 +216,10 @@ class NovelDetailPage extends StatelessWidget {
             ),
           ),
         ),
+        for (final field in descriptions) ...[
+          AppStyle.vGap12,
+          _buildDescription(field),
+        ],
         AppStyle.vGap12,
         Divider(
           color: Colors.grey.withValues(alpha: .2),
@@ -295,6 +227,140 @@ class NovelDetailPage extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Widget _buildMetadataTags(NovelMetadataField field) {
+    final rawTags = field.value;
+    if (rawTags is! List) return const SizedBox.shrink();
+    final tags = rawTags
+        .map((tag) => tag.toString().trim())
+        .where((tag) => tag.isNotEmpty)
+        .toSet()
+        .toList();
+    if (tags.isEmpty) return const SizedBox.shrink();
+
+    final theme = Theme.of(Get.context!);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 5,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            '${field.label.ui}:',
+            style: TextStyle(fontSize: 12, color: theme.hintColor),
+          ),
+          for (final tag in tags)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer.withValues(alpha: .5),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(
+                tag.i18n,
+                style: TextStyle(
+                  color: theme.colorScheme.onPrimaryContainer,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetadataField(NovelMetadataField field) {
+    final theme = Theme.of(Get.context!);
+    final label = field.label.ui;
+    if (field.type == 'tags') return _buildMetadataTags(field);
+    final value = _formatMetadataValue(field);
+    if (value.isEmpty) return const SizedBox.shrink();
+    final valueWidget = Text(
+      value.i18n,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(fontSize: 12.5),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$label: ',
+              style: TextStyle(fontSize: 12, color: theme.hintColor)),
+          Expanded(
+            child: field.key == 'author'
+                ? InkWell(
+                    onTap: () => controller.toAuthorDetail(value),
+                    child: valueWidget,
+                  )
+                : valueWidget,
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatMetadataValue(NovelMetadataField field) {
+    final raw = field.value;
+    if (raw == null) return '';
+    if (field.type == 'status') {
+      switch (raw.toString().toLowerCase()) {
+        case 'ongoing':
+          return '连载'.ui;
+        case 'completed':
+          return '已完结'.ui;
+        default:
+          return raw.toString();
+      }
+    }
+    if (field.type == 'date') {
+      final date = raw is num
+          ? DateTime.fromMillisecondsSinceEpoch(raw.toInt() * 1000)
+          : DateTime.tryParse(raw.toString());
+      if (date == null) return '';
+      return DateFormat.yMMMd(AppI18n.locale.toString()).format(date.toLocal());
+    }
+    if (field.type == 'number' && raw is num) {
+      final number =
+          NumberFormat.decimalPattern(AppI18n.locale.toString()).format(raw);
+      return '$number${field.unit == null ? '' : ' ${field.unit!.ui}'}';
+    }
+    if (raw is List) return raw.join(' · ');
+    return raw.toString();
+  }
+
+  Widget _buildDescription(NovelMetadataField field) {
+    return Obx(() {
+      final text = field.value?.toString().trim() ?? '';
+      if (text.isEmpty) return const SizedBox.shrink();
+      final expanded = controller.expandDescription.value;
+      return GestureDetector(
+        onTap: () => controller.expandDescription.value = !expanded,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              field.label.ui,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(Get.context!).hintColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              text.i18n,
+              style: const TextStyle(color: Colors.grey, fontSize: 14),
+              maxLines: expanded ? null : 3,
+              overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildChapter() {
@@ -364,61 +430,6 @@ class NovelDetailPage extends StatelessWidget {
               ),
             )
             .toList(),
-      ),
-    );
-  }
-
-  Widget _buildInfo({
-    required String title,
-    IconData iconData = Icons.tag,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(
-            iconData,
-            color: Colors.grey,
-            size: 16,
-          ),
-          AppStyle.hGap8,
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                color: Get.isDarkMode ? Colors.white : AppColor.black333,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoItems({
-    required List<Widget> children,
-    IconData iconData = Icons.tag,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(
-            iconData,
-            color: Colors.grey,
-            size: 16,
-          ),
-          AppStyle.hGap8,
-          Expanded(
-            child: Wrap(
-              spacing: 8,
-              children: children,
-            ),
-          ),
-        ],
       ),
     );
   }

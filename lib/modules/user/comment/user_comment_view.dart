@@ -119,7 +119,7 @@ class UserCommentView extends StatelessWidget {
                                 ),
                                 AppStyle.hGap4,
                                 Text(
-                                  "${item.likeAmount}",
+                                  "${item.replyAmount}",
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey,

@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class ComicCategoryComicModel {
   ComicCategoryComicModel({
@@ -27,34 +22,31 @@ class ComicCategoryComicModel {
   });
 
   factory ComicCategoryComicModel.fromJson(Map<String, dynamic> json) {
-    final List<AuthorTagList>? authorTagList =
-        json['authorTagList'] is List ? <AuthorTagList>[] : null;
-    if (authorTagList != null) {
-      for (final dynamic item in json['authorTagList']!) {
-        if (item != null) {
-          authorTagList
-              .add(AuthorTagList.fromJson(asT<Map<String, dynamic>>(item)!));
-        }
-      }
-    }
+    final List<AuthorTag>? authorTagList = json['authorTagList'] is List
+        ? asJsonList(json['authorTagList'])
+            .whereType<Map>()
+            .map((item) => AuthorTag.fromJson(asJsonMap(item)))
+            .toList()
+        : null;
+
     return ComicCategoryComicModel(
-      id: asT<int>(json['id'])!,
-      name: asT<String>(json['name'])!,
-      authors: asT<String?>(json['authors']),
-      types: asT<String?>(json['types']),
-      status: asT<String?>(json['status']),
-      lastUpdateChapterName: asT<String?>(json['last_update_chapter_name']),
-      lastUpdateChapterId: asT<int?>(json['last_update_chapter_id']),
-      lastUpdatetime: asT<int?>(json['last_updatetime']),
-      cover: asT<String?>(json['cover']),
-      comicPy: asT<String?>(json['comic_py']),
+      id: asInt(json['id']),
+      name: asString(json['name']),
+      authors: asNullableString(json['authors']),
+      types: asNullableString(json['types']),
+      status: asNullableString(json['status']),
+      lastUpdateChapterName: asNullableString(json['last_update_chapter_name']),
+      lastUpdateChapterId: asNullableInt(json['last_update_chapter_id']),
+      lastUpdatetime: asNullableInt(json['last_updatetime']),
+      cover: asNullableString(json['cover']),
+      comicPy: asNullableString(json['comic_py']),
       isFee: asT<bool?>(json['isFee']),
-      hotNum: asT<int?>(json['hotNum']),
-      authorTag: json['authorTag'] == null
-          ? null
-          : AuthorTag.fromJson(asT<Map<String, dynamic>>(json['authorTag'])!),
+      hotNum: asNullableInt(json['hotNum']),
+      authorTag: json['authorTag'] is Map
+          ? AuthorTag.fromJson(asJsonMap(json['authorTag']))
+          : null,
       authorTagList: authorTagList,
-      copyright: asT<int?>(json['copyright']),
+      copyright: asNullableInt(json['copyright']),
     );
   }
 
@@ -71,7 +63,7 @@ class ComicCategoryComicModel {
   bool? isFee;
   int? hotNum;
   AuthorTag? authorTag;
-  List<AuthorTagList>? authorTagList;
+  List<AuthorTag>? authorTagList;
   int? copyright;
 
   @override
@@ -106,9 +98,9 @@ class AuthorTag {
   });
 
   factory AuthorTag.fromJson(Map<String, dynamic> json) => AuthorTag(
-        id: asT<int?>(json['id']),
-        tagName: asT<String?>(json['tagName']),
-        tagPy: asT<String?>(json['tagPy']),
+        id: asNullableInt(json['id']),
+        tagName: asNullableString(json['tagName']),
+        tagPy: asNullableString(json['tagPy']),
       );
 
   int? id;
@@ -127,31 +119,5 @@ class AuthorTag {
       };
 }
 
-class AuthorTagList {
-  AuthorTagList({
-    this.id,
-    this.tagName,
-    this.tagPy,
-  });
-
-  factory AuthorTagList.fromJson(Map<String, dynamic> json) => AuthorTagList(
-        id: asT<int?>(json['id']),
-        tagName: asT<String?>(json['tagName']),
-        tagPy: asT<String?>(json['tagPy']),
-      );
-
-  int? id;
-  String? tagName;
-  String? tagPy;
-
-  @override
-  String toString() {
-    return jsonEncode(this);
-  }
-
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'tagName': tagName,
-        'tagPy': tagPy,
-      };
-}
+/// Backward-compatible alias for deduplicated AuthorTag class.
+typedef AuthorTagList = AuthorTag;

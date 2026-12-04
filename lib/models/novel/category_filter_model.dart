@@ -1,13 +1,7 @@
 import 'dart:convert';
 
 import 'package:get/get.dart';
-
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class NovelCategoryFilterModel {
   NovelCategoryFilterModel({
@@ -16,25 +10,20 @@ class NovelCategoryFilterModel {
   });
 
   factory NovelCategoryFilterModel.fromJson(Map<String, dynamic> json) {
-    final List<NovelCategoryFilterItemModel>? items =
-        json['items'] is List ? <NovelCategoryFilterItemModel>[] : null;
-    if (items != null) {
-      for (final dynamic item in json['items']!) {
-        if (item != null) {
-          items.add(NovelCategoryFilterItemModel.fromJson(
-              asT<Map<String, dynamic>>(item)!));
-        }
-      }
-    }
+    final items = asJsonList(json['items'])
+        .whereType<Map>()
+        .map((item) => NovelCategoryFilterItemModel.fromJson(asJsonMap(item)))
+        .toList();
     return NovelCategoryFilterModel(
-      title: asT<String>(json['title'])!,
-      items: items!,
+      title: asString(json['title']),
+      items: items,
     );
   }
 
   String title;
   List<NovelCategoryFilterItemModel> items;
   var selectId = 0.obs;
+
   @override
   String toString() {
     return jsonEncode(this);
@@ -54,8 +43,8 @@ class NovelCategoryFilterItemModel {
 
   factory NovelCategoryFilterItemModel.fromJson(Map<String, dynamic> json) =>
       NovelCategoryFilterItemModel(
-        tagId: asT<int>(json['tagId'])!,
-        tagName: asT<String>(json['title'])!,
+        tagId: asInt(json['tagId'] ?? json['tag_id']),
+        tagName: asString(json['title'] ?? json['tag_name']),
       );
 
   int tagId;
@@ -67,7 +56,7 @@ class NovelCategoryFilterItemModel {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'tag_id': tagId,
-        'tag_name': tagName,
+        'tagId': tagId,
+        'title': tagName,
       };
 }

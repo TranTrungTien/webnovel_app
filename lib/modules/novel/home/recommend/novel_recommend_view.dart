@@ -23,27 +23,132 @@ class NovelRecommendView extends StatelessWidget {
     return KeepAliveWrapper(
       child: PageListView(
         pageController: controller,
-        padding: AppStyle.edgeInsetsH12,
+        padding: AppStyle.edgeInsetsH12.copyWith(top: 10, bottom: 16),
         firstRefresh: true,
         loadMore: false,
         showPageLoadding: true,
         itemBuilder: (context, i) {
           var item = controller.list[i];
+
+          // Tier 1: Hero Banner + Tier 2: Quick Action Pills
           if (item.categoryId == 57) {
-            return buildBanner(item);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                buildBanner(item),
+                const SizedBox(height: 12),
+                buildQuickPills(context),
+                const SizedBox(height: 6),
+              ],
+            );
           }
 
-          Widget? action;
-          if (item.categoryId == 58) {
-            action = buildShowMore(onTap: controller.toLatest);
+          // Tier 4: Ranked Horizontal Cards (#1 #2 #3) for Top Clicks
+          if (item.categoryId == 60) {
+            return buildCard(
+              context,
+              title: item.title.toString(),
+              action: buildShowMore(onTap: controller.toRank),
+              child: buildRankedListView(context, item.data),
+            );
           }
+
+          // Tier 5: 2-Column Compact Feature Cards for Completed Novels
+          if (item.categoryId == 61) {
+            return buildCard(
+              context,
+              title: item.title.toString(),
+              action: buildShowMore(onTap: controller.toLatest),
+              child: buildTwoColumnNovelGrid(context, item.data),
+            );
+          }
+
+          // Tier 3 (Default): 3-Column Vertical Cover Grid for New Picks / Updates
           return buildCard(
             context,
-            child: buildTreeColumnGridView(item.data),
             title: item.title.toString(),
-            action: action,
+            action: buildShowMore(onTap: controller.toLatest),
+            child: buildThreeColumnGridView(item.data),
           );
         },
+      ),
+    );
+  }
+
+  Widget buildQuickPills(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bg = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : theme.colorScheme.primary.withValues(alpha: 0.08);
+    final fg = isDark ? Colors.white : theme.colorScheme.primary;
+
+    final pills = <({IconData icon, String label, VoidCallback onTap})>[
+      (
+        icon: Icons.auto_awesome_rounded,
+        label: "Huyền huyễn",
+        onTap: () => controller.toSearch(keyword: "Huyền huyễn"),
+      ),
+      (
+        icon: Icons.local_fire_department_rounded,
+        label: "Tiên hiệp",
+        onTap: () => controller.toSearch(keyword: "Tiên hiệp"),
+      ),
+      (
+        icon: Icons.location_city_rounded,
+        label: "Đô thị",
+        onTap: () => controller.toSearch(keyword: "Đô thị"),
+      ),
+      (
+        icon: Icons.rocket_launch_rounded,
+        label: "Khoa huyễn",
+        onTap: () => controller.toSearch(keyword: "Khoa huyễn"),
+      ),
+      (
+        icon: Icons.theater_comedy_rounded,
+        label: "Đồng nhân",
+        onTap: () => controller.toSearch(keyword: "Đồng nhân"),
+      ),
+    ];
+
+    return SizedBox(
+      height: 36,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: pills.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, idx) {
+            final p = pills[idx];
+            return Material(
+              color: bg,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: p.onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(p.icon, size: 16, color: fg),
+                      const SizedBox(width: 6),
+                      Text(
+                        p.label,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: fg,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -56,31 +161,30 @@ class NovelRecommendView extends StatelessWidget {
   }) {
     return Padding(
       padding: AppStyle.edgeInsetsB8,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: AppStyle.radius8,
-        ),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Text(
-                    title.i18n,
-                    style: const TextStyle(
-                        fontSize: 16, height: 1.0, fontWeight: FontWeight.bold),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  title.i18n,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    height: 1.0,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(
-                  height: 48,
-                  child: action,
-                ),
-              ],
-            ),
-            child,
-          ],
-        ),
+              ),
+              SizedBox(
+                height: 44,
+                child: action,
+              ),
+            ],
+          ),
+          child,
+        ],
       ),
     );
   }
@@ -92,9 +196,9 @@ class NovelRecommendView extends StatelessWidget {
         children: [
           Text(
             "查看更多".ui,
-            style: TextStyle(fontSize: 14, color: Colors.grey),
+            style: const TextStyle(fontSize: 13, color: Colors.grey),
           ),
-          Icon(Icons.chevron_right, size: 18, color: Colors.grey),
+          const Icon(Icons.chevron_right, size: 18, color: Colors.grey),
         ],
       ),
     );
@@ -113,7 +217,8 @@ class NovelRecommendView extends StatelessWidget {
         ));
   }
 
-  Widget buildTreeColumnGridView(List<NovelRecommendItemModel> items) {
+  /// Tier 3: Classic 3-column vertical cover grid
+  Widget buildThreeColumnGridView(List<NovelRecommendItemModel> items) {
     return LayoutBuilder(builder: (context, box) {
       var count =
           ComicRecommendView.gridCount(box.maxWidth, 160, 3, items.length);
@@ -148,25 +253,252 @@ class NovelRecommendView extends StatelessWidget {
                 Text(
                   item.title.i18n,
                   maxLines: 2,
-                  style: const TextStyle(height: 1.2),
+                  style: const TextStyle(
+                    height: 1.2,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
+                const SizedBox(height: 2),
                 Text(
                   (item.subTitle ?? item.status ?? '').i18n,
                   maxLines: 1,
                   style: const TextStyle(
                     height: 1.2,
-                    fontSize: 12,
+                    fontSize: 11.5,
                     color: Colors.grey,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                AppStyle.vGap8,
+                AppStyle.vGap4,
               ],
             ),
           );
         },
       );
     });
+  }
+
+  /// Tier 4: Ranked horizontal list with #1/#2/#3 badges
+  Widget buildRankedListView(
+    BuildContext context,
+    List<NovelRecommendItemModel> items,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardBg = isDark
+        ? Colors.white.withValues(alpha: 0.04)
+        : Colors.black.withValues(alpha: 0.025);
+    final displayItems = items.take(5).toList();
+
+    return Column(
+      children: [
+        for (var i = 0; i < displayItems.length; i++)
+          Padding(
+            padding:
+                EdgeInsets.only(bottom: i == displayItems.length - 1 ? 4 : 10),
+            child: Material(
+              color: cardBg,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => controller.openDetail(displayItems[i]),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Row(
+                    children: [
+                      Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: SizedBox(
+                              width: 58,
+                              height: 78,
+                              child: NetImage(
+                                displayItems[i].cover,
+                                width: 120,
+                                height: 160,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _rankBadgeColor(i),
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(6),
+                                  bottomRight: Radius.circular(6),
+                                ),
+                              ),
+                              child: Text(
+                                "#${i + 1}",
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              displayItems[i].title.i18n,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                                height: 1.25,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              (displayItems[i].subTitle ?? '').i18n,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            if ((displayItems[i].status ?? '').isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  displayItems[i].status!.i18n,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Colors.grey,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Tier 5: 2-column compact horizontal cards for Completed Novels
+  Widget buildTwoColumnNovelGrid(
+    BuildContext context,
+    List<NovelRecommendItemModel> items,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardBg = isDark
+        ? Colors.white.withValues(alpha: 0.04)
+        : Colors.black.withValues(alpha: 0.025);
+
+    return LayoutBuilder(builder: (context, box) {
+      final count =
+          ComicRecommendView.gridCount(box.maxWidth, 240, 2, items.length);
+      return MasonryGridView.count(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        crossAxisCount: count,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        itemCount: items.length,
+        itemBuilder: (_, i) {
+          final item = items[i];
+          return Material(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => controller.openDetail(item),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: SizedBox(
+                        width: 48,
+                        height: 64,
+                        child: NetImage(item.cover, width: 100, height: 134),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title.i18n,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            (item.subTitle ?? item.status ?? '').i18n,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  Color _rankBadgeColor(int index) {
+    if (index == 0) return const Color(0xFFE5A100);
+    if (index == 1) return const Color(0xFF8C97A8);
+    if (index == 2) return const Color(0xFFC2733B);
+    return Colors.black54;
   }
 }

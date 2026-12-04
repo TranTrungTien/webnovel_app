@@ -42,10 +42,11 @@ class ComicRecommendController extends BasePageController<ComicRecommendModel> {
   Future<void> refreshGuoman() async {
     try {
       var index = list.indexWhere((x) => x.categoryId == 52);
+      if (index == -1) return;
       var result =
           await request.refreshRecommend(111, size: 6, page: list[index].page);
 
-      if (index != -1) {
+      if (index < list.length) {
         list[index].data = result;
         list[index].page++;
         list.refresh();
@@ -59,10 +60,10 @@ class ComicRecommendController extends BasePageController<ComicRecommendModel> {
   Future<void> refreshRecommend() async {
     try {
       var index = list.indexWhere((x) => x.categoryId == 47);
-
+      if (index == -1) return;
       var result = await request.refreshRecommend(110, page: list[index].page);
 
-      if (index != -1) {
+      if (index < list.length) {
         list[index].data = result;
         list[index].page++;
         list.refresh();
@@ -79,8 +80,10 @@ class ComicRecommendController extends BasePageController<ComicRecommendModel> {
       var index = list.indexWhere((x) => x.categoryId == 49);
       if (index != -1) {
         list[index] = result;
-      } else {
+      } else if (list.isNotEmpty) {
         list.insert(1, result);
+      } else {
+        list.add(result);
       }
     } catch (e) {
       Log.logPrint(e);
@@ -91,10 +94,11 @@ class ComicRecommendController extends BasePageController<ComicRecommendModel> {
   Future<void> refreshHot() async {
     try {
       var index = list.indexWhere((x) => x.categoryId == 54);
+      if (index == -1) return;
       var result =
           await request.refreshRecommend(112, page: list[index].page, size: 6);
 
-      if (index != -1) {
+      if (index < list.length) {
         list[index].data = result;
         list[index].page++;
         list.refresh();

@@ -75,7 +75,8 @@ class NovelSearchController extends BasePageController<NovelSearchModel> {
   }
 
   Future<void> removeHistory(String text) async {
-    await SearchHistoryService.remove(AppConstant.kTypeNovel, text, ai: _aiMode);
+    await SearchHistoryService.remove(AppConstant.kTypeNovel, text,
+        ai: _aiMode);
     loadHistory();
   }
 
@@ -115,6 +116,7 @@ class NovelSearchController extends BasePageController<NovelSearchModel> {
 
   @override
   void onClose() {
+    searchController.dispose();
     ai.dispose();
     super.onClose();
   }

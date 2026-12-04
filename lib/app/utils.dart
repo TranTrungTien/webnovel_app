@@ -94,25 +94,46 @@ class Utils {
 
   /// 时间戳格式化-毫秒
   static String formatTimestampMS(int ts) {
-    var dt = DateTime.fromMillisecondsSinceEpoch(ts);
+    final dt = DateTime.fromMillisecondsSinceEpoch(ts);
+    final dtNow = DateTime.now();
+    final today = DateTime(dtNow.year, dtNow.month, dtNow.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final targetDay = DateTime(dt.year, dt.month, dt.day);
+    final hhmm =
+        "${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
 
-    var dtNow = DateTime.now();
-    if (dt.year == dtNow.year &&
-        dt.month == dtNow.month &&
-        dt.day == dtNow.day) {
-      return "今天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".ui;
+    if (targetDay == today) {
+      return "今天$hhmm".ui;
     }
-    if (dt.year == dtNow.year &&
-        dt.month == dtNow.month &&
-        dt.day == dtNow.day - 1) {
-      return "昨天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".ui;
+    if (targetDay == yesterday) {
+      return "昨天$hhmm".ui;
     }
-
     if (dt.year == dtNow.year) {
       return dateTimeFormat.format(dt);
     }
-
     return dateTimeFormatWithYear.format(dt);
+  }
+
+  /// Extracts a filesystem-safe filename from a URL or local path (strips query strings & illegal chars).
+  static String safeImageFileName(String urlOrPath) {
+    final uri = Uri.tryParse(urlOrPath);
+    String rawName;
+    if (uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.pathSegments.isNotEmpty) {
+      rawName = uri.pathSegments.last;
+    } else {
+      rawName = p.basename(urlOrPath);
+    }
+    final sanitized =
+        rawName.replaceAll(RegExp(r'[\\/:*?"<>|\r\n\t]'), '_').trim();
+    if (sanitized.isEmpty || sanitized == '.' || sanitized == '..') {
+      return "image_${DateTime.now().millisecondsSinceEpoch}.jpg";
+    }
+    if (!sanitized.contains('.')) {
+      return "$sanitized.jpg";
+    }
+    return sanitized;
   }
 
   /// 检查相册权限
@@ -157,17 +178,18 @@ class Utils {
         SmartDialog.showToast("图片保存失败".ui);
         return;
       }
+      final fileName = safeImageFileName(url);
       if (AppPlatformInfo.isMacOS ||
           AppPlatformInfo.isWindows ||
           AppPlatformInfo.isLinux) {
-        saveImageDetktop(p.basename(url), data);
+        saveImageDetktop(fileName, data);
       } else {
         var cacheDir = await getTemporaryDirectory();
-        var file = File(p.join(cacheDir.path, p.basename(url)));
+        var file = File(p.join(cacheDir.path, fileName));
         await file.writeAsBytes(data);
         final result = await ImageGallerySaverPlus.saveFile(
           file.path,
-          name: p.basename(url),
+          name: fileName,
           isReturnPathOfIOS: true,
         );
         Log.d(result.toString());

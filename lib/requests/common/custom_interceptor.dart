@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:zai_x/app/log.dart';
 
 class CustomInterceptor extends Interceptor {
@@ -8,46 +9,33 @@ class CustomInterceptor extends Interceptor {
     super.onRequest(options, handler);
   }
 
+  int _elapsedMs(RequestOptions options) {
+    final ts = options.extra["ts"];
+    return ts is int ? DateTime.now().millisecondsSinceEpoch - ts : -1;
+  }
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    var time =
-        DateTime.now().millisecondsSinceEpoch - err.requestOptions.extra["ts"];
-    Log.e('''【HTTP请求错误】 耗时:${time}ms
-Request Method：${err.requestOptions.method}
-Response Code：${err.response?.statusCode}
-Request URL：${err.requestOptions.uri}
-Request Query：${err.requestOptions.queryParameters}
-Request Data：${err.requestOptions.data}
-Request Headers：${err.requestOptions.headers}
-Response Headers：${err.response?.headers.map}
-Response Data：${err.response?.data}''', err.stackTrace);
+    if (kDebugMode) {
+      final time = _elapsedMs(err.requestOptions);
+      Log.e(
+        '【HTTP请求错误】 耗时:${time}ms | ${err.requestOptions.method} '
+        '${err.response?.statusCode ?? "-"} ${err.requestOptions.uri}',
+        err.stackTrace,
+      );
+    }
     super.onError(err, handler);
   }
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    var time = DateTime.now().millisecondsSinceEpoch -
-        response.requestOptions.extra["ts"];
-    if (response.requestOptions.uri.toString().contains(".txt")) {
+    if (kDebugMode) {
+      final time = _elapsedMs(response.requestOptions);
       Log.i(
-        '''【HTTP请求响应】 耗时:${time}ms
-Request Method：${response.requestOptions.method}
-Request Code：${response.statusCode}
-Request URL：${response.requestOptions.uri}''',
+        '【HTTP请求响应】 耗时:${time}ms | ${response.requestOptions.method} '
+        '${response.statusCode} ${response.requestOptions.uri}',
       );
-      return super.onResponse(response, handler);
     }
-    Log.i(
-      '''【HTTP请求响应】 耗时:${time}ms
-Request Method：${response.requestOptions.method}
-Request Code：${response.statusCode}
-Request URL：${response.requestOptions.uri}
-Request Query：${response.requestOptions.queryParameters}
-Request Data：${response.requestOptions.data}
-Request Headers：${response.requestOptions.headers}
-Response Headers：${response.headers.map}
-Response Data：${response.data}''',
-    );
     super.onResponse(response, handler);
   }
 }

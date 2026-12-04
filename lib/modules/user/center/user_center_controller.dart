@@ -22,6 +22,12 @@ class UserCenterController extends BasePageController<UserCenterCommentItem> {
     loadInfo();
   }
 
+  @override
+  void onClose() {
+    scrollController.removeListener(_loadMoreWhenNearBottom);
+    super.onClose();
+  }
+
   void _loadMoreWhenNearBottom() {
     if (!scrollController.hasClients) return;
     if (loadding || !canLoadMore.value) return;

@@ -1,7 +1,6 @@
 import 'package:zai_x/models/comic/chapter_detail_model.dart';
 import 'package:zai_x/models/comic/chapter_detail_web_model.dart';
 import 'package:zai_x/models/db/comic_download_info.dart';
-import 'package:zai_x/services/comic_download_service.dart';
 
 // ignore: depend_on_referenced_packages
 import 'package:path/path.dart' as p;
@@ -18,6 +17,7 @@ class ComicChapterDetail {
     required this.commentCount,
     this.isLocal = false,
   });
+
   factory ComicChapterDetail.empty() => ComicChapterDetail(
         chapterId: 0,
         comicId: 0,
@@ -28,6 +28,7 @@ class ComicChapterDetail {
         picnum: 0,
         commentCount: 0,
       );
+
   factory ComicChapterDetail.fromWebApi(ComicChapterDetailWebModel item) =>
       ComicChapterDetail(
         chapterId: item.id,
@@ -50,26 +51,31 @@ class ComicChapterDetail {
         pageUrls: useHD
             ? (item.pageUrlHd.isNotEmpty ? item.pageUrlHd : item.pageUrl)
             : (item.pageUrl.isNotEmpty ? item.pageUrl : item.pageUrlHd),
-        //pageUrls: item.pageUrlHD.isNotEmpty ? item.pageUrlHD : item.pageUrl,
         picnum: item.picnum,
         commentCount: 0,
       );
 
-  factory ComicChapterDetail.fromDownload(ComicDownloadInfo item) =>
-      ComicChapterDetail(
-        chapterId: item.chapterId.toInt(),
-        comicId: item.comicId.toInt(),
-        chapterOrder: item.chapterSort,
-        direction: 1,
-        chapterTitle: item.chapterName,
-        pageUrls: item.files
-            .map((e) =>
-                p.join(ComicDownloadService.instance.savePath, item.taskId, e))
-            .toList(),
-        picnum: item.files.length,
-        commentCount: 0,
-        isLocal: true,
-      );
+  /// Builds chapter detail from a downloaded task without coupling to ComicDownloadService.
+  /// Pass [basePath] if overriding the persisted `item.savePath` (e.g., iOS sandbox move).
+  factory ComicChapterDetail.fromDownload(
+    ComicDownloadInfo item, {
+    String? basePath,
+  }) {
+    final chapterDir = (basePath != null && basePath.isNotEmpty)
+        ? p.join(basePath, item.taskId)
+        : item.savePath;
+    return ComicChapterDetail(
+      chapterId: item.chapterId.toInt(),
+      comicId: item.comicId.toInt(),
+      chapterOrder: item.chapterSort,
+      direction: 1,
+      chapterTitle: item.chapterName,
+      pageUrls: item.files.map((e) => p.join(chapterDir, e)).toList(),
+      picnum: item.files.length,
+      commentCount: 0,
+      isLocal: true,
+    );
+  }
 
   int chapterId;
   int comicId;

@@ -23,14 +23,16 @@ class NovelHorizontalReader extends StatefulWidget {
     super.key,
   });
 
+  static List<List<String>> splitText(ComputeParameter parameter) =>
+      _NovelHorizontalReaderState.splitText(parameter);
+
   @override
   State<NovelHorizontalReader> createState() => _NovelHorizontalReaderState();
 }
 
-class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
-    with WidgetsBindingObserver {
+class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
   List<List<String>> textPages = [];
-  Size _lastSize = const Size(0, 0);
+  Size _viewportSize = Size.zero;
   TextStyle textStyle = const TextStyle();
   double maxWidth = 500;
   double maxHeight = 800;
@@ -39,27 +41,18 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
   EdgeInsets padding = EdgeInsets.zero;
 
   int index = 0;
+  int _layoutGeneration = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _lastSize = Get.size;
-    WidgetsBinding.instance.addObserver(this);
-    resetText();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeMetrics() {
-    if (_lastSize != Get.size) {
-      _lastSize = Get.size;
-      resetText();
+  void _updateViewport(Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+    if ((_viewportSize.width - size.width).abs() < 0.5 &&
+        (_viewportSize.height - size.height).abs() < 0.5) {
+      return;
     }
+    _viewportSize = size;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) resetText();
+    });
   }
 
   void resetText() {
@@ -67,12 +60,12 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
     textStyle = widget.style;
 
     padding = widget.padding ?? EdgeInsets.zero;
-    maxWidth = Get.width - padding.left - padding.right;
-    maxHeight = Get.height -
-        //AppStyle.statusBarHeight -
-        //AppStyle.bottomBarHeight -
-        padding.top -
-        padding.bottom;
+    final viewW = _viewportSize.width > 0 ? _viewportSize.width : Get.width;
+    final viewH = _viewportSize.height > 0 ? _viewportSize.height : Get.height;
+    maxWidth =
+        (viewW - padding.left - padding.right).clamp(60.0, double.infinity);
+    maxHeight =
+        (viewH - padding.top - padding.bottom).clamp(60.0, double.infinity);
     if (text.isEmpty) {
       setState(() {
         textPages = [];
@@ -100,6 +93,7 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
 
   /// 分割文本
   Future initText() async {
+    final generation = ++_layoutGeneration;
     var startTime = DateTime.now().millisecondsSinceEpoch;
     var fontSize = (textStyle.fontSize ?? 16).toDouble();
     var lineHeight = textStyle.height ?? 1.5;
@@ -109,13 +103,14 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
     fontHieght = chineseCharSize.height;
     Size englishCharSize = calcFontSize(
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
-        fontSize: fontSize.toDouble(), lineHeight: lineHeight);
+        fontSize: fontSize.toDouble(),
+        lineHeight: lineHeight);
     Size symbolCharSize = calcFontSize(",",
         fontSize: fontSize.toDouble(), lineHeight: lineHeight);
     Size spaceCharSize = calcFontSize(" ",
         fontSize: fontSize.toDouble(), lineHeight: lineHeight);
     // 计算可渲染的最大行数
-    int maxLine = (maxHeight / chineseCharSize.height).floor();
+    int maxLine = (maxHeight / chineseCharSize.height).floor().clamp(1, 200);
     // 在新线程中进行分页
 
     var pages = await compute(
@@ -132,6 +127,7 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
         spaceWidth: spaceCharSize.width,
       ),
     );
+    if (!mounted || generation != _layoutGeneration) return;
     Log.d("耗时:${DateTime.now().millisecondsSinceEpoch - startTime}ms".ui);
     Log.d("页数:${pages.length}".ui);
     widget.onPageChanged?.call(index, pages.length);
@@ -176,11 +172,17 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
         // Only unusually long unspaced words are split; combining marks stay attached.
         for (final rune in word.runes) {
           final char = String.fromCharCode(rune);
-          if (isCombining(rune) && chars.isNotEmpty && chars.last.type == CharType.word) {
+          if (isCombining(rune) &&
+              chars.isNotEmpty &&
+              chars.last.type == CharType.word) {
             final last = chars.removeLast();
-            chars.add(CharInfo(text: last.text + char, width: last.width, type: CharType.word));
+            chars.add(CharInfo(
+                text: last.text + char,
+                width: last.width,
+                type: CharType.word));
           } else {
-            chars.add(CharInfo(text: char, width: runeWidth(rune), type: CharType.word));
+            chars.add(CharInfo(
+                text: char, width: runeWidth(rune), type: CharType.word));
           }
         }
       }
@@ -203,14 +205,16 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
         ));
       } else if (cjkExp.hasMatch(char)) {
         flushWord();
-        chars.add(CharInfo(text: char, width: parameter.chineseWidth, type: CharType.chinese));
+        chars.add(CharInfo(
+            text: char, width: parameter.chineseWidth, type: CharType.chinese));
       } else if (punctuationExp.hasMatch(char)) {
         if (wordBuffer.isNotEmpty && "，。！？；：,.!?;:)]}」』】”’'\"".contains(char)) {
           wordBuffer.write(char);
           wordWidth += parameter.symbolWidth;
         } else {
           flushWord();
-          chars.add(CharInfo(text: char, width: parameter.symbolWidth, type: CharType.symbol));
+          chars.add(CharInfo(
+              text: char, width: parameter.symbolWidth, type: CharType.symbol));
         }
       } else {
         wordBuffer.write(char);
@@ -287,33 +291,38 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader>
 
   @override
   Widget build(BuildContext context) {
-    return textPages.isEmpty
-        // The reader page owns the network-load state. An empty text means its
-        // full-page loader is active; keeping a second loader here duplicates it.
-        ? widget.text.isEmpty
-            ? const SizedBox.shrink()
-            : AppLoaddingWidget(message: "正在排版章节...".ui)
-        : PageView.builder(
-            controller: widget.controller,
-            reverse: widget.reverse,
-            itemCount: textPages.length,
-            onPageChanged: (e) {
-              index = e;
-              widget.onPageChanged?.call(e, textPages.length);
-            },
-            itemBuilder: (_, i) {
-              return Container(
-                padding: widget.padding ?? EdgeInsets.zero,
-                child: CustomPaint(
-                  painter: NovelTextPainter(
-                    textPages[i],
-                    style: widget.style,
-                    fontHieght: fontHieght,
-                  ),
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _updateViewport(Size(constraints.maxWidth, constraints.maxHeight));
+        return textPages.isEmpty
+            // The reader page owns the network-load state. An empty text means its
+            // full-page loader is active; keeping a second loader here duplicates it.
+            ? widget.text.isEmpty
+                ? const SizedBox.shrink()
+                : AppLoaddingWidget(message: "正在排版章节...".ui)
+            : PageView.builder(
+                controller: widget.controller,
+                reverse: widget.reverse,
+                itemCount: textPages.length,
+                onPageChanged: (e) {
+                  index = e;
+                  widget.onPageChanged?.call(e, textPages.length);
+                },
+                itemBuilder: (_, i) {
+                  return Container(
+                    padding: widget.padding ?? EdgeInsets.zero,
+                    child: CustomPaint(
+                      painter: NovelTextPainter(
+                        textPages[i],
+                        style: widget.style,
+                        fontHieght: fontHieght,
+                      ),
+                    ),
+                  );
+                },
               );
-            },
-          );
+      },
+    );
   }
 }
 

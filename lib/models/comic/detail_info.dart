@@ -1,16 +1,7 @@
-import 'dart:convert';
-
 import 'package:zai_x/models/comic/detail_model.dart';
 import 'package:zai_x/models/comic/detail_v1_model.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
-
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
 
 class ComicDetailInfo {
   ComicDetailInfo({
@@ -89,7 +80,7 @@ class ComicDetailInfo {
         volumes: (data.data.chapters ?? [])
             .map(
               (e) => ComicDetailVolume(
-                title: e.title!,
+                title: e.title ?? "",
                 chapters: RxList<ComicDetailChapterItem>(
                   (e.data ?? [])
                       .map(
@@ -108,6 +99,7 @@ class ComicDetailInfo {
             )
             .toList(),
       );
+
   factory ComicDetailInfo.fromV1(ComicDetailV1Model model,
       {bool isHide = false}) {
     var lastChapterId = 0;
@@ -169,6 +161,7 @@ class ComicDetailInfo {
       isHide: isHide,
       types: model.info.types
           .split("/")
+          .where((e) => e.isNotEmpty)
           .map(
             (e) => ComicDetailTag(
               tagId: 0,
@@ -184,6 +177,7 @@ class ComicDetailInfo {
       ],
       authors: model.info.authors
           .split("/")
+          .where((e) => e.isNotEmpty)
           .map(
             (e) => ComicDetailTag(
               tagId: 0,
@@ -215,17 +209,12 @@ class ComicDetailInfo {
   List<ComicDetailVolume> volumes = [];
 
   bool isVip;
-
-  /// 是否神隐
   bool isHide;
-
-  /// 目前的账号（或未登录）能否阅读；false 时仍可看章节列表与评论
   bool canRead;
 
   @override
-  String toString() {
-    return jsonEncode(this);
-  }
+  String toString() =>
+      'ComicDetailInfo(id: $id, title: $title, volumes: ${volumes.length})';
 }
 
 class ComicDetailTag {

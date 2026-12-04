@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/app_style.dart';
@@ -17,38 +18,132 @@ class NovelDiscoverPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("发现".ui),
-        actions: [
-          IconButton(
-            onPressed: AppNavigator.toNovelSearch,
-            icon: const Icon(Icons.search),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          _buildChannelBar(context),
-          Obx(() => controller.channel.value == 'full'
-              ? const SizedBox.shrink()
-              : _buildSortBar(context)),
-          Expanded(
-            child: PageListView(
-              pageController: controller,
-              firstRefresh: true,
-              showPageLoadding: true,
-              loadingMessage: "加载中...".ui,
-              separatorBuilder: (context, i) => Divider(
-                endIndent: 12,
-                indent: 12,
-                color: Colors.grey.withValues(alpha: .2),
-                height: 1,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark
+          ? SystemUiOverlayStyle.light.copyWith(
+              systemNavigationBarColor: Colors.transparent,
+            )
+          : SystemUiOverlayStyle.dark.copyWith(
+              systemNavigationBarColor: Colors.transparent,
+            ),
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _buildHeader(context, theme, isDark),
+              _buildChannelSegmentedControl(context, theme, isDark),
+              _buildSortAndLayoutBar(context, theme, isDark),
+              Expanded(
+                child: Obx(() {
+                  final gridMode = controller.isGridMode.value;
+                  if (gridMode) {
+                    return PageListView(
+                      pageController: controller,
+                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+                      firstRefresh: true,
+                      showPageLoadding: true,
+                      loadingMessage: "加载中...".ui,
+                      itemBuilder: (context, i) {
+                        if (i.isOdd) return const SizedBox.shrink();
+                        final first = controller.list[i];
+                        final second = i + 1 < controller.list.length
+                            ? controller.list[i + 1]
+                            : null;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _buildGridCard(
+                                    context, theme, isDark, first, i),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: second != null
+                                    ? _buildGridCard(
+                                        context, theme, isDark, second, i + 1)
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  }
+
+                  return PageListView(
+                    pageController: controller,
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+                    firstRefresh: true,
+                    showPageLoadding: true,
+                    loadingMessage: "加载中...".ui,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, i) {
+                      final item = controller.list[i];
+                      return _buildListCard(context, theme, isDark, item, i);
+                    },
+                  );
+                }),
               ),
-              itemBuilder: (context, i) {
-                final item = controller.list[i];
-                return _buildItem(context, item, i);
-              },
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, ThemeData theme, bool isDark) {
+    final pillColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.05);
+    final hintColor = isDark ? Colors.white60 : Colors.black54;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+      child: Row(
+        children: [
+          Text(
+            "发现".ui,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Material(
+              color: pillColor,
+              borderRadius: BorderRadius.circular(20),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: AppNavigator.toNovelSearch,
+                child: SizedBox(
+                  height: 36,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        Icon(Icons.search_rounded, size: 18, color: hintColor),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            "Tìm truyện, dán link 69shuba...",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12.5, color: hintColor),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -56,219 +151,493 @@ class NovelDiscoverPage extends StatelessWidget {
     );
   }
 
-  Widget _buildChannelBar(BuildContext context) {
-    final channels = const [
-      ('male', '男频'),
-      ('female', '女频'),
-      ('full', '完本'),
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: Obx(
-        () => Row(
-          children: channels.map((entry) {
-            final selected = controller.channel.value == entry.$1;
-            return Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: ChoiceChip(
-                  label: Center(
-                    child: Text(
-                      entry.$2.ui,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+  Widget _buildChannelSegmentedControl(
+    BuildContext context,
+    ThemeData theme,
+    bool isDark,
+  ) {
+    final trackColor = isDark
+        ? Colors.white.withValues(alpha: 0.07)
+        : Colors.black.withValues(alpha: 0.045);
+
+    return Obx(() {
+      final channels = controller.channelOptions;
+      if (channels.length < 2) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: trackColor,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: channels.map((option) {
+              final selected = controller.channel.value == option.id;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => controller.selectChannel(option.id),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? theme.colorScheme.primary
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: selected
+                          ? [
+                              BoxShadow(
+                                color: theme.colorScheme.primary
+                                    .withValues(alpha: 0.25),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _channelIcon(option.id),
+                          size: 16,
+                          color: selected
+                              ? theme.colorScheme.onPrimary
+                              : (isDark ? Colors.white70 : Colors.black54),
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            option.label.ui,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight:
+                                  selected ? FontWeight.bold : FontWeight.w500,
+                              color: selected
+                                  ? theme.colorScheme.onPrimary
+                                  : (isDark ? Colors.white70 : Colors.black87),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  selected: selected,
-                  showCheckmark: false,
-                  onSelected: (_) => controller.selectChannel(entry.$1),
                 ),
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
         ),
+      );
+    });
+  }
+
+  IconData _channelIcon(String id) {
+    return switch (id) {
+      'male' => Icons.male_rounded,
+      'female' => Icons.female_rounded,
+      'completed' || 'full' => Icons.verified_rounded,
+      _ => Icons.explore_rounded,
+    };
+  }
+
+  Widget _buildSortAndLayoutBar(
+    BuildContext context,
+    ThemeData theme,
+    bool isDark,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 8, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Obx(() {
+              final sorts = controller.sortOptions;
+              if (sorts.length < 2) return const SizedBox.shrink();
+              return SizedBox(
+                height: 32,
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: sorts.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (_, idx) {
+                      final entry = sorts[idx];
+                      final selected = controller.sort.value == entry.id;
+                      final bg = selected
+                          ? theme.colorScheme.primary.withValues(alpha: 0.14)
+                          : (isDark
+                              ? Colors.white.withValues(alpha: 0.06)
+                              : Colors.black.withValues(alpha: 0.04));
+                      final fg = selected
+                          ? theme.colorScheme.primary
+                          : (isDark ? Colors.white70 : Colors.black87);
+
+                      return Material(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(16),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => controller.selectSort(entry.id),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Center(
+                              child: Text(
+                                entry.label.ui,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: fg,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            }),
+          ),
+          Obx(
+            () => IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: controller.isGridMode.value ? "List view" : "Grid view",
+              onPressed: controller.toggleLayoutMode,
+              icon: Icon(
+                controller.isGridMode.value
+                    ? Icons.view_agenda_outlined
+                    : Icons.grid_view_rounded,
+                size: 20,
+                color: isDark ? Colors.white70 : Colors.black54,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildSortBar(BuildContext context) {
-    final sorts = const [
-      (0, '新书推荐'),
-      (1, '点击排行'),
-      (2, '完本推荐'),
-    ];
-    return SizedBox(
-      height: 40,
-      child: Obx(
-        () => ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          children: sorts.map((entry) {
-            final selected = controller.sort.value == entry.$1;
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilterChip(
-                label: Text(entry.$2.ui, style: const TextStyle(fontSize: 12)),
-                selected: selected,
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                onSelected: (_) => controller.selectSort(entry.$1),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
+  Widget _buildListCard(
+    BuildContext context,
+    ThemeData theme,
+    bool isDark,
+    NovelLatestModel item,
+    int index,
+  ) {
+    final rankColor = _rankColor(index);
+    final cardBg =
+        isDark ? Colors.white.withValues(alpha: 0.05) : theme.cardColor;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.06);
 
-  Widget _buildItem(BuildContext context, NovelLatestModel item, int index) {
-    final rankColor = index == 0
-        ? const Color(0xFFE5A93B)
-        : index == 1
-            ? const Color(0xFF9AA4B2)
-            : index == 2
-                ? const Color(0xFFC47F4B)
-                : null;
-    final metaParts = [
-      if ((item.authors ?? '').trim().isNotEmpty) item.authors!.trim(),
-      if ((item.types ?? '').trim().isNotEmpty) item.types!.trim(),
-    ];
+    final tags = (item.types ?? '')
+        .split('/')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .take(2)
+        .toList();
     final synopsis = (item.synopsis ?? '').trim();
 
-    return InkWell(
-      onTap: () => AppNavigator.toNovelDetail(item.id),
-      child: Padding(
-        padding: AppStyle.edgeInsetsA12,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                NetImage(
-                  item.cover ?? "",
-                  width: 80,
-                  height: 110,
-                  borderRadius: 6,
-                ),
-                if (rankColor != null)
-                  Positioned(
-                    top: 4,
-                    left: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: rankColor,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        '#${index + 1}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+    return Material(
+      color: cardBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor, width: 1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => AppNavigator.toNovelDetail(item.id),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildCoverWithBadges(item, index, rankColor,
+                  width: 76, height: 104),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.title.i18n,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
+                            ),
+                          ),
                         ),
-                      ),
+                        _buildFavoriteButton(item.id, theme),
+                      ],
                     ),
-                  ),
-                if ((item.status ?? '').isNotEmpty)
-                  Positioned(
-                    bottom: 4,
-                    left: 4,
-                    right: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 4, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(4),
+                    if ((item.authors ?? '').trim().isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.person_outline_rounded,
+                            size: 13.5,
+                            color: Colors.grey.shade500,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              item.authors!.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.grey.shade600,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      child: Text(
-                        item.status!.i18n,
-                        maxLines: 1,
+                    ],
+                    if (tags.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: tags
+                            .map(
+                              (tag) => Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  tag.i18n,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ],
+                    if (synopsis.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        synopsis,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
+                        style: TextStyle(
+                          color: theme.textTheme.bodySmall?.color
+                              ?.withValues(alpha: 0.78),
+                          fontSize: 12,
+                          height: 1.35,
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-            AppStyle.hGap12,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title.i18n,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                    ),
-                  ),
-                  if (metaParts.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      metaParts.join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.grey, fontSize: 13),
-                    ),
-                  ],
-                  if (synopsis.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      synopsis,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.color
-                            ?.withValues(alpha: 0.78),
-                        fontSize: 12.5,
-                        height: 1.35,
+                    ] else if ((item.lastName ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.menu_book_rounded,
+                            size: 13,
+                            color: Colors.grey.shade500,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              item.lastName!.i18n,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.grey.shade600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ] else if ((item.lastName ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      item.lastName!.i18n,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            Obx(
-              () => UserService.instance.subscribedNovelIds.contains(item.id)
-                  ? IconButton(
-                      icon: const Icon(Icons.favorite),
-                      onPressed: () => UserService.instance.cancelSubscribe(
-                        [item.id],
-                        AppConstant.kTypeNovel,
-                      ),
-                    )
-                  : IconButton(
-                      icon: const Icon(Icons.favorite_border),
-                      onPressed: () => UserService.instance.addSubscribe(
-                        [item.id],
-                        AppConstant.kTypeNovel,
-                      ),
-                    ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _buildGridCard(
+    BuildContext context,
+    ThemeData theme,
+    bool isDark,
+    NovelLatestModel item,
+    int index,
+  ) {
+    final rankColor = _rankColor(index);
+    final cardBg =
+        isDark ? Colors.white.withValues(alpha: 0.05) : theme.cardColor;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.06);
+
+    return Material(
+      color: cardBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor, width: 1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => AppNavigator.toNovelDetail(item.id),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(
+                aspectRatio: 27 / 36,
+                child: _buildCoverWithBadges(item, index, rankColor),
+              ),
+              AppStyle.vGap8,
+              Text(
+                item.title.i18n,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                (item.authors ?? item.types ?? '').trim(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: Colors.grey),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCoverWithBadges(
+    NovelLatestModel item,
+    int index,
+    Color? rankColor, {
+    double? width,
+    double? height,
+  }) {
+    return Stack(
+      fit: width == null ? StackFit.expand : StackFit.loose,
+      children: [
+        NetImage(
+          item.cover ?? "",
+          width: width ?? 240,
+          height: height ?? 320,
+          borderRadius: 8,
+        ),
+        if (rankColor != null)
+          Positioned(
+            top: 0,
+            left: 0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: rankColor,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(8),
+                  bottomRight: Radius.circular(8),
+                ),
+              ),
+              child: Text(
+                '#${index + 1}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        if ((item.status ?? '').isNotEmpty)
+          Positioned(
+            bottom: 4,
+            left: 4,
+            right: 4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.62),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Text(
+                item.status!.i18n,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildFavoriteButton(int novelId, ThemeData theme) {
+    return Obx(() {
+      final isSub = UserService.instance.subscribedNovelIds.contains(novelId);
+      return InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => isSub
+            ? UserService.instance
+                .cancelSubscribe([novelId], AppConstant.kTypeNovel)
+            : UserService.instance
+                .addSubscribe([novelId], AppConstant.kTypeNovel),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Icon(
+            isSub ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            size: 20,
+            color: isSub ? Colors.redAccent : Colors.grey.shade500,
+          ),
+        ),
+      );
+    });
+  }
+
+  Color? _rankColor(int index) {
+    if (index == 0) return const Color(0xFFE5A93B);
+    if (index == 1) return const Color(0xFF9AA4B2);
+    if (index == 2) return const Color(0xFFC47F4B);
+    return null;
   }
 }

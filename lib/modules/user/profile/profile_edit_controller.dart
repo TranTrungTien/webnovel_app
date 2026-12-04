@@ -115,12 +115,16 @@ class ProfileEditController extends BaseController {
   }
 
   Future<void> editBirthday() async {
-    var now = DateTime.now();
+    final now = DateTime.now();
+    final firstDate = DateTime(1900);
     var current = DateTime.tryParse(birthday.value) ?? DateTime(2000, 1, 1);
+    if (current.isBefore(firstDate) || current.isAfter(now)) {
+      current = DateTime(2000, 1, 1);
+    }
     var picked = await showDatePicker(
       context: Get.context!,
       initialDate: current,
-      firstDate: DateTime(1900),
+      firstDate: firstDate,
       lastDate: now,
     );
     if (picked == null) return;
@@ -162,27 +166,31 @@ class ProfileEditController extends BaseController {
     required String title,
     required String initial,
     required int maxLength,
-  }) {
-    var controller = TextEditingController(text: initial);
-    return Get.dialog<String>(
-      AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          maxLength: maxLength,
-          autofocus: true,
+  }) async {
+    final controller = TextEditingController(text: initial);
+    try {
+      return await Get.dialog<String>(
+        AlertDialog(
+          title: Text(title),
+          content: TextField(
+            controller: controller,
+            maxLength: maxLength,
+            autofocus: true,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              child: Text("取消".ui),
+            ),
+            TextButton(
+              onPressed: () => Get.back(result: controller.text.trim()),
+              child: Text("保存".ui),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text("取消".ui),
-          ),
-          TextButton(
-            onPressed: () => Get.back(result: controller.text.trim()),
-            child: Text("保存".ui),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      controller.dispose();
+    }
   }
 }

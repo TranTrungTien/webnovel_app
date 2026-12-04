@@ -41,6 +41,12 @@ class WebViewPage extends StatelessWidget {
           ),
           Obx(
             () => Offstage(
+              offstage: !controller.pageLoadding.value,
+              child: const AppLoaddingWidget(),
+            ),
+          ),
+          Obx(
+            () => Offstage(
               offstage: !controller.pageError.value,
               child: AppErrorWidget(
                 errorMsg: controller.errorMsg.value,
@@ -50,85 +56,63 @@ class WebViewPage extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: Stack(
-        children: [
-          BottomAppBar(
-            child: SizedBox(
-              height: 56,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: IconButton(
-                      onPressed: () {
-                        controller.webViewController.goBack();
-                      },
-                      icon: const Icon(
-                        Icons.chevron_left,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: IconButton(
-                      onPressed: () {
-                        controller.webViewController.reload();
-                      },
-                      icon: const Icon(
-                        Icons.refresh,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: IconButton(
-                      onPressed: () {
-                        controller.webViewController.goForward();
-                      },
-                      icon: const Icon(
-                        Icons.chevron_right,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: IconButton(
-                      onPressed: () async {
-                        Utils.share(
-                          (await controller.webViewController.currentUrl())
-                              .toString(),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.share,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: IconButton(
-                      onPressed: () async {
-                        var url =
-                            await controller.webViewController.currentUrl();
-                        if (url != null) {
-                          launchUrlString(url,
-                              mode: LaunchMode.externalApplication);
-                        }
-                      },
-                      icon: const Icon(
-                        Icons.open_in_browser,
-                      ),
-                    ),
-                  ),
-                ],
+      bottomNavigationBar: BottomAppBar(
+        child: SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              Expanded(
+                child: IconButton(
+                  onPressed: () {
+                    controller.webViewController.goBack();
+                  },
+                  icon: const Icon(Icons.chevron_left),
+                ),
               ),
-            ),
+              Expanded(
+                child: IconButton(
+                  onPressed: () {
+                    controller.webViewController.reload();
+                  },
+                  icon: const Icon(Icons.refresh),
+                ),
+              ),
+              Expanded(
+                child: IconButton(
+                  onPressed: () {
+                    controller.webViewController.goForward();
+                  },
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ),
+              Expanded(
+                child: IconButton(
+                  onPressed: () async {
+                    final current =
+                        await controller.webViewController.currentUrl();
+                    if (current != null && current.isNotEmpty) {
+                      Utils.share(current);
+                    }
+                  },
+                  icon: const Icon(Icons.share, size: 20),
+                ),
+              ),
+              Expanded(
+                child: IconButton(
+                  onPressed: () async {
+                    var current =
+                        await controller.webViewController.currentUrl();
+                    if (current != null && current.isNotEmpty) {
+                      launchUrlString(current,
+                          mode: LaunchMode.externalApplication);
+                    }
+                  },
+                  icon: const Icon(Icons.open_in_browser),
+                ),
+              ),
+            ],
           ),
-          Positioned.fill(
-            child: Obx(
-              () => Offstage(
-                offstage: !controller.pageLoadding.value,
-                child: const AppLoaddingWidget(),
-              ),
-            ),
-          )
-        ],
+        ),
       ),
     );
   }

@@ -9,7 +9,7 @@ import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
 
 class ComicHomePage extends GetView<ComicHomeController> {
-  ComicHomePage({super.key});
+  const ComicHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +22,8 @@ class ComicHomePage extends GetView<ComicHomeController> {
           Tab(text: "排行".ui),
         ],
         controller: controller.tabController,
-        action: IconButton(
-          onPressed: controller.search,
-          icon: const Icon(
-            Icons.search,
-          ),
-        ),
+        onSearchTap: controller.search,
+        searchPlaceholder: "搜索漫画、作者...".ui,
       ),
       body: TabBarView(
         controller: controller.tabController,

@@ -332,8 +332,7 @@ class _HitomiPageState extends State<HitomiPage> {
                         OutlinedButton.icon(
                           onPressed: chooseTags,
                           icon: const Icon(Icons.label_outline),
-                          label:
-                              Text('${'分类标签'.ui} (${selectedTags.length})'),
+                          label: Text('${'分类标签'.ui} (${selectedTags.length})'),
                         ),
                         TextButton.icon(
                             onPressed: recentFilters,

@@ -36,16 +36,28 @@ class _RefreshUntilWidgetState extends State<RefreshUntilWidget>
   );
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
+        if (_controller.isAnimating) return;
         _controller.repeat();
-        // 确保在网络很好的情况下，动画不会太快结束（至少1秒）
-        await Future.wait([
-          widget.onRefresh(),
-          Future.delayed(const Duration(seconds: 1)),
-        ]);
-        _controller.stop(canceled: false);
+        try {
+          // 确保在网络很好的情况下，动画不会太快结束（至少1秒）
+          await Future.wait([
+            widget.onRefresh(),
+            Future.delayed(const Duration(seconds: 1)),
+          ]);
+        } finally {
+          if (mounted) {
+            _controller.stop(canceled: false);
+          }
+        }
       },
       child: Row(
         children: [

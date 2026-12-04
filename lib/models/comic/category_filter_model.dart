@@ -2,13 +2,7 @@ import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:zai_x/models/comic/comic_tag_table.g.dart';
-
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class ComicCategoryFilterModel {
   ComicCategoryFilterModel({
@@ -18,19 +12,14 @@ class ComicCategoryFilterModel {
   });
 
   factory ComicCategoryFilterModel.fromJson(Map<String, dynamic> json) {
-    final List<ComicCategoryFilterItemModel>? items =
-        json['items'] is List ? <ComicCategoryFilterItemModel>[] : null;
-    if (items != null) {
-      for (final dynamic item in json['items']!) {
-        if (item != null) {
-          items.add(ComicCategoryFilterItemModel.fromJson(
-              asT<Map<String, dynamic>>(item)!));
-        }
-      }
-    }
+    final items = asJsonList(json['items'])
+        .whereType<Map>()
+        .map((item) => ComicCategoryFilterItemModel.fromJson(asJsonMap(item)))
+        .toList();
     return ComicCategoryFilterModel(
-      title: asT<String>(json['title'])!,
-      items: items!,
+      title: asString(json['title']),
+      items: items,
+      dimension: asInt(json['dimension']),
     );
   }
 
@@ -66,8 +55,8 @@ class ComicCategoryFilterItemModel {
 
   factory ComicCategoryFilterItemModel.fromJson(Map<String, dynamic> json) =>
       ComicCategoryFilterItemModel(
-        tagId: asT<int>(json['tagId'])!,
-        tagName: asT<String>(json['title'])!,
+        tagId: asInt(json['tagId'] ?? json['tag_id']),
+        tagName: asString(json['title'] ?? json['tag_name']),
       );
 
   int tagId;
@@ -79,7 +68,7 @@ class ComicCategoryFilterItemModel {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'tag_id': tagId,
-        'tag_name': tagName,
+        'tagId': tagId,
+        'title': tagName,
       };
 }

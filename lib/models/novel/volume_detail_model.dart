@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class NovelVolumeDetailModel {
   NovelVolumeDetailModel({
@@ -16,21 +11,15 @@ class NovelVolumeDetailModel {
   });
 
   factory NovelVolumeDetailModel.fromJson(Map<String, dynamic> json) {
-    final List<NovelVolumeDetailChapterModel>? chapters =
-        json['chapters'] is List ? <NovelVolumeDetailChapterModel>[] : null;
-    if (chapters != null) {
-      for (final dynamic item in json['chapters']!) {
-        if (item != null) {
-          chapters.add(NovelVolumeDetailChapterModel.fromJson(
-              asT<Map<String, dynamic>>(item)!));
-        }
-      }
-    }
+    final chapters = asJsonList(json['chapters'])
+        .whereType<Map>()
+        .map((item) => NovelVolumeDetailChapterModel.fromJson(asJsonMap(item)))
+        .toList();
     return NovelVolumeDetailModel(
-      volumeId: asT<int>(json['volume_id'])!,
-      volumeName: asT<String>(json['volume_name'])!,
-      volumeOrder: asT<int>(json['volume_order'])!,
-      chapters: chapters!,
+      volumeId: asInt(json['volume_id']),
+      volumeName: asString(json['volume_name']),
+      volumeOrder: asInt(json['volume_order']),
+      chapters: chapters,
     );
   }
 
@@ -68,19 +57,19 @@ class NovelChapterPage {
   final bool hasMore;
 
   factory NovelChapterPage.fromJson(Map<String, dynamic> json) {
-    final data = json['data'] as List<dynamic>? ?? const [];
-    final pagination = json['pagination'] as Map<String, dynamic>? ?? const {};
+    final data = asJsonList(json['data']);
+    final pagination = asJsonMap(json['pagination']);
     final volumes = data
-        .whereType<Map<String, dynamic>>()
-        .map(NovelVolumeDetailModel.fromJson)
+        .whereType<Map>()
+        .map((e) => NovelVolumeDetailModel.fromJson(asJsonMap(e)))
         .toList();
     return NovelChapterPage(
       volumes: volumes,
-      page: (pagination['page'] as num?)?.toInt() ?? 1,
-      pageSize: (pagination['page_size'] as num?)?.toInt() ?? 50,
-      total: (pagination['total'] as num?)?.toInt() ??
+      page: asInt(pagination['page'], defaultValue: 1),
+      pageSize: asInt(pagination['page_size'], defaultValue: 50),
+      total: asNullableInt(pagination['total']) ??
           volumes.fold<int>(0, (sum, volume) => sum + volume.chapters.length),
-      hasMore: pagination['has_more'] as bool? ?? false,
+      hasMore: asBool(pagination['has_more']),
     );
   }
 }
@@ -94,9 +83,9 @@ class NovelVolumeDetailChapterModel {
 
   factory NovelVolumeDetailChapterModel.fromJson(Map<String, dynamic> json) =>
       NovelVolumeDetailChapterModel(
-        chapterId: asT<int>(json['chapter_id'])!,
-        chapterName: asT<String>(json['chapter_name'])!,
-        chapterOrder: asT<int>(json['chapter_order'])!,
+        chapterId: asInt(json['chapter_id']),
+        chapterName: asString(json['chapter_name']),
+        chapterOrder: asInt(json['chapter_order']),
       );
 
   int chapterId;

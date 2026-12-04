@@ -11,6 +11,7 @@ class UserLoginController extends GetxController {
   final TextEditingController passwordController = TextEditingController();
   final UserRequest userRequest = UserRequest();
   var loadding = false.obs;
+
   void login() async {
     if (userNameController.text.isEmpty) {
       SmartDialog.showToast("请输入用户名".ui);
@@ -36,5 +37,12 @@ class UserLoginController extends GetxController {
     } finally {
       loadding.value = false;
     }
+  }
+
+  @override
+  void onClose() {
+    userNameController.dispose();
+    passwordController.dispose();
+    super.onClose();
   }
 }

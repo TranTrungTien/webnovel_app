@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class NovelCategoryModel {
   NovelCategoryModel({
@@ -16,9 +11,9 @@ class NovelCategoryModel {
 
   factory NovelCategoryModel.fromJson(Map<String, dynamic> json) =>
       NovelCategoryModel(
-        tagId: asT<int>(json['tagId'])!,
-        title: asT<String>(json['title'])!,
-        cover: asT<String>(json['cover'])!,
+        tagId: asInt(json['tagId'] ?? json['tag_id']),
+        title: asString(json['title']),
+        cover: asString(json['cover']),
       );
 
   int tagId;
@@ -31,7 +26,7 @@ class NovelCategoryModel {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'tag_id': tagId,
+        'tagId': tagId,
         'title': title,
         'cover': cover,
       };

@@ -54,8 +54,7 @@ class ReadingStatsService extends GetxService {
 
   Future init() async {
     // [WEB_UI_PLACEHOLDER] Hive uses browser storage instead of a native path.
-    final path =
-        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
+    final path = kIsWeb ? null : (await getApplicationSupportDirectory()).path;
     statsBox = await Hive.openBox("ZaiReadingStats", path: path);
     await _cleanup();
   }
@@ -176,7 +175,8 @@ class ReadingStatsService extends GetxService {
   /// 丢掉太旧的记录
   Future<void> _cleanup() async {
     try {
-      var limit = keyOf(DateTime.now().subtract(const Duration(days: kKeepDays)));
+      var limit =
+          keyOf(DateTime.now().subtract(const Duration(days: kKeepDays)));
       var expired = statsBox.keys
           .where((k) => k.toString().compareTo(limit) < 0)
           .toList();

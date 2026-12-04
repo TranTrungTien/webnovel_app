@@ -340,8 +340,7 @@ class ComicSubscribeController
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
-    scrollController.dispose();
-    easyRefreshController.dispose();
+    // scrollController and easyRefreshController are disposed by BasePageController.onClose().
     super.onClose();
   }
 }

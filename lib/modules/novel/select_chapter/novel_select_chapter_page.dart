@@ -132,9 +132,10 @@ class NovelSelectChapterPage extends StatelessWidget {
           leading: SizedBox(
             width: 40,
             child: Checkbox(
-              value: volume.length == item.chapters.length,
+              value: item.chapters.isNotEmpty &&
+                  volume.length == item.chapters.length,
               onChanged: (e) {
-                if (e!) {
+                if (e == true) {
                   volume.addAll(
                     item.chapters
                         .where((x) => !NovelDownloadService.instance.downloadIds
@@ -164,7 +165,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                     ? Text("已下载".ui)
                     : null,
                 onChanged: (e) {
-                  if (e!) {
+                  if (e == true) {
                     volume.add(chapter.chapterId);
                   } else {
                     volume.remove(chapter.chapterId);

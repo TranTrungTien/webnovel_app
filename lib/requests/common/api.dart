@@ -15,20 +15,26 @@ class Api {
   static const String MUWAI_DOMAIN_NAME = "muwai.com";
   static const String DOMAIN_NAME = "zaimanhua.com";
 
+  /// Configurable backend origin via `--dart-define=WEBNOVEL_SERVER_URL=https://...`
+  static const String SERVER_ORIGIN = String.fromEnvironment(
+    'WEBNOVEL_SERVER_URL',
+    defaultValue: 'http://localhost:3000',
+  );
+
   /// V3接口，无加密
-  static const String BASE_URL = "http://localhost:3000/app/v1";
+  static const String BASE_URL = "$SERVER_ORIGIN/app/v1";
 
   /// 官方 App 较新的接口（专题等）
-  static const String BASE_URL_API = "http://localhost:3000/app/v1";
+  static const String BASE_URL_API = "$SERVER_ORIGIN/app/v1";
 
   /// 用户
-  static const String BASE_URL_USER = "http://localhost:3000/v1";
+  static const String BASE_URL_USER = "$SERVER_ORIGIN/v1";
 
   /// 签到
-  static const String BASE_SIGN_IN_USER = "http://localhost:3000/lpi/v1";
+  static const String BASE_SIGN_IN_USER = "$SERVER_ORIGIN/lpi/v1";
 
   /// Interface
-  static const String BASE_URL_INTERFACE = "http://localhost:3000/app/v1";
+  static const String BASE_URL_INTERFACE = "$SERVER_ORIGIN/app/v1";
 
   /// V4 API的密钥
   static const V4_PRIVATE_KEY =
@@ -54,10 +60,6 @@ class Api {
   static const String VERSION = "3.8.2";
 
   /// 官方 App 的版本号，漫画详情与章节请求以参数 _v 送出。
-  ///
-  /// v4api 依这个参数决定要不要返回「神隐」等隐藏作品：不带或低于 2.2.x 时，
-  /// 这些作品的详情与章节一律回「漫画不存在或已被删除」；带上后就能拿到
-  /// 完整章节列表（能不能看图仍由账号权限决定）。
   static const String APP_VERSION = "2.3.8";
 
   static String get timeStamp =>
@@ -65,11 +67,7 @@ class Api {
 
   /// 默认的参数
   static Map<String, dynamic> getDefaultParameter({bool withUid = false}) {
-    var map = <String, dynamic>{
-      "channel": "android",
-      //"version": VERSION,
-      "timestamp": timeStamp
-    };
+    var map = <String, dynamic>{"channel": "android", "timestamp": timeStamp};
     if (withUid && UserService.instance.logined.value) {
       map.addAll({"uid": UserService.instance.userId});
     }
@@ -79,17 +77,17 @@ class Api {
   /// 小说正文链接
   static String getNovelContentUrl(
       {required int volumeId, required int chapterId}) {
-    // var path = "/lnovel/${volumeId}_$chapterId.txt";
-    // var ts = (DateTime.now().millisecondsSinceEpoch / 1000).toStringAsFixed(0);
-    // var key =
-    //     "IBAAKCAQEAsUAdKtXNt8cdrcTXLsaFKj9bSK1nEOAROGn2KJXlEVekcPssKUxSN8dsfba51kmHM";
-    // key += path;
-    // key += ts;
-    // key = md5.convert(utf8.encode(key)).toString().toLowerCase();
-
-    // return "http://jurisdiction.idmzj.com$path?t=$ts&k=$key";
-
-    //https://v4api.zaimanhua.com/app/v1/novel/download/chapter?volumeId=12458&chapterId=127221
     return "$BASE_URL/novel/download/chapter?volumeId=$volumeId&chapterId=$chapterId";
+  }
+
+  /// 小说实时翻译 SSE 流链接
+  static String getNovelStreamUrl(
+      {required int volumeId, required int chapterId}) {
+    return "$BASE_URL/novel/stream/chapter?volumeId=$volumeId&chapterId=$chapterId";
+  }
+
+  /// 段落译文校对反馈链接
+  static String getNovelParagraphFeedbackUrl() {
+    return "$BASE_URL/novel/paragraph/feedback";
   }
 }

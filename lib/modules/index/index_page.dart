@@ -37,8 +37,11 @@ class IndexPage extends GetView<IndexController> {
             bottomNavigationBar: wide || controller.showContent.value
                 ? null
                 : BottomNavigationBar(
-                    currentIndex: controller.navigationOrder
-                        .indexOf(controller.index.value),
+                    currentIndex: (() {
+                      final idx = controller.navigationOrder
+                          .indexOf(controller.index.value);
+                      return idx >= 0 ? idx : 0;
+                    })(),
                     onTap: (i) =>
                         controller.setIndex(controller.navigationOrder[i]),
                     type: BottomNavigationBarType.fixed,
@@ -87,7 +90,10 @@ class IndexPage extends GetView<IndexController> {
       labelType: NavigationRailLabelType.all,
       onDestinationSelected: (i) =>
           controller.setIndex(controller.navigationOrder[i]),
-      selectedIndex: controller.navigationOrder.indexOf(controller.index.value),
+      selectedIndex: (() {
+        final idx = controller.navigationOrder.indexOf(controller.index.value);
+        return idx >= 0 ? idx : 0;
+      })(),
       leading: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: ClipRRect(

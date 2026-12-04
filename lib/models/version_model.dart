@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class VersionModel {
   VersionModel({
@@ -18,21 +13,19 @@ class VersionModel {
   });
 
   factory VersionModel.fromJson(Map<String, dynamic> json) => VersionModel(
-        version: asT<String>(json['version'])!,
-        versionNum: asT<int>(json['version_num'])!,
-        versionDesc: asT<String>(json['version_desc'])!,
-        downloadUrl: asT<String>(json['download_url'])!,
+        version: asString(json['version']),
+        versionNum: asInt(json['version_num']),
+        versionDesc: asString(json['version_desc']),
+        downloadUrl: asString(json['download_url']),
+        sha256: asString(json['sha256']),
+        size: asInt(json['size']),
       );
 
   String version;
   int versionNum;
   String versionDesc;
   String downloadUrl;
-
-  /// 安装档的 SHA-256（GitHub Release 资产的 digest），没有则为空字串
   String sha256;
-
-  /// 安装档大小（bytes），不知道则为 0
   int size;
 
   @override

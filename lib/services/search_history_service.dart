@@ -60,7 +60,8 @@ class SearchHistoryService {
     await LocalStorageService.instance.setValue(_key(type, ai), list);
   }
 
-  static Future<void> remove(int type, String keyword, {bool ai = false}) async {
+  static Future<void> remove(int type, String keyword,
+      {bool ai = false}) async {
     var list = get(type, ai: ai)..removeWhere((e) => e == keyword);
     await LocalStorageService.instance.setValue(_key(type, ai), list);
   }

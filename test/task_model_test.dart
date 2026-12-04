@@ -42,8 +42,18 @@ Map<String, dynamic> _sample() => {
             'currentDay': 7,
             'currentSign': true,
             'list': [
-              {'id': 1, 'title': '1天', 'desc': '', 'currency': {'credits': 1}},
-              {'id': 2, 'title': '2天', 'desc': '', 'currency': {'credits': 2}},
+              {
+                'id': 1,
+                'title': '1天',
+                'desc': '',
+                'currency': {'credits': 1}
+              },
+              {
+                'id': 2,
+                'title': '2天',
+                'desc': '',
+                'currency': {'credits': 2}
+              },
             ],
           },
           'sumSignTask': {
@@ -124,7 +134,12 @@ void main() {
     var moved = {
       'data': {
         'somethingNew': [
-          {'id': 21, 'title': 'A', 'status': 2, 'currency': {'credits': 5}},
+          {
+            'id': 21,
+            'title': 'A',
+            'status': 2,
+            'currency': {'credits': 5}
+          },
         ],
       },
     };

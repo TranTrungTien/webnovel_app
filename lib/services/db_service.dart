@@ -23,8 +23,7 @@ class DBService extends GetxService {
   late Box comicReadChapterBox;
   Future init() async {
     // [WEB_UI_PLACEHOLDER] Hive uses browser storage instead of a native path.
-    final path =
-        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
+    final path = kIsWeb ? null : (await getApplicationSupportDirectory()).path;
     newsLikeBox = await Hive.openBox(
       "ZaiNewsLike",
       path: path,

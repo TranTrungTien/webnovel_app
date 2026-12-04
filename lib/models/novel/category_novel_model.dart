@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class NovelCategoryNovelModel {
   NovelCategoryNovelModel({
@@ -22,15 +17,15 @@ class NovelCategoryNovelModel {
 
   factory NovelCategoryNovelModel.fromJson(Map<String, dynamic> json) =>
       NovelCategoryNovelModel(
-        id: asT<int>(json['id'])!,
-        title: asT<String>(json['title'])!,
-        authors: asT<String?>(json['authors']),
-        cover: asT<String?>(json['cover']),
-        hotHits: asT<int?>(json['hot_hits']),
-        lastName: asT<String?>(json['last_name']),
-        status: asT<String?>(json['status']),
-        types: asT<String?>(json['types']),
-        subNums: asT<int?>(json['sub_nums']),
+        id: asInt(json['id']),
+        title: asString(json['title']),
+        authors: asNullableString(json['authors']),
+        cover: asNullableString(json['cover']),
+        hotHits: asNullableInt(json['hot_hits']),
+        lastName: asNullableString(json['last_name']),
+        status: asNullableString(json['status']),
+        types: asNullableString(json['types']),
+        subNums: asNullableInt(json['sub_nums']),
       );
 
   int id;
@@ -44,9 +39,7 @@ class NovelCategoryNovelModel {
   int? subNums;
 
   @override
-  String toString() {
-    return jsonEncode(this);
-  }
+  String toString() => jsonEncode(this);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,

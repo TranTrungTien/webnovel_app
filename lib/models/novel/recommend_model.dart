@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-T? asT<T>(dynamic value) {
-  if (value is T) {
-    return value;
-  }
-  return null;
-}
+import 'package:zai_x/models/json_utils.dart';
 
 class NovelRecommendModel {
   NovelRecommendModel({
@@ -16,24 +11,16 @@ class NovelRecommendModel {
   });
 
   factory NovelRecommendModel.fromJson(Map<String, dynamic> json) {
-    final List<NovelRecommendItemModel>? data =
-        json['data'] is List ? <NovelRecommendItemModel>[] : null;
-    if (data != null) {
-      for (final dynamic item in json['data']!) {
-        if (data.length >= 6) {
-          break;
-        }
-        if (item != null) {
-          data.add(NovelRecommendItemModel.fromJson(
-              asT<Map<String, dynamic>>(item)!));
-        }
-      }
-    }
+    final data = asJsonList(json['data'])
+        .whereType<Map>()
+        .map((item) => NovelRecommendItemModel.fromJson(asJsonMap(item)))
+        .toList();
+
     return NovelRecommendModel(
-      categoryId: asT<int>(json['category_id'])!,
-      title: asT<String>(json['title'])!,
-      sort: asT<int>(json['sort'])!,
-      data: data!,
+      categoryId: asInt(json['category_id']),
+      title: asString(json['title']),
+      sort: asInt(json['sort']),
+      data: data,
     );
   }
 
@@ -69,15 +56,16 @@ class NovelRecommendItemModel {
 
   factory NovelRecommendItemModel.fromJson(Map<String, dynamic> json) =>
       NovelRecommendItemModel(
-        id: asT<int?>(json['id']),
-        cover: asT<String>(json['cover'])!,
-        title: asT<String>(json['title'])!,
-        subTitle: asT<String?>(json['sub_title']),
-        type: asT<int?>(json['type']),
-        url: asT<String?>(json['url']),
-        objId: asT<int?>(json['obj_id']),
-        status: asT<String?>(json['status']),
+        id: asNullableInt(json['id']),
+        cover: asString(json['cover']),
+        title: asString(json['title']),
+        subTitle: asNullableString(json['sub_title']),
+        type: asNullableInt(json['type']),
+        url: asNullableString(json['url']),
+        objId: asNullableInt(json['obj_id']),
+        status: asNullableString(json['status']),
       );
+
   int? id;
   String cover;
   String title;
@@ -93,6 +81,7 @@ class NovelRecommendItemModel {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
         'cover': cover,
         'title': title,
         'sub_title': subTitle,

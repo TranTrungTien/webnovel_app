@@ -80,17 +80,14 @@ class CommentItemWidget extends StatelessWidget {
                           spacing: 4,
                           runSpacing: 4,
                           children: item.images.map<Widget>((f) {
-                            var str = f.split(".").toList();
-                            var fileImg = str[0];
-                            var fileImgSuffix = str[1];
+                            final resolved =
+                                _resolveCommentImage(f, item.objId);
                             return InkWell(
                               onTap: () {
-                                DialogUtils.showImageViewer(0, [
-                                  "https://images.zaimanhua.com/commentImg/${item.objId % 500}/$f"
-                                ]);
+                                DialogUtils.showImageViewer(0, [resolved.full]);
                               },
                               child: NetImage(
-                                "https://images.zaimanhua.com/commentImg/${item.objId % 500}/${fileImg}_small.$fileImgSuffix",
+                                resolved.thumb,
                                 width: 100,
                                 height: 100,
                                 borderRadius: 4,
@@ -238,17 +235,13 @@ class CommentItemWidget extends StatelessWidget {
                         spacing: 4,
                         runSpacing: 4,
                         children: item.images.map<Widget>((f) {
-                          var str = f.split(".").toList();
-                          var fileImg = str[0];
-                          var fileImgSuffix = str[1];
+                          final resolved = _resolveCommentImage(f, item.objId);
                           return InkWell(
                             onTap: () {
-                              DialogUtils.showImageViewer(0, [
-                                "https://images.idmzj.com/commentImg/${item.objId % 500}/$f"
-                              ]);
+                              DialogUtils.showImageViewer(0, [resolved.full]);
                             },
                             child: NetImage(
-                              "https://images.idmzj.com/commentImg/${item.objId % 500}/${fileImg}_small.$fileImgSuffix",
+                              resolved.thumb,
                               width: 100,
                               height: 100,
                               borderRadius: 4,
@@ -263,6 +256,21 @@ class CommentItemWidget extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  ({String full, String thumb}) _resolveCommentImage(String raw, int objId) {
+    final trimmed = raw.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return (full: trimmed, thumb: trimmed);
+    }
+    final base = 'https://images.zaimanhua.com/commentImg/${objId % 500}';
+    final dot = trimmed.lastIndexOf('.');
+    if (dot <= 0 || dot == trimmed.length - 1) {
+      return (full: '$base/$trimmed', thumb: '$base/$trimmed');
+    }
+    final name = trimmed.substring(0, dot);
+    final ext = trimmed.substring(dot + 1);
+    return (full: '$base/$trimmed', thumb: '$base/${name}_small.$ext');
   }
 
   void likeComment(CommentItem item) async {

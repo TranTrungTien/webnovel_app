@@ -20,7 +20,6 @@ import 'package:collection/collection.dart';
 import 'package:path/path.dart' as p;
 
 /// 漫画下载管理
-// TODO 整理代码
 class ComicDownloadService extends GetxService {
   static ComicDownloadService get instance => Get.find<ComicDownloadService>();
 
@@ -39,10 +38,7 @@ class ComicDownloadService extends GetxService {
   var currentNum = 0;
 
   Future init() async {
-    // [WEB_UI_PLACEHOLDER] Initialize browser storage but do not touch native
-    // download folders or start file-based download tasks.
-    final path =
-        kIsWeb ? null : (await getApplicationSupportDirectory()).path;
+    final path = kIsWeb ? null : (await getApplicationSupportDirectory()).path;
     box = await Hive.openBox(
       "ZaiComicDownload",
       path: path,
@@ -52,12 +48,19 @@ class ComicDownloadService extends GetxService {
       return;
     }
     savePath = await getSavePath();
-    //监听网络状态
     initConnectivity();
-    //更新ID
     updateAllIds();
-
     updateDownlaoded();
+  }
+
+  @override
+  void onClose() {
+    connectivitySubscription?.cancel();
+    connectivitySubscription = null;
+    for (final task in taskQueues) {
+      task.stopTask();
+    }
+    super.onClose();
   }
 
   /// 初始化连接状态
@@ -77,18 +80,17 @@ class ComicDownloadService extends GetxService {
     }
   }
 
-  /// 网络变更
+  /// 网络变更（修复重复收到 mobile 事件误触发 switchToWiFi 的问题）
   void networkChanged(ConnectivityResult type) {
-    if (connectivityType != type && type == ConnectivityResult.mobile) {
-      //切换至流量
+    if (connectivityType == type) return;
+    connectivityType = type;
+    if (type == ConnectivityResult.mobile) {
       switchCellular();
-    } else if (connectivityType != type && type == ConnectivityResult.none) {
-      //网络断开
+    } else if (type == ConnectivityResult.none) {
       switchNoNetwork();
     } else {
       switchToWiFi();
     }
-    connectivityType = type;
   }
 
   ConnectivityResult _pickConnectivityType(List<ConnectivityResult> results) {
@@ -103,11 +105,9 @@ class ComicDownloadService extends GetxService {
   /// 切换至流量
   void switchCellular() {
     if (settings.downloadAllowCellular.value) {
-      //允许使用流量,当成WiFi处理
       switchToWiFi();
       return;
     }
-    //把任务状态改为pauseCellular
     for (var item in taskQueues) {
       if (item.status == DownloadStatus.wait ||
           item.status == DownloadStatus.loadding ||
@@ -122,7 +122,6 @@ class ComicDownloadService extends GetxService {
 
   /// 无网络
   void switchNoNetwork() {
-    //把任务状态改为pauseCellular
     for (var item in taskQueues) {
       if (item.status == DownloadStatus.wait ||
           item.status == DownloadStatus.loadding ||
@@ -158,25 +157,21 @@ class ComicDownloadService extends GetxService {
   void initTasks() async {
     var tasks = getDownloadingTask();
     for (var item in tasks) {
-      //任务已被取消
       if (item.status == DownloadStatus.cancel) {
         box.delete(item.taskId);
         continue;
       }
-      //无网络
       if (connectivityType == ConnectivityResult.none) {
         if (item.status != DownloadStatus.pause) {
           item.status = DownloadStatus.waitNetwork;
         }
       } else if (connectivityType == ConnectivityResult.mobile) {
-        //不允许使用数据下载
         if (!settings.downloadAllowCellular.value) {
           if (item.status != DownloadStatus.pause) {
             item.status = DownloadStatus.pauseCellular;
           }
         }
       } else {
-        //只要不是手动暂停的，全部改为等待，添加到下载队列
         if (item.status != DownloadStatus.pause) {
           item.status = DownloadStatus.wait;
         }
@@ -191,10 +186,7 @@ class ComicDownloadService extends GetxService {
 
   /// 更新队列
   void updateQueue() {
-    //如果下载中任务数小于设定值，添加一个任务
-    //如果任务取消或完成，移除队列
     for (var task in List<ComicDownloader>.from(taskQueues)) {
-      //下载完成或取消，移除队列
       if (task.status == DownloadStatus.complete ||
           task.status == DownloadStatus.cancel) {
         taskQueues.remove(task);
@@ -211,7 +203,8 @@ class ComicDownloadService extends GetxService {
 
     currentNum = count;
     if (taskNum == 0) {
-      var ls = taskQueues.where((x) => x.status == DownloadStatus.wait);
+      var ls =
+          taskQueues.where((x) => x.status == DownloadStatus.wait).toList();
       for (var item in ls) {
         item.start();
       }
@@ -219,7 +212,8 @@ class ComicDownloadService extends GetxService {
       if (count < taskNum) {
         var ls = taskQueues
             .where((x) => x.status == DownloadStatus.wait)
-            .take(taskNum - count);
+            .take(taskNum - count)
+            .toList();
         for (var item in ls) {
           item.start();
         }
@@ -295,7 +289,6 @@ class ComicDownloadService extends GetxService {
 
   /// 继续
   void resumeAll() {
-    //更新状态至等待
     for (var task in taskQueues) {
       if (task.status == DownloadStatus.pause) {
         task.stopTask();
@@ -319,11 +312,8 @@ class ComicDownloadService extends GetxService {
   }
 
   /// 取消任务
-  void cancelTask(ComicDownloader task) {
-    // 移除列表
-    // 移除数据库
-    // 取消任务
-    // 删除文件
+  Future<void> cancelTask(ComicDownloader task) async {
+    await task.cancel(confirm: false);
   }
 
   /// 添加一个任务
@@ -392,7 +382,9 @@ class ComicDownloadService extends GetxService {
   void delete(ComicDownloadInfo info) async {
     try {
       var dir = Directory(p.join(savePath, info.taskId));
-      await dir.delete(recursive: true);
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+      }
     } catch (e) {
       Log.logPrint(e);
     } finally {

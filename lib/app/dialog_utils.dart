@@ -28,10 +28,6 @@ class _MouseScrollBehavior extends MaterialScrollBehavior {
 
 class DialogUtils {
   /// 提示弹窗
-  /// - `content` 内容
-  /// - `title` 弹窗标题
-  /// - `confirm` 确认按钮内容，留空为确定
-  /// - `cancel` 取消按钮内容，留空为取消
   static Future<bool> showAlertDialog(
     String content, {
     String title = '',
@@ -74,9 +70,6 @@ class DialogUtils {
   }
 
   /// 提示弹窗
-  /// - `content` 内容
-  /// - `title` 弹窗标题
-  /// - `confirm` 确认按钮内容，留空为确定
   static Future<bool> showMessageDialog(String content,
       {String title = '', String confirm = '', bool selectable = false}) async {
     var result = await Get.dialog(
@@ -98,10 +91,6 @@ class DialogUtils {
   }
 
   /// 文本编辑的弹窗
-  /// - `content` 编辑框默认的内容
-  /// - `title` 弹窗标题
-  /// - `confirm` 确认按钮内容
-  /// - `cancel` 取消按钮内容
   static Future<String?> showEditTextDialog(String content,
       {String title = '',
       String? hintText,
@@ -109,42 +98,40 @@ class DialogUtils {
       String cancel = ''}) async {
     final TextEditingController textEditingController =
         TextEditingController(text: content);
-    var result = await Get.dialog(
-      AlertDialog(
-        title: Text(title),
-        content: Padding(
-          padding: AppStyle.edgeInsetsT12,
-          child: TextField(
-            controller: textEditingController,
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
-              //prefixText: title,
-              contentPadding: AppStyle.edgeInsetsA12,
-              hintText: hintText ?? title,
+    try {
+      final result = await Get.dialog<String>(
+        AlertDialog(
+          title: Text(title),
+          content: Padding(
+            padding: AppStyle.edgeInsetsT12,
+            child: TextField(
+              controller: textEditingController,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                contentPadding: AppStyle.edgeInsetsA12,
+                hintText: hintText ?? title,
+              ),
+              autofocus: true,
             ),
-            // style: TextStyle(
-            //     height: 1.0,
-            //     color: Get.isDarkMode ? Colors.white : Colors.black),
-            autofocus: true,
           ),
+          actions: [
+            TextButton(
+              onPressed: Get.back,
+              child: Text(cancel.isEmpty ? "取消".ui : cancel),
+            ),
+            TextButton(
+              onPressed: () {
+                Get.back(result: textEditingController.text);
+              },
+              child: Text(confirm.isEmpty ? "确定".ui : confirm),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text("取消".ui),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back(result: textEditingController.text);
-            },
-            child: Text("确定".ui),
-          ),
-        ],
-      ),
-      // barrierColor:
-      //     Get.isDarkMode ? Colors.grey.withValues(alpha: .3) : Colors.black38,
-    );
-    return result;
+      );
+      return result;
+    } finally {
+      textEditingController.dispose();
+    }
   }
 
   static Future<T?> showOptionDialog<T>(
@@ -227,7 +214,9 @@ class DialogUtils {
   }
 
   static void showImageViewer(int initIndex, List<String> images) {
-    var index = initIndex.obs;
+    if (images.isEmpty) return;
+    final safeIndex = initIndex.clamp(0, images.length - 1);
+    var index = safeIndex.obs;
     final pageController = PageController(initialPage: index.value);
     Get.dialog(
       Scaffold(
@@ -297,6 +286,6 @@ class DialogUtils {
           ],
         ),
       ),
-    );
+    ).whenComplete(pageController.dispose);
   }
 }

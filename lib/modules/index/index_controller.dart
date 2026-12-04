@@ -65,7 +65,12 @@ class IndexController extends GetxController {
   }
 
   @override
-  void onClose() {}
+  void onClose() {
+    doubleClickTimer?.cancel();
+    doubleClickTimer = null;
+    multiSplitViewController.dispose();
+    super.onClose();
+  }
 
   void setIndex(int i) {
     if (i == 5 && !hitomiEnabled.value) return;

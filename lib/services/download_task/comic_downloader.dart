@@ -25,11 +25,14 @@ class ComicDownloader {
   final ComicRequest request = ComicRequest();
   DownloadStatus get status => info.value.status;
   CancelToken? cancelToken;
-  Dio dio = Dio(BaseOptions(
+  final Dio dio = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 20),
+    receiveTimeout: const Duration(seconds: 60),
     headers: {
       'Referer': "http://www.zaimanhua.com/",
     },
   ));
+
   void start() {
     _getPageUrls();
   }
@@ -43,11 +46,13 @@ class ComicDownloader {
     updateStatus(DownloadStatus.pause);
   }
 
-  void cancel() async {
-    var result = await DialogUtils.showAlertDialog("确定要取消此任务吗?".ui,
-        title: "取消任务".ui);
-    if (!result) {
-      return;
+  Future<void> cancel({bool confirm = true}) async {
+    if (confirm) {
+      var result =
+          await DialogUtils.showAlertDialog("确定要取消此任务吗?".ui, title: "取消任务".ui);
+      if (!result) {
+        return;
+      }
     }
     cancelToken?.cancel();
     cancelToken = null;
@@ -106,6 +111,7 @@ class ComicDownloader {
       }
     }
     if (status == DownloadStatus.downloading &&
+        info.value.total > 0 &&
         (info.value.index == info.value.total - 1)) {
       updateStatus(DownloadStatus.complete);
     }
@@ -113,7 +119,6 @@ class ComicDownloader {
 
   Future _downloadImage(String url, int index) async {
     try {
-      //检查本地是否有缓存，有缓存直接复制本地的
       Uint8List bytes;
       var localFile = await getCachedImageFile(url);
       if (localFile != null) {
@@ -134,7 +139,6 @@ class ComicDownloader {
       var fileName = await _saveImage(bytes, index, p.extension(baseName));
       info.update((val) {
         val!.index = index;
-        // 續傳時會重跑最後一張，避免同一頁被記兩次
         if (!val.files.contains(fileName)) {
           val.files.add(fileName);
         }
@@ -162,7 +166,8 @@ class ComicDownloader {
   Future<String> _saveImage(
       Uint8List bytes, int index, String extension) async {
     var dir = info.value.savePath;
-    var fileName = "${(index + 1).toString().padLeft(3, "0")}$extension";
+    var ext = extension.isEmpty ? ".jpg" : extension;
+    var fileName = "${(index + 1).toString().padLeft(3, "0")}$ext";
     var file = File(p.join(dir, fileName));
     if (!await file.exists()) {
       file = await file.create(recursive: true);
@@ -190,8 +195,13 @@ class ComicDownloader {
   Future _delete() async {
     try {
       var dir = Directory(info.value.savePath);
-      await dir.delete(recursive: true);
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+      }
+    } catch (e) {
+      Log.logPrint(e);
     } finally {
+      dio.close(force: true);
       ComicDownloadService.instance.downloadIds.remove(info.value.taskId);
       await ComicDownloadService.instance.box.delete(info.value.taskId);
       updateStatus(DownloadStatus.cancel);

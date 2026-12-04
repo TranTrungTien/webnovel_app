@@ -76,7 +76,7 @@ class SettingsPage extends StatelessWidget {
             title: Text("清除小说缓存".ui),
             subtitle: Text(controller.novelCacheSize.value.ui),
             trailing: OutlinedButton(
-              onPressed: () {},
+              onPressed: controller.cleanNovelCache,
               child: Text("清除".ui),
             ),
           ),

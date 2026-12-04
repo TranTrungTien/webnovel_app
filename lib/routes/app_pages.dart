@@ -106,6 +106,12 @@ class AppPages {
     ),
   ];
 
+  static int _intArg(Object? arg, {int fallback = 0}) {
+    if (arg is int) return arg;
+    if (arg is num) return arg.toInt();
+    return int.tryParse('${arg ?? ''}') ?? fallback;
+  }
+
   /// 定义子路由
   static Route<dynamic>? generateSubRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -186,14 +192,14 @@ class AppPages {
         return GetPageRoute(
           settings: settings,
           page: () => ComicAuthorDetailPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kComicDetail:
         return GetPageRoute(
           settings: settings,
           page: () => ComicDetailPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kComicSearch:
@@ -214,35 +220,35 @@ class AppPages {
         return GetPageRoute(
           settings: settings,
           page: () => NovelCategoryDetailPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kUserSubscribe:
         return GetPageRoute(
           settings: settings,
           page: () => UserSubscribePage(
-            type: settings.arguments as int,
+            type: _intArg(settings.arguments),
           ),
         );
       case RoutePath.kUserHistory:
         return GetPageRoute(
           settings: settings,
           page: () => UserHistoryPage(
-            type: settings.arguments as int,
+            type: _intArg(settings.arguments),
           ),
         );
       case RoutePath.kLocalHistory:
         return GetPageRoute(
           settings: settings,
           page: () => LocalHistoryPage(
-            type: settings.arguments as int,
+            type: _intArg(settings.arguments),
           ),
         );
       case RoutePath.kSettings:
         return GetPageRoute(
           settings: settings,
           page: () => SettingsPage(
-            index: settings.arguments as int,
+            index: _intArg(settings.arguments),
           ),
         );
       case RoutePath.kReadingStats:
@@ -269,21 +275,21 @@ class AppPages {
         return GetPageRoute(
           settings: settings,
           page: () => NovelDetailPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kComicDownloadSelect:
         return GetPageRoute(
           settings: settings,
           page: () => ComicSelectChapterPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kComicDownload:
         return GetPageRoute(
           settings: settings,
           page: () => ComicDownloadPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kComicDownloadDetail:
@@ -297,14 +303,14 @@ class AppPages {
         return GetPageRoute(
           settings: settings,
           page: () => NovelSelectChapterPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kNovelDownload:
         return GetPageRoute(
           settings: settings,
           page: () => NovelDownloadPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kNovelDownloadDetail:
@@ -318,14 +324,14 @@ class AppPages {
         return GetPageRoute(
           settings: settings,
           page: () => UserCommentPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kUserCenter:
         return GetPageRoute(
           settings: settings,
           page: () => UserCenterPage(
-            settings.arguments as int,
+            _intArg(settings.arguments),
           ),
         );
       case RoutePath.kLocalFavorite:

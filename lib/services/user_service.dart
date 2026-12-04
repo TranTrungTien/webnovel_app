@@ -9,6 +9,7 @@ import 'package:zai_x/models/db/comic_history.dart';
 import 'package:zai_x/models/db/novel_history.dart';
 import 'package:zai_x/models/user/login_result_model.dart';
 import 'package:zai_x/models/user/user_profile_model.dart';
+import 'package:zai_x/modules/user/login/user_login_controller.dart';
 import 'package:zai_x/modules/user/login/user_login_dialog.dart';
 import 'package:zai_x/requests/user_request.dart';
 import 'package:zai_x/services/db_service.dart';
@@ -71,6 +72,8 @@ class UserService extends GetxService {
   /// 已经订阅的小说ID
   var subscribedNovelIds = RxSet<int>();
 
+  Future<void>? _loginRequiredFuture;
+
   void init() {
     var value = storage.getValue(LocalStorageService.kUserAuthInfo, '');
     if (value.isEmpty) {
@@ -81,8 +84,6 @@ class UserService extends GetxService {
 
       userAuthInfo = info;
       logined.value = info.token.isNotEmpty;
-      // 启动时的远端阅读记录同步交给 main.initServices()：UserService 比 DBService
-      // 早一步初始化，在这里直接同步会撞上还没打开的 Hive box。
     } catch (e) {
       Log.logPrint(e);
       storage.removeValue(LocalStorageService.kUserAuthInfo);
@@ -101,7 +102,10 @@ class UserService extends GetxService {
 
   void logout() {
     storage.removeValue(LocalStorageService.kUserAuthInfo);
+    userAuthInfo = null;
     userProfile.value = null;
+    subscribedComicIds.clear();
+    subscribedNovelIds.clear();
     logined.value = false;
     UserService.logoutStreamController.add(true);
   }
@@ -110,18 +114,29 @@ class UserService extends GetxService {
     if (logined.value) {
       return true;
     }
-    var result = await Get.dialog(UserLoginDialog());
-
-    return (result != null && result == true);
+    try {
+      var result = await Get.dialog(UserLoginDialog());
+      return (result != null && result == true);
+    } finally {
+      if (Get.isRegistered<UserLoginController>()) {
+        Get.delete<UserLoginController>();
+      }
+    }
   }
 
-  /// 登录失效处理：清除登录状态并提示重新登录
-  Future<void> onLoginRequired() async {
-    if (logined.value) {
-      logout();
-    }
-    SmartDialog.showToast("登录已过期，请重新登录".ui);
-    await login();
+  /// 登录失效处理：去重并发调用，清除登录状态并提示重新登录
+  Future<void> onLoginRequired() {
+    return _loginRequiredFuture ??= () async {
+      try {
+        if (logined.value) {
+          logout();
+        }
+        SmartDialog.showToast("登录已过期，请重新登录".ui);
+        await login();
+      } finally {
+        _loginRequiredFuture = null;
+      }
+    }();
   }
 
   /// 手动签到（「我的」页入口）
@@ -149,7 +164,6 @@ class UserService extends GetxService {
         return;
       }
       userProfile.value = await request.userProfile();
-      // 未签到时才调用签到接口
       if (userProfile.value?.isSign == false) {
         await _autoSignIn();
       }
@@ -160,8 +174,6 @@ class UserService extends GetxService {
   }
 
   /// 任务中心：把已达成但还没领的奖励一次领掉
-  ///
-  /// 回传实际领到的任务数；设定关掉或没有可领的就是 0。
   Future<int> autoClaimTasks({bool silent = true}) async {
     if (!logined.value || !AppSettingsService.instance.autoClaimTask.value) {
       return 0;
@@ -191,13 +203,8 @@ class UserService extends GetxService {
     }
   }
 
-  /// 上次自动领奖的时间，用来节流
   DateTime? _lastAutoClaimAt;
 
-  /// 完成任务的当下就近领奖
-  ///
-  /// 读完一话、发完评论、订阅作品、App 回到前景时都会呼叫；
-  /// 两分钟内只打一次，避免频繁请求任务清单。
   void claimTasksSoon() async {
     if (!logined.value || !AppSettingsService.instance.autoClaimTask.value) {
       return;
@@ -211,10 +218,6 @@ class UserService extends GetxService {
     await autoClaimTasks(silent: false);
   }
 
-  /// 每日自动签到：结果同时用 toast 与系统通知回报
-  ///
-  /// App 常常是在后台或刚启动时跑完签到，光靠 toast 很容易错过，
-  /// 所以成功与失败都补一条通知；同一天只发一次。
   Future<void> _autoSignIn() async {
     var success = false;
     var message = "";
@@ -229,14 +232,12 @@ class UserService extends GetxService {
     await _notifySignInResult(success: success, message: message);
   }
 
-  /// 今天的日期(yyyy-MM-dd)
   String get _today {
     final now = DateTime.now();
     return "${now.year}-${now.month.toString().padLeft(2, '0')}"
         "-${now.day.toString().padLeft(2, '0')}";
   }
 
-  /// 记下今天已经提醒过，避免重复通知
   void _markSignInNotified() {
     storage.setValue(LocalStorageService.kSignInNotifyDate, _today);
   }
@@ -256,14 +257,11 @@ class UserService extends GetxService {
     await AppNotification.show(
       id: AppNotification.kSignInNotifyId,
       title: success ? "签到成功".ui : "签到失败".ui,
-      body: success
-          ? "今天的每日签到已经完成".ui
-          : "${"自动签到没有成功：".ui}$message",
+      body: success ? "今天的每日签到已经完成".ui : "${"自动签到没有成功：".ui}$message",
       channel: NotifyChannel.signIn,
     );
   }
 
-  /// 更新一下用户的历史记录
   void syncRemoteHistory() {
     if (!logined.value) {
       return;
@@ -288,9 +286,6 @@ class UserService extends GetxService {
     }
   }
 
-  /// 添加订阅
-  ///
-  /// 一次送太多 ID 可能被服务端拒绝（例如专题「订阅全部」），每 [kSubscribeBatch] 个分一批。
   Future<bool> addSubscribe(List<int> ids, int type) async {
     try {
       if (!await login()) {
@@ -313,7 +308,6 @@ class UserService extends GetxService {
       }
 
       SmartDialog.showToast("订阅成功".ui);
-      // 「叮叮叮叮」这类订阅任务这时候就完成了
       claimTasksSoon();
       return true;
     } catch (e) {
@@ -322,7 +316,6 @@ class UserService extends GetxService {
     }
   }
 
-  /// 取消订阅
   Future<bool> cancelSubscribe(List<int> ids, int type) async {
     try {
       if (!await login()) {
@@ -382,7 +375,7 @@ class UserService extends GetxService {
     }
   }
 
-  /// 更新漫画记录
+  /// 更新小说记录
   Future updateNovelHistory({
     required int novelId,
     required int chapterId,
@@ -418,7 +411,7 @@ class UserService extends GetxService {
         novelId: novelId,
         volumeId: volumeId,
         chapterId: chapterId,
-        page: 1,
+        page: index,
         total: total,
         time: time,
       );

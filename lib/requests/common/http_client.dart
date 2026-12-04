@@ -42,12 +42,6 @@ class HttpClient {
   }
 
   /// Get请求
-  /// * [path] 请求链接
-  /// * [queryParameters] 请求参数
-  /// * [cancel] 任务取消Token
-  /// * [needLogin] 是否需要登录
-  /// * [withDefaultParameter] 是否需要带上一些默认参数
-  /// * [responseType] 返回的类型
   Future<dynamic> get(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -60,10 +54,10 @@ class HttpClient {
     int timeoutRetries = 0,
   }) async {
     Map<String, dynamic> header = {};
-    queryParameters ??= <String, dynamic>{};
+    final params = <String, dynamic>{...?queryParameters};
     var query = Api.getDefaultParameter(withUid: needLogin);
     if (withDefaultParameter) {
-      queryParameters.addAll(query);
+      params.addAll(query);
     }
     if (needLogin) {
       if (UserService.instance.logined.value) {
@@ -76,19 +70,24 @@ class HttpClient {
       try {
         var result = await dio.get(
           baseUrl + path,
-          queryParameters: queryParameters,
+          queryParameters: params,
           options: Options(
             responseType: responseType,
             headers: header,
           ),
           cancelToken: cancel,
         );
-        if (checkCode && result.data is Map) {
-          var data = result.data as Map;
-          checkErrno(data);
-          return result.data['data'];
+        var body = result.data;
+        if (checkCode) {
+          if (body is String) {
+            body = jsonDecode(body);
+          }
+          if (body is Map) {
+            checkErrno(body);
+            return body['data'];
+          }
         }
-        return result.data;
+        return body;
       } on DioException catch (e) {
         if (e.type == DioExceptionType.cancel) {
           rethrow;
@@ -110,11 +109,6 @@ class HttpClient {
   }
 
   /// Get 请求,返回JSON
-  /// * [path] 请求链接
-  /// * [queryParameters] 请求参数
-  /// * [cancel] 任务取消Token
-  /// * [needLogin] 是否需要登录
-  /// * [withDefaultParameter] 是否需要带上一些默认参数
   Future<dynamic> getJson(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -145,11 +139,6 @@ class HttpClient {
   }
 
   /// Get 请求,返回Text
-  /// * [path] 请求链接
-  /// * [queryParameters] 请求参数
-  /// * [cancel] 任务取消Token
-  /// * [needLogin] 是否需要登录
-  /// * [withDefaultParameter] 是否需要带上一些默认参数
   Future<dynamic> getText(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -172,11 +161,6 @@ class HttpClient {
   }
 
   /// Get 请求,返回解密后Bytes
-  /// * [path] 请求链接
-  /// * [queryParameters] 请求参数
-  /// * [cancel] 任务取消Token
-  /// * [needLogin] 是否需要登录
-  /// * [withDefaultParameter] 是否需要带上一些默认参数
   Future<Uint8List> getEncryptV4(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -199,11 +183,6 @@ class HttpClient {
   }
 
   /// Get 请求,返回byte
-  /// * [path] 请求链接
-  /// * [queryParameters] 请求参数
-  /// * [cancel] 任务取消Token
-  /// * [needLogin] 是否需要登录
-  /// * [withDefaultParameter] 是否需要带上一些默认参数
   Future<dynamic> getBytes(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -224,10 +203,6 @@ class HttpClient {
   }
 
   /// Post请求，返回Map
-  /// * [path] 请求链接
-  /// * [data] 发送数据
-  /// * [queryParameters] 请求参数
-  /// * [cancel] 任务取消Token
   Future<dynamic> postJson(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -239,7 +214,7 @@ class HttpClient {
     bool needLogin = false,
   }) async {
     Map<String, dynamic> header = {};
-    queryParameters ??= {};
+    final params = <String, dynamic>{...?queryParameters};
     if (needLogin) {
       if (UserService.instance.logined.value) {
         header['Authorization'] = 'Bearer ${UserService.instance.dmzjToken}';
@@ -248,7 +223,7 @@ class HttpClient {
     try {
       var result = await dio.post(
         baseUrl + path,
-        queryParameters: queryParameters,
+        queryParameters: params,
         data: data,
         options: Options(
           responseType: ResponseType.json,
@@ -259,16 +234,21 @@ class HttpClient {
         cancelToken: cancel,
       );
       var jsonMap = result.data;
-      if (jsonMap is String) {
-        jsonMap = jsonDecode(jsonMap);
-      }
       if (checkCode) {
-        var data = result.data as Map;
-        checkErrno(data);
-        return result.data['data'];
+        if (jsonMap is String) {
+          jsonMap = jsonDecode(jsonMap);
+        }
+        if (jsonMap is! Map) {
+          throw AppError("请求失败,请检查网络".ui);
+        }
+        checkErrno(jsonMap);
+        return jsonMap['data'];
       }
       return result.data;
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.cancel) {
+        rethrow;
+      }
       if (e.type == DioExceptionType.badResponse) {
         return throw AppError("请求失败:状态码：${e.response?.statusCode ?? -1}".ui);
       }

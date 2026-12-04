@@ -36,7 +36,8 @@ class ComicDetailRelatedPage extends StatelessWidget {
               padding: AppStyle.edgeInsetsA12.copyWith(top: 0),
               children: [
                 ...related.authorComics.map(
-                  (e) => buildCard("${e.authorName}的其他作品".ui, e.data, onTap: () {
+                  (e) =>
+                      buildCard("${e.authorName}的其他作品".ui, e.data, onTap: () {
                     AppNavigator.toComicAuthorDetail(e.authorId);
                   }),
                 ),

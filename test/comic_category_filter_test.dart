@@ -60,7 +60,9 @@ void main() {
 
   test("标签表按维度分好组", () {
     expect(
-      kComicTagTable.where((x) => x.dimension == ComicTagDimension.status).length,
+      kComicTagTable
+          .where((x) => x.dimension == ComicTagDimension.status)
+          .length,
       2,
     );
     expect(
@@ -91,18 +93,27 @@ void main() {
     final groups = _buildGroups();
     CategoryDetailController.applyEntryTag(groups, 2310, "完结");
     expect(
-      groups.firstWhere((x) => x.dimension == ComicTagDimension.status).selectId.value,
+      groups
+          .firstWhere((x) => x.dimension == ComicTagDimension.status)
+          .selectId
+          .value,
       2310,
     );
     expect(
-      groups.firstWhere((x) => x.dimension == ComicTagDimension.theme).selectId.value,
+      groups
+          .firstWhere((x) => x.dimension == ComicTagDimension.theme)
+          .selectId
+          .value,
       0,
     );
 
     final zoneGroups = _buildGroups();
     CategoryDetailController.applyEntryTag(zoneGroups, 2304, "日本");
     expect(
-      zoneGroups.firstWhere((x) => x.dimension == ComicTagDimension.zone).selectId.value,
+      zoneGroups
+          .firstWhere((x) => x.dimension == ComicTagDimension.zone)
+          .selectId
+          .value,
       2304,
     );
   });

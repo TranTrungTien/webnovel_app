@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:zai_x/models/novel/category_filter_model.dart';
 import 'package:zai_x/models/novel/category_model.dart';
 import 'package:zai_x/models/novel/category_novel_model.dart';
+import 'package:zai_x/models/novel/discover_model.dart';
 import 'package:zai_x/models/novel/detail_model.dart';
 import 'package:zai_x/models/novel/latest_model.dart';
 import 'package:zai_x/models/novel/rank_model.dart';
@@ -26,26 +30,24 @@ class NovelRequest {
   }
 
   /// 轻小说-发现（男频 / 女频 / 完本）
-  Future<List<NovelLatestModel>> discover({
-    required String channel,
-    int sort = 0,
+  Future<NovelDiscoverResponseModel> discover({
+    String? channel,
+    String? sort,
     int page = 1,
   }) async {
-    var list = <NovelLatestModel>[];
     var result = await HttpClient.instance.getJson(
       '/novel/discover',
       queryParameters: {
-        "channel": channel,
-        "sort": sort,
+        if (channel != null && channel.isNotEmpty) "channel": channel,
+        if (sort != null && sort.isNotEmpty) "sort": sort,
         "page": page,
         "size": 20,
       },
       checkCode: true,
     );
-    for (var item in result["novelList"]) {
-      list.add(NovelLatestModel.fromJson(item));
-    }
-    return list;
+    return NovelDiscoverResponseModel.fromJson(
+      Map<String, dynamic>.from(result as Map),
+    );
   }
 
   /// 轻小说-更新
@@ -284,5 +286,125 @@ class NovelRequest {
     }
 
     return result;
+  }
+
+  /// 流式获取小说章节翻译（SSE）
+  Stream<NovelStreamEvent> streamNovelChapter({
+    required int volumeId,
+    required int chapterId,
+    CancelToken? cancel,
+  }) async* {
+    final response = await HttpClient.instance.dio.get<ResponseBody>(
+      Api.getNovelStreamUrl(volumeId: volumeId, chapterId: chapterId),
+      cancelToken: cancel,
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: const {
+          'Accept': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+        },
+        receiveTimeout: const Duration(seconds: 120),
+      ),
+    );
+
+    final body = response.data;
+    if (body == null) {
+      throw Exception('Empty SSE response stream');
+    }
+
+    String currentEvent = 'message';
+    final dataLines = <String>[];
+
+    await for (final line in body.stream
+        .cast<List<int>>()
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())) {
+      if (line.isEmpty) {
+        if (dataLines.isNotEmpty) {
+          final rawData = dataLines.join('\n');
+          dataLines.clear();
+          final ev = NovelStreamEvent.tryParse(currentEvent, rawData);
+          currentEvent = 'message';
+          if (ev != null) yield ev;
+        }
+        continue;
+      }
+      if (line.startsWith(':')) continue;
+      if (line.startsWith('event:')) {
+        currentEvent = line.substring(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataLines.add(line.substring(5).trimLeft());
+      }
+    }
+
+    if (dataLines.isNotEmpty) {
+      final ev = NovelStreamEvent.tryParse(currentEvent, dataLines.join('\n'));
+      if (ev != null) yield ev;
+    }
+  }
+
+  /// 提交段落译文校对反馈（锁定译文并训练 AI 记忆）
+  Future<Map<String, dynamic>> submitParagraphFeedback({
+    required int volumeId,
+    required int chapterId,
+    required int seqIndex,
+    required int rating,
+    required String issueType,
+    String? correctedVi,
+  }) async {
+    final result = await HttpClient.instance.postJson(
+      Api.getNovelParagraphFeedbackUrl(),
+      baseUrl: '',
+      data: {
+        'volumeId': volumeId,
+        'chapterId': chapterId,
+        'seqIndex': seqIndex,
+        'rating': rating,
+        'issueType': issueType,
+        if (correctedVi != null && correctedVi.trim().isNotEmpty)
+          'correctedVi': correctedVi.trim(),
+      },
+      checkCode: true,
+    );
+    return result is Map<String, dynamic> ? result : <String, dynamic>{};
+  }
+}
+
+class NovelStreamEvent {
+  final String
+      type; // title_translated | paragraph_translated | done | error | ping
+  final int? seqIndex;
+  final String? textVi;
+  final String? titleVi;
+  final bool isHumanLocked;
+  final String? message;
+
+  const NovelStreamEvent({
+    required this.type,
+    this.seqIndex,
+    this.textVi,
+    this.titleVi,
+    this.isHumanLocked = false,
+    this.message,
+  });
+
+  static NovelStreamEvent? tryParse(String eventName, String rawData) {
+    if (eventName == 'ping') return const NovelStreamEvent(type: 'ping');
+    try {
+      final decoded = jsonDecode(rawData);
+      if (decoded is! Map) return null;
+      return NovelStreamEvent(
+        type: eventName,
+        seqIndex: int.tryParse(
+            '${decoded['seqIndex'] ?? decoded['seq_index'] ?? ''}'),
+        textVi: (decoded['textVi'] ?? decoded['text_translated'])?.toString(),
+        titleVi: (decoded['titleVi'] ?? decoded['title_vi'])?.toString(),
+        isHumanLocked: decoded['isHumanLocked'] == true ||
+            decoded['is_human_locked'] == true,
+        message: decoded['message']?.toString(),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 }

@@ -14,7 +14,10 @@ class NovelSearchPage extends StatelessWidget {
   final String keyword;
   final NovelSearchController controller;
   NovelSearchPage({this.keyword = "", super.key})
-      : controller = Get.put(NovelSearchController(keyword));
+      : controller = Get.put(
+          NovelSearchController(keyword),
+          tag: DateTime.now().millisecondsSinceEpoch.toString(),
+        );
 
   @override
   Widget build(BuildContext context) {

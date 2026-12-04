@@ -25,7 +25,8 @@ class TaskCenterController extends BaseController {
   final credits = RxnInt();
 
   /// 累计签到概况
-  final signSummary = Rx<SignSummary>(SignSummary(continuousDays: 0, totalDays: 0));
+  final signSummary =
+      Rx<SignSummary>(SignSummary(continuousDays: 0, totalDays: 0));
 
   /// 手动展开的分组：全部领完的分组预设收起来
   final expandedGroups = <String>{}.obs;

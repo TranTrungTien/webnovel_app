@@ -150,7 +150,8 @@ void main() {
 
     test('a few extra characters is close', () {
       expect(AiSearchEngine.titleMatch('咒术回战', '咒术回战 0'), 1);
-      expect(AiSearchEngine.titleMatch('关于我转生变成史莱姆这档事 第二部', '关于我转生变成史莱姆这档事'), 1);
+      expect(
+          AiSearchEngine.titleMatch('关于我转生变成史莱姆这档事 第二部', '关于我转生变成史莱姆这档事'), 1);
     });
 
     test('art books, spin-offs and other works do not count', () {
@@ -294,7 +295,10 @@ void main() {
       final preferred = AiSearchEngine.mergeBatches([
         [item(1, 2), item(2, 1), item(3, 2)],
         [item(4, 2), item(5, 1)],
-      ], preferred: {3, 5});
+      ], preferred: {
+        3,
+        5
+      });
       expect(preferred.map((e) => e.work.id), [3, 1, 4, 5, 2]);
     });
   });
