@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/models/comic/author_model.dart';
@@ -125,7 +126,7 @@ class ComicAuthorDetailPage extends StatelessWidget {
             Center(
               child: Obx(
                 () => UserService.instance.subscribedComicIds.contains(item.id)
-                    ? IconButton(
+                    ? AppIconButton(
                         icon: const Icon(Icons.favorite),
                         onPressed: () {
                           UserService.instance.cancelSubscribe(
@@ -134,7 +135,7 @@ class ComicAuthorDetailPage extends StatelessWidget {
                           );
                         },
                       )
-                    : IconButton(
+                    : AppIconButton(
                         icon: const Icon(Icons.favorite_border),
                         onPressed: () {
                           UserService.instance.addSubscribe(

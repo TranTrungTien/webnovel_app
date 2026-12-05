@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/modules/comic/category_detail/category_detail_controller.dart';
 import 'package:zai_x/routes/app_navigator.dart';
@@ -29,7 +30,7 @@ class CategoryDetailPage extends StatelessWidget {
         ),
         actions: [
           Builder(
-            builder: (BuildContext context) => IconButton(
+            builder: (BuildContext context) => AppIconButton(
               icon: const Icon(Remix.filter_line),
               onPressed: () {
                 Scaffold.of(context).openEndDrawer();

@@ -23,6 +23,7 @@ class NovelHomePage extends GetView<NovelHomeController> {
         ],
         controller: controller.tabController,
         onSearchTap: controller.search,
+        sectionTitle: '轻小说'.ui,
         searchPlaceholder: "Tìm tên truyện, tác giả hoặc dán link 69shuba...",
       ),
       body: TabBarView(

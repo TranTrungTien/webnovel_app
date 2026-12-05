@@ -98,16 +98,10 @@ class _HitomiTagPickerState extends State<HitomiTagPicker> {
                               child: Text('加载失败，请重试'.ui)));
                     }
                     if (snapshot.connectionState != ConnectionState.done) {
-                      return const AppLoaddingWidget(
-                        width: 72,
-                        padding: EdgeInsets.zero,
-                      );
+                      return const AppLoaddingWidget.compact();
                     }
                     if (!snapshot.hasData) {
-                      return const AppLoaddingWidget(
-                        width: 72,
-                        padding: EdgeInsets.zero,
-                      );
+                      return const AppLoaddingWidget.compact();
                     }
                     final tags = searchTags(snapshot.data!, keyword);
                     if (tags.isEmpty) {

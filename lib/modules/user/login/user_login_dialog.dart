@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 import 'package:zai_x/modules/user/login/user_login_controller.dart';
@@ -25,7 +26,7 @@ class UserLoginDialog extends StatelessWidget {
             ListTile(
               contentPadding: AppStyle.edgeInsetsL12,
               title: Text("登录".ui),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
               ),
@@ -82,7 +83,7 @@ class UserLoginDialog extends StatelessWidget {
                     onPressed:
                         controller.loadding.value ? null : controller.login,
                     child: controller.loadding.value
-                        ? const AppLoaddingWidget.compact(width: 32)
+                        ? const AppLoaddingWidget.compact()
                         : Text("登录".ui),
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'package:zai_x/app/platform_info.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_color.dart';
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/app_style.dart';
@@ -315,7 +316,7 @@ getImgLinks();
           children: [
             ListTile(
               title: Text("设置".ui),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 onPressed: AppNavigator.closePage,
                 icon: Icon(Icons.close),
               ),

@@ -67,7 +67,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                           ? null
                           : controller.selectAll,
                       icon: controller.isSelectingAll.value
-                          ? const AppLoaddingWidget.compact(width: 20)
+                          ? const AppLoaddingWidget.compact()
                           : const Icon(Remix.checkbox_line, size: 20),
                       label: Text(controller.isSelectingAll.value
                           ? "正在加载 ${controller.volumes.fold<int>(0, (sum, volume) => sum + volume.chapters.length)}/${controller.totalChapterCount}"
@@ -182,7 +182,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                         ? null
                         : controller.loadMoreChapters,
                     icon: controller.isLoadingMoreChapters.value
-                        ? const AppLoaddingWidget.compact(width: 20)
+                        ? const AppLoaddingWidget.compact()
                         : const Icon(Icons.expand_more),
                     label: Text(
                       controller.isLoadingMoreChapters.value

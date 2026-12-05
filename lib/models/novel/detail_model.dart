@@ -1,49 +1,9 @@
 import 'dart:convert';
 
 import 'package:zai_x/models/json_utils.dart';
+import 'package:zai_x/models/novel/metadata_field.dart';
 
-class NovelMetadataField {
-  const NovelMetadataField({
-    required this.key,
-    required this.label,
-    required this.type,
-    required this.value,
-    this.unit,
-  });
-
-  factory NovelMetadataField.fromJson(Map<String, dynamic> json) {
-    final rawValue = json['value'];
-    final value = rawValue is List
-        ? rawValue
-            .map((item) => item?.toString() ?? '')
-            .where((item) => item.isNotEmpty)
-            .toList()
-        : rawValue is String || rawValue is num
-            ? rawValue
-            : null;
-    return NovelMetadataField(
-      key: asString(json['key']),
-      label: asString(json['label']),
-      type: asString(json['type'], defaultValue: 'text'),
-      value: value,
-      unit: asNullableString(json['unit']),
-    );
-  }
-
-  final String key;
-  final String label;
-  final String type;
-  final Object? value;
-  final String? unit;
-
-  Map<String, dynamic> toJson() => {
-        'key': key,
-        'label': label,
-        'type': type,
-        'value': value,
-        if (unit != null) 'unit': unit,
-      };
-}
+export 'metadata_field.dart';
 
 class NovelDetailModel {
   NovelDetailModel({
@@ -117,22 +77,27 @@ class NovelDetailDataModel {
         .map((e) => e.toString())
         .toList();
     final authors = asString(json['authors']);
-    final metadata = json.containsKey('metadata')
-        ? asJsonList(json['metadata'])
-            .whereType<Map>()
-            .map((item) => NovelMetadataField.fromJson(asJsonMap(item)))
-            .where((item) => item.value != null)
-            .toList()
-        : _legacyNovelMetadata(
-            authors: authors,
-            types: types,
-            status: status,
-            latestChapter: lastUpdateChapterName,
-            updatedAt: lastUpdateTime,
-            wordCount: wordCount,
-            chapterCount: chapterCount,
-            description: introduction,
-          );
+    final legacyMetadata = _legacyNovelMetadata(
+      authors: authors,
+      types: types,
+      status: status,
+      latestChapter: lastUpdateChapterName,
+      updatedAt: lastUpdateTime,
+      wordCount: wordCount,
+      chapterCount: chapterCount,
+      description: introduction,
+    );
+    final metadataByKey = <String, NovelMetadataField>{
+      for (final field in legacyMetadata) field.key: field,
+    };
+    for (final item in asJsonList(json['metadata']).whereType<Map>()) {
+      final field = NovelMetadataField.fromJson(asJsonMap(item));
+      if (field.value != null && field.key.isNotEmpty) {
+        // Origin-specific metadata wins; stable top-level fields fill any gaps.
+        metadataByKey[field.key] = field;
+      }
+    }
+    final metadata = metadataByKey.values.toList();
 
     return NovelDetailDataModel(
       novelId: novelId,

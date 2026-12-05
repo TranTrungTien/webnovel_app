@@ -173,7 +173,7 @@ class ComicSelectChapterPage extends StatelessWidget {
           ),
           LayoutBuilder(builder: (ctx, constraints) {
             var count = constraints.maxWidth ~/ 160;
-            if (count < 3) count = 3;
+            if (count < 2) count = 2;
 
             return Obx(
               () => MasonryGridView.count(

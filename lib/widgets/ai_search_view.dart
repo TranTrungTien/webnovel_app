@@ -138,7 +138,7 @@ class AiSearchResultView extends StatelessWidget {
       children.add(Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const AppLoaddingWidget.compact(width: 24),
+          const AppLoaddingWidget.compact(),
           AppStyle.hGap8,
           Flexible(child: Text(session.moreStage.value.ui, style: grey)),
         ],
@@ -185,7 +185,7 @@ class AiSearchResultView extends StatelessWidget {
     final message = summary.isEmpty
         ? session.stage.value.ui
         : '${session.stage.value.ui}\n\n${"AI 理解：$summary".ui}';
-    return AppLoaddingWidget(message: message);
+    return AppLoaddingWidget.compact(message: message);
   }
 
   Widget _buildError(BuildContext context) {

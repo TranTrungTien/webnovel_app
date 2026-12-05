@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
@@ -37,7 +38,7 @@ class NovelReaderSheets {
           children: [
             ListTile(
               title: Text("设置".ui),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
               ),
@@ -55,7 +56,7 @@ class NovelReaderSheets {
                             children: [
                               Text("屏幕亮度".ui),
                               const Spacer(),
-                              IconButton(
+                              AppIconButton(
                                 tooltip: "跟随系统".ui,
                                 onPressed: controller
                                     .settings.resetReaderBrightnessSetting,
@@ -315,7 +316,7 @@ class NovelReaderSheets {
               (path) => RadioListTile<String>(
                 title: Text(NovelFontService.instance.getFontName(path)),
                 controlAffinity: ListTileControlAffinity.leading,
-                secondary: IconButton(
+                secondary: AppIconButton(
                   tooltip: "删除字体".ui,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => deleteFont(controller, path),
@@ -397,7 +398,7 @@ class NovelReaderSheets {
           children: [
             ListTile(
               title: Text("目录(${controller.chapters.length})".ui),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
               ),

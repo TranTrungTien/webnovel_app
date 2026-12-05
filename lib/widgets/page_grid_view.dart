@@ -1,6 +1,7 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:zai_x/app/controller/base_controller.dart';
+import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/widgets/status/app_empty_widget.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
@@ -64,18 +65,32 @@ class _PageGridViewState extends State<PageGridView> {
                     clamping: false, infiniteOffset: 70, triggerOffset: 70)
                 : null,
             controller: pageController.easyRefreshController,
-            onLoad: widget.loadMore
-                ? () => pageController.loadData(showPageLoading: false)
-                : null,
+            onLoad: widget.loadMore ? pageController.loadMoreData : null,
             onRefresh: () => pageController.refreshData(showPageLoading: false),
-            child: MasonryGridView.count(
-              padding: widget.padding ?? EdgeInsets.zero,
-              controller: pageController.scrollController,
-              itemCount: pageController.list.length,
-              itemBuilder: widget.itemBuilder,
-              crossAxisCount: widget.crossAxisCount,
-              crossAxisSpacing: widget.crossAxisSpacing,
-              mainAxisSpacing: widget.mainAxisSpacing,
+            child: AppResponsive.constrainWidth(
+              LayoutBuilder(builder: (context, constraints) {
+                final padding = AppResponsive.scrollContentPadding(
+                  context,
+                  widget.padding ?? EdgeInsets.zero,
+                );
+                final maxColumns = AppResponsive.gridColumns(
+                  constraints.maxWidth,
+                  minTileWidth: 136,
+                  spacing: widget.crossAxisSpacing,
+                  horizontalPadding: padding.horizontal,
+                );
+                return MasonryGridView.count(
+                  padding: padding,
+                  controller: pageController.scrollController,
+                  itemCount: pageController.list.length,
+                  itemBuilder: widget.itemBuilder,
+                  crossAxisCount:
+                      widget.crossAxisCount.clamp(1, maxColumns).toInt(),
+                  crossAxisSpacing: widget.crossAxisSpacing,
+                  mainAxisSpacing: widget.mainAxisSpacing,
+                );
+              }),
+              maxWidth: AppResponsive.gridContentMaxWidth,
             ),
           ),
           Visibility(

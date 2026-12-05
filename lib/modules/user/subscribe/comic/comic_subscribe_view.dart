@@ -46,7 +46,8 @@ class ComicSubscribeView extends StatelessWidget {
                         if (controller.preparing.value)
                           const SliverToBoxAdapter(
                             child: SizedBox(
-                                height: 220, child: AppLoaddingWidget()),
+                                height: 220,
+                                child: AppLoaddingWidget.compact()),
                           )
                         else if (controller.pageError.value)
                           SliverToBoxAdapter(
@@ -206,7 +207,7 @@ class ComicSubscribeView extends StatelessWidget {
     final saved = controller.savedAt.value;
     return Row(children: [
       if (controller.refreshing.value) ...[
-        const AppLoaddingWidget.compact(width: 20),
+        const AppLoaddingWidget.compact(),
         const SizedBox(width: 8),
       ],
       Expanded(
@@ -424,7 +425,7 @@ class ComicSubscribeView extends StatelessWidget {
               loading
                   ? const Padding(
                       padding: EdgeInsets.only(left: 6),
-                      child: const AppLoaddingWidget.compact(width: 20),
+                      child: AppLoaddingWidget.compact(),
                     )
                   : const Icon(
                       Icons.arrow_drop_down,

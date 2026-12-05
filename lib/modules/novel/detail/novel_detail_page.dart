@@ -1,6 +1,8 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/models/novel/detail_model.dart';
 import 'package:zai_x/modules/novel/detail/novel_detail_controller.dart';
 import 'package:zai_x/widgets/net_image.dart';
@@ -33,7 +35,7 @@ class NovelDetailPage extends StatelessWidget {
           ),
         ),
         actions: [
-          IconButton(
+          AppIconButton(
             onPressed: controller.share,
             icon: const Icon(Icons.share),
           ),
@@ -47,37 +49,40 @@ class NovelDetailPage extends StatelessWidget {
               child: EasyRefresh(
                 header: paperPlaneHeader(),
                 onRefresh: controller.refreshDetail,
-                child: ListView(
-                  padding: AppStyle.edgeInsetsA12,
-                  children: [
-                    _buildHeader(),
-                    Obx(
-                      () => Offstage(
-                        offstage: controller.history.value == null,
-                        child: Column(
-                          children: [
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                "上次看到：${controller.history.value?.volumeName ?? ""} ${controller.history.value?.chapterName ?? ""}"
-                                    .ui,
-                                style: Get.textTheme.titleSmall,
+                child: AppResponsive.constrainWidth(
+                  ListView(
+                    padding: AppStyle.edgeInsetsA12,
+                    children: [
+                      _buildHeader(),
+                      Obx(
+                        () => Offstage(
+                          offstage: controller.history.value == null,
+                          child: Column(
+                            children: [
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  "上次看到：${controller.history.value?.volumeName ?? ""} ${controller.history.value?.chapterName ?? ""}"
+                                      .ui,
+                                  style: Get.textTheme.titleSmall,
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () {
+                                  controller.read();
+                                },
                               ),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () {
-                                controller.read();
-                              },
-                            ),
-                            Divider(
-                              color: Colors.grey.withValues(alpha: .2),
-                              height: 1.0,
-                            ),
-                          ],
+                              Divider(
+                                color: Colors.grey.withValues(alpha: .2),
+                                height: 1.0,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    _buildChapter(),
-                  ],
+                      _buildChapter(),
+                    ],
+                  ),
+                  maxWidth: AppResponsive.listContentMaxWidth,
                 ),
               ),
             ),
@@ -165,13 +170,30 @@ class NovelDetailPage extends StatelessWidget {
   }
 
   Widget _buildHeader() {
-    const hiddenMetadataKeys = {'word_count', 'chapter_count'};
-    final metadata = controller.detail.value.metadata
+    final detail = controller.detail.value;
+    final metadata = detail.metadata.toList();
+    // Some origins expose word count only through the stable top-level field.
+    // Prefer their richer metadata field when present, and use this as fallback.
+    if (detail.wordCount > 0 &&
+        !metadata.any((field) => field.key == 'word_count')) {
+      metadata.add(
+        NovelMetadataField(
+          key: 'word_count',
+          label: 'Số chữ',
+          type: 'number',
+          value: detail.wordCount,
+          unit: 'chữ',
+        ),
+      );
+    }
+    const hiddenMetadataKeys = {'chapter_count'};
+    final visibleMetadata = metadata
         .where((field) => !hiddenMetadataKeys.contains(field.key))
         .toList();
     final compactMetadata =
-        metadata.where((field) => field.type != 'long_text');
-    final descriptions = metadata.where((field) => field.type == 'long_text');
+        visibleMetadata.where((field) => field.type != 'long_text');
+    final descriptions =
+        visibleMetadata.where((field) => field.type == 'long_text');
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,19 +225,6 @@ class NovelDetailPage extends StatelessWidget {
             ),
           ],
         ),
-        AppStyle.vGap12,
-        Obx(
-          () => SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: controller.read,
-              icon: const Icon(Icons.menu_book_rounded, size: 18),
-              label: Text(
-                controller.history.value != null ? "继续阅读".ui : "立即阅读".ui,
-              ),
-            ),
-          ),
-        ),
         for (final field in descriptions) ...[
           AppStyle.vGap12,
           _buildDescription(field),
@@ -241,28 +250,32 @@ class NovelDetailPage extends StatelessWidget {
 
     final theme = Theme.of(Get.context!);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Wrap(
-        spacing: 6,
-        runSpacing: 5,
+        spacing: 5,
+        runSpacing: 4,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
             '${field.label.ui}:',
-            style: TextStyle(fontSize: 12, color: theme.hintColor),
+            style: TextStyle(fontSize: 11, color: theme.hintColor),
           ),
           for (final tag in tags)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: .5),
-                borderRadius: BorderRadius.circular(16),
+                color: theme.colorScheme.primary.withValues(alpha: .07),
+                border: Border.all(
+                  color: theme.colorScheme.primary.withValues(alpha: .16),
+                ),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 tag.i18n,
                 style: TextStyle(
-                  color: theme.colorScheme.onPrimaryContainer,
-                  fontSize: 12,
+                  color: theme.colorScheme.primary,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -415,7 +428,7 @@ class NovelDetailPage extends StatelessWidget {
                               ? null
                               : controller.loadMoreChapters,
                           icon: controller.isLoadingMoreChapters.value
-                              ? const AppLoaddingWidget.compact(width: 24)
+                              ? const AppLoaddingWidget.compact()
                               : const Icon(Icons.expand_more),
                           label: Text(
                             controller.isLoadingMoreChapters.value

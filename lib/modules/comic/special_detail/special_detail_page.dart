@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
@@ -202,7 +203,7 @@ class SpecialDetailPage extends StatelessWidget {
             Obx(() {
               final subscribed = UserService.instance.subscribedComicIds
                   .contains(item.comicId);
-              return IconButton(
+              return AppIconButton(
                 tooltip: (subscribed ? "取消订阅" : "订阅").ui,
                 icon: Icon(subscribed ? Icons.favorite : Icons.favorite_border),
                 onPressed: () => subscribed

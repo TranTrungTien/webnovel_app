@@ -104,7 +104,7 @@ class BasePageController<T> extends BaseController {
   }
 
   Future loadData({bool showPageLoading = true}) async {
-    if (loadding) return;
+    if (loadding) return IndicatorResult.success;
     loadding = true;
     try {
       pageError.value = false;
@@ -131,12 +131,26 @@ class BasePageController<T> extends BaseController {
         list.addAll(result);
       }
       _hasLoadedOnce = true;
+      return result.isEmpty
+          ? IndicatorResult.noMore
+          : IndicatorResult.success;
     } catch (e) {
       handleError(e, showPageError: currentPage == 1 && list.isEmpty);
+      return IndicatorResult.fail;
     } finally {
       loadding = false;
       pageLoadding.value = false;
     }
+  }
+
+  /// Adapts page loading results to EasyRefresh without changing the
+  /// overridable `loadData` signature used by existing controllers.
+  Future<IndicatorResult> loadMoreData() async {
+    final result = await loadData(showPageLoading: false);
+    if (result is IndicatorResult) return result;
+    return canLoadMore.value
+        ? IndicatorResult.success
+        : IndicatorResult.noMore;
   }
 
   Future<List<T>> getData(int page, int pageSize) async {

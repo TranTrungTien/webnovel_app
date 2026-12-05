@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/models/novel/rank_model.dart';
@@ -10,6 +11,7 @@ import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/page_list_view.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
+import 'package:zai_x/models/novel/metadata_field.dart';
 
 class NovelRankView extends StatelessWidget {
   final NovelRankController controller;
@@ -177,6 +179,11 @@ class NovelRankView extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(item.status.i18n,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
+                  if (novelMetadataSummary(item.metadata).isNotEmpty)
+                    Text(novelMetadataSummary(item.metadata),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.grey, fontSize: 12)),
                   Text(item.lastUpdateChapterName,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                   const SizedBox(height: 2),
@@ -186,7 +193,7 @@ class NovelRankView extends StatelessWidget {
             Center(
               child: Obx(
                 () => UserService.instance.subscribedNovelIds.contains(item.id)
-                    ? IconButton(
+                    ? AppIconButton(
                         icon: const Icon(Icons.favorite),
                         onPressed: () {
                           UserService.instance.cancelSubscribe(
@@ -195,7 +202,7 @@ class NovelRankView extends StatelessWidget {
                           );
                         },
                       )
-                    : IconButton(
+                    : AppIconButton(
                         icon: const Icon(Icons.favorite_border),
                         onPressed: () {
                           UserService.instance.addSubscribe(

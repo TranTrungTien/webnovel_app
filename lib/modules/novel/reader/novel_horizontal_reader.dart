@@ -299,7 +299,7 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
             // full-page loader is active; keeping a second loader here duplicates it.
             ? widget.text.isEmpty
                 ? const SizedBox.shrink()
-                : AppLoaddingWidget(message: "正在排版章节...".ui)
+                : AppLoaddingWidget.compact(message: "正在排版章节...".ui)
             : PageView.builder(
                 controller: widget.controller,
                 reverse: widget.reverse,

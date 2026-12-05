@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/routes/app_navigator.dart';
 import 'package:zai_x/app/i18n.dart';
 
@@ -10,7 +11,7 @@ class TestSubRoutePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text("测试路由".ui),
-        leading: IconButton(
+        leading: AppIconButton(
           onPressed: () {
             AppNavigator.closePage();
           },

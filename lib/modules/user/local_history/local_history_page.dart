@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/modules/user/local_history/comic/comic_history_view.dart';
 import 'package:zai_x/modules/user/local_history/novel/novel_history_view.dart';
@@ -24,7 +25,7 @@ class LocalHistoryPage extends StatelessWidget {
         actions: [
           Obx(() => Visibility(
                 visible: UserService.instance.logined.value,
-                child: IconButton(
+                child: AppIconButton(
                   tooltip: '云端记录'.ui,
                   icon: const Icon(Icons.cloud_outlined),
                   onPressed: () => AppNavigator.toUserHistory(

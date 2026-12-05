@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:zai_x/models/json_utils.dart';
+import 'package:zai_x/models/novel/metadata_field.dart';
 
 class NovelSearchModel {
   NovelSearchModel({
@@ -13,6 +14,7 @@ class NovelSearchModel {
     this.status,
     this.types,
     this.subNums,
+    this.metadata = const [],
   });
 
   factory NovelSearchModel.fromJson(Map<String, dynamic> json) =>
@@ -26,6 +28,7 @@ class NovelSearchModel {
         status: asNullableString(json['status']),
         types: asNullableString(json['types']),
         subNums: asNullableInt(json['sub_nums']),
+        metadata: _readMetadata(json['metadata']),
       );
 
   int id;
@@ -37,6 +40,7 @@ class NovelSearchModel {
   String? status;
   String? types;
   int? subNums;
+  List<NovelMetadataField> metadata;
 
   @override
   String toString() => jsonEncode(this);
@@ -51,5 +55,12 @@ class NovelSearchModel {
         'status': status,
         'types': types,
         'sub_nums': subNums,
+        'metadata': metadata,
       };
 }
+
+List<NovelMetadataField> _readMetadata(dynamic value) => asJsonList(value)
+    .whereType<Map>()
+    .map((item) => NovelMetadataField.fromJson(asJsonMap(item)))
+    .where((item) => item.value != null)
+    .toList();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'hitomi_reader.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/services/local_storage_service.dart';
@@ -271,7 +272,7 @@ class _HitomiPageState extends State<HitomiPage> {
         appBar: AppBar(
             title: Text('画廊'.ui),
             actions: [
-              IconButton(
+              AppIconButton(
                   tooltip: '隐藏入口'.ui,
                   icon: const Icon(Icons.visibility_off_outlined),
                   onPressed: () async {
@@ -325,7 +326,7 @@ class _HitomiPageState extends State<HitomiPage> {
                           decoration: InputDecoration(
                               labelText: '标签、作品 ID 或链接'.ui,
                               helperText: 'tag / artist:name / group:name',
-                              suffixIcon: IconButton(
+                              suffixIcon: AppIconButton(
                                   onPressed: () => load(),
                                   icon: const Icon(Icons.search)))),
                       Wrap(spacing: 12, children: [
@@ -391,7 +392,7 @@ class _HitomiPageState extends State<HitomiPage> {
                             selectedTags.isNotEmpty ||
                             language != 'chinese' ||
                             query.text.isNotEmpty)
-                          IconButton(
+                          AppIconButton(
                               tooltip: '清除筛选'.ui,
                               onPressed: () {
                                 query.clear();
@@ -414,7 +415,7 @@ class _HitomiPageState extends State<HitomiPage> {
                       if (loading)
                         const Padding(
                           padding: EdgeInsets.all(12),
-                          child: AppLoaddingWidget.compact(width: 32),
+                          child: AppLoaddingWidget.compact(),
                         ),
                     ]));
           }),

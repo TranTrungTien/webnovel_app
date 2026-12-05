@@ -1,6 +1,7 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:zai_x/app/controller/base_controller.dart';
+import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/widgets/status/app_empty_widget.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
@@ -63,35 +64,39 @@ class _PageListViewState extends State<PageListView> {
                     clamping: false, infiniteOffset: 70, triggerOffset: 70)
                 : null,
             controller: pageController.easyRefreshController,
-            onLoad: widget.loadMore
-                ? () => pageController.loadData(showPageLoading: false)
-                : null,
+            onLoad: widget.loadMore ? pageController.loadMoreData : null,
             onRefresh: () => pageController.refreshData(showPageLoading: false),
-            child: ListView.separated(
-              padding: widget.padding ?? EdgeInsets.zero,
-              controller: pageController.scrollController,
-              itemCount: widget.header == null
-                  ? pageController.list.length
-                  : pageController.list.length + 1,
-              itemBuilder: widget.header == null
-                  ? widget.itemBuilder
-                  : (context, index) {
-                      if (index == 0) {
-                        return widget.header!;
-                      }
-                      return widget.itemBuilder.call(context, index - 1);
-                    },
-              separatorBuilder: widget.header == null
-                  ? (widget.separatorBuilder ??
-                      (context, i) => const SizedBox())
-                  : (context, index) {
-                      if (index == 0) {
-                        return const SizedBox();
-                      }
-                      return widget.separatorBuilder
-                              ?.call(context, index - 1) ??
-                          const SizedBox();
-                    },
+            child: AppResponsive.constrainWidth(
+              ListView.separated(
+                padding: AppResponsive.scrollContentPadding(
+                  context,
+                  widget.padding ?? EdgeInsets.zero,
+                ),
+                controller: pageController.scrollController,
+                itemCount: widget.header == null
+                    ? pageController.list.length
+                    : pageController.list.length + 1,
+                itemBuilder: widget.header == null
+                    ? widget.itemBuilder
+                    : (context, index) {
+                        if (index == 0) {
+                          return widget.header!;
+                        }
+                        return widget.itemBuilder.call(context, index - 1);
+                      },
+                separatorBuilder: widget.header == null
+                    ? (widget.separatorBuilder ??
+                        (context, i) => const SizedBox())
+                    : (context, index) {
+                        if (index == 0) {
+                          return const SizedBox();
+                        }
+                        return widget.separatorBuilder
+                                ?.call(context, index - 1) ??
+                            const SizedBox();
+                      },
+              ),
+              maxWidth: AppResponsive.listContentMaxWidth,
             ),
           ),
           Visibility(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/app_style.dart';
@@ -26,7 +27,7 @@ class TaskCenterPage extends StatelessWidget {
       appBar: AppBar(
         title: Text("任务中心".ui),
         actions: [
-          IconButton(
+          AppIconButton(
             tooltip: "复制原始资料".ui,
             onPressed: controller.copyRaw,
             icon: const Icon(Icons.copy_all, size: 20),

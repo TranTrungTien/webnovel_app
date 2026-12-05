@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zai_x/app/app_style.dart';
-import 'package:get/get.dart';
+import 'package:zai_x/app/responsive.dart';
 
 class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Tab> tabs;
@@ -9,6 +9,7 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? action;
   final VoidCallback? onSearchTap;
   final String? searchPlaceholder;
+  final String? sectionTitle;
 
   const TabAppBar({
     required this.tabs,
@@ -16,6 +17,7 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.action,
     this.onSearchTap,
     this.searchPlaceholder,
+    this.sectionTitle,
     super.key,
   });
 
@@ -58,39 +60,60 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Material(
-              color: pillColor,
-              borderRadius: BorderRadius.circular(22),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(22),
-                onTap: onSearchTap,
-                child: SizedBox(
-                  height: 40,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(
-                      children: [
-                        Icon(Icons.search_rounded, size: 20, color: hintColor),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            searchPlaceholder ?? "Tìm kiếm...",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              color: hintColor,
+          AppResponsive.constrainWidth(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  if (sectionTitle != null) ...[
+                    Text(
+                      sectionTitle!,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Material(
+                      color: pillColor,
+                      borderRadius: BorderRadius.circular(22),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: onSearchTap,
+                        child: SizedBox(
+                          height: 40,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            child: Row(
+                              children: [
+                                Icon(Icons.search_rounded,
+                                    size: 20, color: hintColor),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    searchPlaceholder ?? "Tìm kiếm...",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      color: hintColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
+            maxWidth: AppResponsive.listContentMaxWidth,
           ),
           const SizedBox(height: 4),
           SizedBox(

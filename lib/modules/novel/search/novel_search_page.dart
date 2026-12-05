@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/models/novel/search_model.dart';
 import 'package:zai_x/modules/novel/search/novel_search_controller.dart';
@@ -9,6 +10,7 @@ import 'package:zai_x/widgets/page_list_view.dart';
 import 'package:zai_x/widgets/search_suggestion_view.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
+import 'package:zai_x/models/novel/metadata_field.dart';
 
 class NovelSearchPage extends StatelessWidget {
   final String keyword;
@@ -39,7 +41,7 @@ class NovelSearchPage extends StatelessWidget {
                 border: const OutlineInputBorder(),
                 prefixIcon: SizedBox(
                   width: 48,
-                  child: IconButton(
+                  child: AppIconButton(
                     onPressed: () {
                       AppNavigator.closePage();
                     },
@@ -48,7 +50,7 @@ class NovelSearchPage extends StatelessWidget {
                 ),
                 suffixIcon: SizedBox(
                   width: 48,
-                  child: IconButton(
+                  child: AppIconButton(
                     onPressed: controller.submit,
                     icon: const Icon(Icons.search),
                   ),
@@ -185,6 +187,11 @@ class NovelSearchPage extends StatelessWidget {
                   AppStyle.vGap4,
                   Text((item.types ?? "").i18n,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
+                  if (novelMetadataSummary(item.metadata).isNotEmpty)
+                    Text(novelMetadataSummary(item.metadata),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.grey, fontSize: 12)),
                   AppStyle.vGap4,
                   Text((item.lastName ?? "").i18n,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),

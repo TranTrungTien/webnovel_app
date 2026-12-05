@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:zai_x/models/json_utils.dart';
+import 'package:zai_x/models/novel/metadata_field.dart';
 
 class NovelRecommendModel {
   NovelRecommendModel({
@@ -52,6 +53,7 @@ class NovelRecommendItemModel {
     required this.objId,
     this.status,
     this.id,
+    this.metadata = const [],
   });
 
   factory NovelRecommendItemModel.fromJson(Map<String, dynamic> json) =>
@@ -64,6 +66,11 @@ class NovelRecommendItemModel {
         url: asNullableString(json['url']),
         objId: asNullableInt(json['obj_id']),
         status: asNullableString(json['status']),
+        metadata: asJsonList(json['metadata'])
+            .whereType<Map>()
+            .map((item) => NovelMetadataField.fromJson(asJsonMap(item)))
+            .where((item) => item.value != null)
+            .toList(),
       );
 
   int? id;
@@ -74,6 +81,7 @@ class NovelRecommendItemModel {
   String? url;
   int? objId;
   String? status;
+  List<NovelMetadataField> metadata;
 
   @override
   String toString() {
@@ -89,5 +97,6 @@ class NovelRecommendItemModel {
         'url': url,
         'obj_id': objId,
         'status': status,
+        'metadata': metadata,
       };
 }

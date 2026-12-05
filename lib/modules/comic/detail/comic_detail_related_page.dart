@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/models/comic/comic_related_model.dart';
 import 'package:zai_x/routes/app_navigator.dart';
@@ -20,7 +21,7 @@ class ComicDetailRelatedPage extends StatelessWidget {
         children: [
           ListTile(
             title: Text("作品相关".ui),
-            trailing: IconButton(
+            trailing: AppIconButton(
               onPressed: () {
                 AppNavigator.closePage();
               },
@@ -70,7 +71,7 @@ class ComicDetailRelatedPage extends StatelessWidget {
                   ),
                   Visibility(
                     visible: onTap != null,
-                    child: IconButton(
+                    child: AppIconButton(
                       onPressed: onTap,
                       icon: const Icon(Icons.chevron_right),
                     ),
@@ -79,7 +80,7 @@ class ComicDetailRelatedPage extends StatelessWidget {
               )),
           LayoutBuilder(builder: (ctx, constraints) {
             var count = constraints.maxWidth ~/ 160;
-            if (count < 3) count = 3;
+            if (count < 2) count = 2;
 
             return MasonryGridView.count(
               shrinkWrap: true,

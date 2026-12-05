@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/modules/news/detail/news_detail_controller.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/status/app_error_widget.dart';
@@ -37,7 +39,7 @@ class NewsDetailPage extends StatelessWidget {
           ),
         ),
         actions: [
-          IconButton(
+          AppIconButton(
             onPressed: controller.share,
             icon: const Icon(Icons.share),
           ),
@@ -133,45 +135,48 @@ class NewsDetailPage extends StatelessWidget {
 
   Widget buildHtml() {
     return Obx(
-      () => ListView(
-        padding: AppStyle.edgeInsetsA12,
-        children: [
-          Text(
-            controller.title.i18n,
-            style: Get.textTheme.titleLarge,
-          ),
-          AppStyle.vGap4,
-          Text(
-            "${controller.author.value}    ${controller.src.value}    ${controller.time.value}"
-                .i18n,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-          AppStyle.vGap12,
-          HtmlWidget(
-            controller.htmlContent.value.i18n,
-            textStyle: TextStyle(
-              fontSize: controller.settings.newsFontSize.value.toDouble(),
+      () => AppResponsive.constrainWidth(
+        ListView(
+          padding: AppStyle.edgeInsetsA12,
+          children: [
+            Text(
+              controller.title.i18n,
+              style: Get.textTheme.titleLarge,
             ),
-            customWidgetBuilder: (e) {
-              if (e.localName == "img") {
-                var imgSrc = e.attributes["src"];
-                imgSrc ??= e.attributes["data-original"];
-                return GestureDetector(
-                  child: NetImage(
-                    imgSrc!,
-                    borderRadius: 4,
-                  ),
-                  onTap: () {
-                    controller.showImageView(imgSrc ?? "");
-                  },
-                );
-              }
+            AppStyle.vGap4,
+            Text(
+              "${controller.author.value}    ${controller.src.value}    ${controller.time.value}"
+                  .i18n,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            AppStyle.vGap12,
+            HtmlWidget(
+              controller.htmlContent.value.i18n,
+              textStyle: TextStyle(
+                fontSize: controller.settings.newsFontSize.value.toDouble(),
+              ),
+              customWidgetBuilder: (e) {
+                if (e.localName == "img") {
+                  var imgSrc = e.attributes["src"];
+                  imgSrc ??= e.attributes["data-original"];
+                  return GestureDetector(
+                    child: NetImage(
+                      imgSrc!,
+                      borderRadius: 4,
+                    ),
+                    onTap: () {
+                      controller.showImageView(imgSrc ?? "");
+                    },
+                  );
+                }
 
-              return null;
-            },
-            onTapUrl: controller.onTapUrl,
-          ),
-        ],
+                return null;
+              },
+              onTapUrl: controller.onTapUrl,
+            ),
+          ],
+        ),
+        maxWidth: 900,
       ),
     );
   }

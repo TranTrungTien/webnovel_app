@@ -253,7 +253,7 @@ class DialogUtils {
                   }
                 },
                 loadingBuilder: (context, event) =>
-                    const AppLoaddingWidget.compact(width: 48),
+                    const AppLoaddingWidget.compact(),
                 pageController: pageController,
                 onPageChanged: ((i) {
                   index.value = i;

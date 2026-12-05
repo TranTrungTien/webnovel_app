@@ -1,7 +1,9 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_color.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/app/utils.dart';
 import 'package:zai_x/models/comic/detail_info.dart';
 import 'package:zai_x/modules/comic/detail/comic_detail_controller.dart';
@@ -37,7 +39,7 @@ class ComicDetailPage extends StatelessWidget {
         ),
         actions: [
           Obx(
-            () => IconButton(
+            () => AppIconButton(
               tooltip: '本机收藏'.ui,
               onPressed: controller.favorited.value
                   ? controller.cancelFavorite
@@ -47,7 +49,7 @@ class ComicDetailPage extends StatelessWidget {
                   : Remix.star_line),
             ),
           ),
-          IconButton(
+          AppIconButton(
             tooltip: '分享'.ui,
             onPressed: controller.share,
             icon: const Icon(Icons.share),
@@ -62,13 +64,16 @@ class ComicDetailPage extends StatelessWidget {
               child: EasyRefresh(
                 header: paperPlaneHeader(),
                 onRefresh: controller.refreshDetail,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  children: [
-                    _buildHeader(),
-                    _buildResume(context),
-                    _buildChapter(),
-                  ],
+                child: AppResponsive.constrainWidth(
+                  ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    children: [
+                      _buildHeader(),
+                      _buildResume(context),
+                      _buildChapter(),
+                    ],
+                  ),
+                  maxWidth: AppResponsive.listContentMaxWidth,
                 ),
               ),
             ),

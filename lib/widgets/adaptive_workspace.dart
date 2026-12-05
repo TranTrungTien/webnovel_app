@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/app/responsive.dart';
 
 /// Keep both trees mounted when a foldable changes size or a detail opens.
 class AdaptiveWorkspace extends StatelessWidget {
@@ -16,7 +17,8 @@ class AdaptiveWorkspace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
-      final split = showDetail && constraints.maxWidth >= 1000;
+      final split =
+          showDetail && constraints.maxWidth >= AppResponsive.splitViewWidth;
       final primaryWidth = split
           ? (constraints.maxWidth * .38).clamp(360.0, 480.0)
           : constraints.maxWidth;

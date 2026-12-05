@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/app/utils.dart';
@@ -99,7 +100,7 @@ class ComicLatestView extends StatelessWidget {
               child: Obx(
                 () => UserService.instance.subscribedComicIds
                         .contains(item.comicId.toInt())
-                    ? IconButton(
+                    ? AppIconButton(
                         icon: const Icon(Icons.favorite),
                         onPressed: () {
                           UserService.instance.cancelSubscribe(
@@ -108,7 +109,7 @@ class ComicLatestView extends StatelessWidget {
                           );
                         },
                       )
-                    : IconButton(
+                    : AppIconButton(
                         icon: const Icon(Icons.favorite_border),
                         onPressed: () {
                           UserService.instance.addSubscribe(

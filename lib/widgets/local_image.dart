@@ -64,7 +64,7 @@ class _LocalImageState extends State<LocalImage> {
         },
         frameBuilder: (context, child, frame, synchronous) {
           if (frame == null) {
-            return const AppLoaddingWidget.compact(width: 36);
+            return const AppLoaddingWidget.compact();
           }
 
           if (_notifiedPath != widget.path && widget.onLoaded != null) {

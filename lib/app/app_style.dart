@@ -25,17 +25,77 @@ class AppStyle {
     labelSmall: TextStyle(fontWeight: FontWeight.w400),
   );
 
-  static ThemeData _applyWeights(ThemeData base) => base.copyWith(
-        // Keep pointer hover from painting large Material ink surfaces over
-        // controls (notably BottomNavigationBar items in Flutter Web).
-        hoverColor: Colors.transparent,
-        textTheme: base.textTheme
-            .merge(_weightOverlay)
-            .apply(fontFamily: appFontFamily),
-        primaryTextTheme: base.primaryTextTheme
-            .merge(_weightOverlay)
-            .apply(fontFamily: appFontFamily),
-      );
+  static ThemeData _applyWeights(ThemeData base) {
+    const controlRadius = 10.0;
+    const iconRadius = 9.0;
+    final primary = AppColor.colorSchemeLight.primary;
+    final interactionOverlay = WidgetStateProperty.resolveWith<Color?>(
+      (states) {
+        if (states.contains(WidgetState.pressed)) {
+          return primary.withValues(alpha: .10);
+        }
+        if (states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.focused)) {
+          return primary.withValues(alpha: .055);
+        }
+        return null;
+      },
+    );
+    final controlShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(controlRadius),
+    );
+    final iconShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(iconRadius),
+    );
+
+    return base.copyWith(
+      // Keep ink feedback quiet. Bounded InkWells and Material controls use
+      // their own rectangular or rounded-rect shapes for the remaining tint.
+      hoverColor: primary.withValues(alpha: .045),
+      highlightColor: primary.withValues(alpha: .06),
+      splashColor: primary.withValues(alpha: .08),
+      focusColor: primary.withValues(alpha: .055),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(controlShape),
+          overlayColor: interactionOverlay,
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(controlShape),
+          overlayColor: interactionOverlay,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(controlShape),
+          overlayColor: interactionOverlay,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(controlShape),
+          overlayColor: interactionOverlay,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(iconShape),
+          overlayColor: interactionOverlay,
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        shape: controlShape,
+        selectedTileColor: primary.withValues(alpha: .08),
+      ),
+      textTheme:
+          base.textTheme.merge(_weightOverlay).apply(fontFamily: appFontFamily),
+      primaryTextTheme: base.primaryTextTheme
+          .merge(_weightOverlay)
+          .apply(fontFamily: appFontFamily),
+    );
+  }
 
   static ThemeData lightTheme = _applyWeights(ThemeData.light(
     useMaterial3: false,

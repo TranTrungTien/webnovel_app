@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/models/novel/latest_model.dart';
@@ -10,6 +11,7 @@ import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/page_list_view.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
+import 'package:zai_x/models/novel/metadata_field.dart';
 
 class NovelLatestView extends StatelessWidget {
   final NovelLatestController controller;
@@ -63,6 +65,13 @@ class NovelLatestView extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (novelMetadataSummary(item.metadata).isNotEmpty)
+                    Text(
+                      novelMetadataSummary(item.metadata),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
                   const SizedBox(height: 2),
                   Text(
                     [
@@ -91,7 +100,7 @@ class NovelLatestView extends StatelessWidget {
             Center(
               child: Obx(
                 () => UserService.instance.subscribedNovelIds.contains(item.id)
-                    ? IconButton(
+                    ? AppIconButton(
                         icon: const Icon(Icons.favorite),
                         onPressed: () {
                           UserService.instance.cancelSubscribe(
@@ -100,7 +109,7 @@ class NovelLatestView extends StatelessWidget {
                           );
                         },
                       )
-                    : IconButton(
+                    : AppIconButton(
                         icon: const Icon(Icons.favorite_border),
                         onPressed: () {
                           UserService.instance.addSubscribe(

@@ -608,7 +608,7 @@ class SettingsPage extends StatelessWidget {
       title: Text("本地漫画索引".ui),
       subtitle: Text(subtitle),
       trailing: comicIndex.updating.value
-          ? const AppLoaddingWidget.compact(width: 32)
+          ? const AppLoaddingWidget.compact()
           : OutlinedButton(
               onPressed: () => _updateComicIndex(comicIndex),
               child: Text("检查更新".ui),

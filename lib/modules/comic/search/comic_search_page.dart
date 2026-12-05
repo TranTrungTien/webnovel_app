@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/models/comic/search_item.dart';
 import 'package:zai_x/modules/comic/search/comic_search_controller.dart';
@@ -42,7 +43,7 @@ class ComicSearchPage extends StatelessWidget {
                 border: const OutlineInputBorder(),
                 prefixIcon: SizedBox(
                   width: 48,
-                  child: IconButton(
+                  child: AppIconButton(
                     onPressed: () {
                       AppNavigator.closePage();
                     },
@@ -51,7 +52,7 @@ class ComicSearchPage extends StatelessWidget {
                 ),
                 suffixIcon: SizedBox(
                   width: 48,
-                  child: IconButton(
+                  child: AppIconButton(
                     onPressed: controller.submit,
                     icon: const Icon(Icons.search),
                   ),

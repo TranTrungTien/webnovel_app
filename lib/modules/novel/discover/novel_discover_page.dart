@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/app_constant.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/models/novel/latest_model.dart';
 import 'package:zai_x/modules/novel/discover/novel_discover_controller.dart';
@@ -41,39 +43,55 @@ class NovelDiscoverPage extends StatelessWidget {
                 child: Obx(() {
                   final gridMode = controller.isGridMode.value;
                   if (gridMode) {
-                    return PageListView(
-                      pageController: controller,
-                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
-                      firstRefresh: true,
-                      showPageLoadding: true,
-                      loadingMessage: "加载中...".ui,
-                      itemBuilder: (context, i) {
-                        if (i.isOdd) return const SizedBox.shrink();
-                        final first = controller.list[i];
-                        final second = i + 1 < controller.list.length
-                            ? controller.list[i + 1]
-                            : null;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _buildGridCard(
-                                    context, theme, isDark, first, i),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: second != null
-                                    ? _buildGridCard(
-                                        context, theme, isDark, second, i + 1)
-                                    : const SizedBox.shrink(),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
+                    return LayoutBuilder(builder: (context, constraints) {
+                      final boundedWidth = constraints.maxWidth <
+                              AppResponsive.listContentMaxWidth
+                          ? constraints.maxWidth
+                          : AppResponsive.listContentMaxWidth;
+                      final columns = AppResponsive.gridColumns(
+                        boundedWidth - 24,
+                        minTileWidth: 160,
+                        spacing: 10,
+                        minColumns: 2,
+                        maxColumns: 8,
+                      );
+                      return PageListView(
+                        pageController: controller,
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+                        firstRefresh: true,
+                        showPageLoadding: true,
+                        loadingMessage: "加载中...".ui,
+                        itemBuilder: (context, i) {
+                          if (i % columns != 0) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (var column = 0;
+                                    column < columns;
+                                    column++) ...[
+                                  if (column > 0) const SizedBox(width: 10),
+                                  Expanded(
+                                    child: i + column < controller.list.length
+                                        ? _buildGridCard(
+                                            context,
+                                            theme,
+                                            isDark,
+                                            controller.list[i + column],
+                                            i + column,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    });
                   }
 
                   return PageListView(
@@ -103,51 +121,56 @@ class NovelDiscoverPage extends StatelessWidget {
         : Colors.black.withValues(alpha: 0.05);
     final hintColor = isDark ? Colors.white60 : Colors.black54;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-      child: Row(
-        children: [
-          Text(
-            "发现".ui,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.3,
+    return AppResponsive.constrainWidth(
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+        child: Row(
+          children: [
+            Text(
+              "发现".ui,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.3,
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Material(
-              color: pillColor,
-              borderRadius: BorderRadius.circular(20),
-              child: InkWell(
+            const SizedBox(width: 12),
+            Expanded(
+              child: Material(
+                color: pillColor,
                 borderRadius: BorderRadius.circular(20),
-                onTap: AppNavigator.toNovelSearch,
-                child: SizedBox(
-                  height: 36,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(
-                      children: [
-                        Icon(Icons.search_rounded, size: 18, color: hintColor),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            "Tìm truyện, dán link 69shuba...",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12.5, color: hintColor),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: AppNavigator.toNovelSearch,
+                  child: SizedBox(
+                    height: 36,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          Icon(Icons.search_rounded,
+                              size: 18, color: hintColor),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              "Tìm truyện, dán link 69shuba...",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  TextStyle(fontSize: 12.5, color: hintColor),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+      maxWidth: AppResponsive.listContentMaxWidth,
     );
   }
 
@@ -163,74 +186,80 @@ class NovelDiscoverPage extends StatelessWidget {
     return Obx(() {
       final channels = controller.channelOptions;
       if (channels.length < 2) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
-        child: Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: trackColor,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(
-            children: channels.map((option) {
-              final selected = controller.channel.value == option.id;
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => controller.selectChannel(option.id),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? theme.colorScheme.primary
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: selected
-                          ? [
-                              BoxShadow(
-                                color: theme.colorScheme.primary
-                                    .withValues(alpha: 0.25),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
+      return AppResponsive.constrainWidth(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: trackColor,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: channels.map((option) {
+                final selected = controller.channel.value == option.id;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => controller.selectChannel(option.id),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? theme.colorScheme.primary
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: selected
+                            ? [
+                                BoxShadow(
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.25),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            _channelIcon(option.id),
+                            size: 16,
+                            color: selected
+                                ? theme.colorScheme.onPrimary
+                                : (isDark ? Colors.white70 : Colors.black54),
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              option.label.ui,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: selected
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                color: selected
+                                    ? theme.colorScheme.onPrimary
+                                    : (isDark
+                                        ? Colors.white70
+                                        : Colors.black87),
                               ),
-                            ]
-                          : null,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          _channelIcon(option.id),
-                          size: 16,
-                          color: selected
-                              ? theme.colorScheme.onPrimary
-                              : (isDark ? Colors.white70 : Colors.black54),
-                        ),
-                        const SizedBox(width: 5),
-                        Flexible(
-                          child: Text(
-                            option.label.ui,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight:
-                                  selected ? FontWeight.bold : FontWeight.w500,
-                              color: selected
-                                  ? theme.colorScheme.onPrimary
-                                  : (isDark ? Colors.white70 : Colors.black87),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            }).toList(),
+                );
+              }).toList(),
+            ),
           ),
         ),
+        maxWidth: AppResponsive.listContentMaxWidth,
       );
     });
   }
@@ -249,80 +278,85 @@ class NovelDiscoverPage extends StatelessWidget {
     ThemeData theme,
     bool isDark,
   ) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 2, 8, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Obx(() {
-              final sorts = controller.sortOptions;
-              if (sorts.length < 2) return const SizedBox.shrink();
-              return SizedBox(
-                height: 32,
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context)
-                      .copyWith(scrollbars: false),
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: sorts.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (_, idx) {
-                      final entry = sorts[idx];
-                      final selected = controller.sort.value == entry.id;
-                      final bg = selected
-                          ? theme.colorScheme.primary.withValues(alpha: 0.14)
-                          : (isDark
-                              ? Colors.white.withValues(alpha: 0.06)
-                              : Colors.black.withValues(alpha: 0.04));
-                      final fg = selected
-                          ? theme.colorScheme.primary
-                          : (isDark ? Colors.white70 : Colors.black87);
+    return AppResponsive.constrainWidth(
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 2, 8, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Obx(() {
+                final sorts = controller.sortOptions;
+                if (sorts.length < 2) return const SizedBox.shrink();
+                return SizedBox(
+                  height: 32,
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false),
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: sorts.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, idx) {
+                        final entry = sorts[idx];
+                        final selected = controller.sort.value == entry.id;
+                        final bg = selected
+                            ? theme.colorScheme.primary.withValues(alpha: 0.14)
+                            : (isDark
+                                ? Colors.white.withValues(alpha: 0.06)
+                                : Colors.black.withValues(alpha: 0.04));
+                        final fg = selected
+                            ? theme.colorScheme.primary
+                            : (isDark ? Colors.white70 : Colors.black87);
 
-                      return Material(
-                        color: bg,
-                        borderRadius: BorderRadius.circular(16),
-                        child: InkWell(
+                        return Material(
+                          color: bg,
                           borderRadius: BorderRadius.circular(16),
-                          onTap: () => controller.selectSort(entry.id),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Center(
-                              child: Text(
-                                entry.label.ui,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: fg,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => controller.selectSort(entry.id),
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Center(
+                                child: Text(
+                                  entry.label.ui,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: fg,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
+                );
+              }),
+            ),
+            Obx(
+              () => AppIconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip:
+                    controller.isGridMode.value ? "List view" : "Grid view",
+                onPressed: controller.toggleLayoutMode,
+                icon: Icon(
+                  controller.isGridMode.value
+                      ? Icons.view_agenda_outlined
+                      : Icons.grid_view_rounded,
+                  size: 20,
+                  color: isDark ? Colors.white70 : Colors.black54,
                 ),
-              );
-            }),
-          ),
-          Obx(
-            () => IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: controller.isGridMode.value ? "List view" : "Grid view",
-              onPressed: controller.toggleLayoutMode,
-              icon: Icon(
-                controller.isGridMode.value
-                    ? Icons.view_agenda_outlined
-                    : Icons.grid_view_rounded,
-                size: 20,
-                color: isDark ? Colors.white70 : Colors.black54,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+      maxWidth: AppResponsive.listContentMaxWidth,
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/app/utils.dart';
 import 'package:zai_x/modules/common/webview/webview_controller.dart';
@@ -62,7 +63,7 @@ class WebViewPage extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: () {
                     controller.webViewController.goBack();
                   },
@@ -70,7 +71,7 @@ class WebViewPage extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: () {
                     controller.webViewController.reload();
                   },
@@ -78,7 +79,7 @@ class WebViewPage extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: () {
                     controller.webViewController.goForward();
                   },
@@ -86,7 +87,7 @@ class WebViewPage extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: () async {
                     final current =
                         await controller.webViewController.currentUrl();
@@ -98,7 +99,7 @@ class WebViewPage extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: () async {
                     var current =
                         await controller.webViewController.currentUrl();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/app_style.dart';
 import 'package:zai_x/modules/novel/category_detail/novel_category_detail_controller.dart';
 import 'package:zai_x/routes/app_navigator.dart';
@@ -8,6 +9,7 @@ import 'package:zai_x/widgets/shadow_card.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
+import 'package:zai_x/models/novel/metadata_field.dart';
 
 class NovelCategoryDetailPage extends StatelessWidget {
   final int id;
@@ -29,7 +31,7 @@ class NovelCategoryDetailPage extends StatelessWidget {
         ),
         actions: [
           Builder(
-            builder: (BuildContext context) => IconButton(
+            builder: (BuildContext context) => AppIconButton(
               icon: const Icon(Remix.filter_line),
               onPressed: () {
                 Scaffold.of(context).openEndDrawer();
@@ -142,6 +144,16 @@ class NovelCategoryDetailPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (novelMetadataSummary(item.metadata).isNotEmpty)
+                    Padding(
+                      padding: AppStyle.edgeInsetsH4,
+                      child: Text(
+                        novelMetadataSummary(item.metadata),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.grey, fontSize: 11),
+                      ),
+                    ),
                   AppStyle.vGap4,
                   Padding(
                     padding: AppStyle.edgeInsetsH4,

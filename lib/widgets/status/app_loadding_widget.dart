@@ -2,25 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 class AppLoaddingWidget extends StatelessWidget {
+  static const double pageSize = 200;
+  static const double compactSize = 32;
+
   final String? message;
   final Color? messageColor;
-  final double width;
+  final double _size;
   final EdgeInsets padding;
 
   const AppLoaddingWidget({
     super.key,
     this.message,
     this.messageColor,
-    this.width = 200,
-    this.padding = const EdgeInsets.all(12),
-  });
+  })  : _size = pageSize,
+        padding = const EdgeInsets.all(12);
 
   const AppLoaddingWidget.compact({
     super.key,
     this.message,
     this.messageColor,
-    this.width = 28,
-  }) : padding = EdgeInsets.zero;
+  })  : _size = compactSize,
+        padding = EdgeInsets.zero;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,7 @@ class AppLoaddingWidget extends StatelessWidget {
           children: [
             LottieBuilder.asset(
               'assets/lotties/loadding.json',
-              width: width,
+              width: _size,
             ),
             if (message != null) ...[
               const SizedBox(height: 8),

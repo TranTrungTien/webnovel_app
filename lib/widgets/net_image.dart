@@ -113,7 +113,7 @@ class _NetImageState extends State<NetImage>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const AppLoaddingWidget.compact(width: 36),
+                      const AppLoaddingWidget.compact(),
                       AppStyle.vGap4,
                       Text(
                         '${((progress ?? 0.0) * 100).toInt()}%',

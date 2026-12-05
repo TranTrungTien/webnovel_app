@@ -1,5 +1,6 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -36,7 +37,7 @@ class ComicReaderSheets {
           children: [
             ListTile(
               title: Text("目录(${controller.chapters.length})".ui),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
               ),
@@ -107,7 +108,7 @@ class ComicReaderSheets {
           children: [
             ListTile(
               title: Text("吐槽(${controller.viewPoints.length})".ui),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
               ),
@@ -256,7 +257,7 @@ class ComicReaderSheets {
           children: [
             ListTile(
               title: Text("设置".ui),
-              trailing: IconButton(
+              trailing: AppIconButton(
                 onPressed: Get.back,
                 icon: const Icon(Icons.close),
               ),
@@ -285,7 +286,7 @@ class ComicReaderSheets {
                             children: [
                               Text("屏幕亮度".ui),
                               const Spacer(),
-                              IconButton(
+                              AppIconButton(
                                 tooltip: "跟随系统".ui,
                                 onPressed: controller
                                     .settings.resetReaderBrightnessSetting,

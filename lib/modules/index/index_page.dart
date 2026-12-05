@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zai_x/widgets/adaptive_workspace.dart';
+import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/modules/common/empty_page.dart';
 import 'package:zai_x/modules/index/index_controller.dart';
 import 'package:zai_x/routes/app_navigator.dart';
@@ -17,7 +18,7 @@ class IndexPage extends GetView<IndexController> {
     final content = _buildContentNavigator();
     final indexStack = _buildIndexStack();
     return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 840;
+      final wide = constraints.maxWidth >= AppResponsive.navigationRailWidth;
       return Obx(() => Scaffold(
             body: Row(
               children: [
@@ -36,30 +37,55 @@ class IndexPage extends GetView<IndexController> {
             ),
             bottomNavigationBar: wide || controller.showContent.value
                 ? null
-                : BottomNavigationBar(
-                    currentIndex: (() {
-                      final idx = controller.navigationOrder
-                          .indexOf(controller.index.value);
-                      return idx >= 0 ? idx : 0;
-                    })(),
-                    onTap: (i) =>
-                        controller.setIndex(controller.navigationOrder[i]),
-                    type: BottomNavigationBarType.fixed,
-                    showSelectedLabels: true,
-                    showUnselectedLabels: true,
-                    selectedFontSize: 12,
-                    unselectedFontSize: 12,
-                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                    elevation: 4,
-                    items: [
-                      for (final i in controller.navigationOrder)
-                        BottomNavigationBarItem(
-                          icon: Icon(_icons[i]),
-                          activeIcon: Icon(_activeIcons[i]),
-                          label: _labels[i].ui,
-                        ),
-                    ],
-                  ),
+                : Theme(
+                    // BottomNavigationBar uses an unbounded InkResponse, whose
+                    // default circular splash spills outside the tab icon.
+                    // Selection feedback is drawn tightly around activeIcon.
+                    data: Theme.of(context).copyWith(
+                      splashFactory: NoSplash.splashFactory,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                    ),
+                    child: BottomNavigationBar(
+                      currentIndex: (() {
+                        final idx = controller.navigationOrder
+                            .indexOf(controller.index.value);
+                        return idx >= 0 ? idx : 0;
+                      })(),
+                      onTap: (i) =>
+                          controller.setIndex(controller.navigationOrder[i]),
+                      type: BottomNavigationBarType.fixed,
+                      showSelectedLabels: true,
+                      showUnselectedLabels: true,
+                      selectedFontSize: 12,
+                      unselectedFontSize: 12,
+                      backgroundColor:
+                          Theme.of(context).scaffoldBackgroundColor,
+                      elevation: 4,
+                      items: [
+                        for (final i in controller.navigationOrder)
+                          BottomNavigationBarItem(
+                            icon: Icon(_icons[i]),
+                            activeIcon: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: .09),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Icon(_activeIcons[i]),
+                            ),
+                            label: _labels[i].ui,
+                          ),
+                      ],
+                    )),
           ));
     });
   }
@@ -83,36 +109,69 @@ class IndexPage extends GetView<IndexController> {
   ];
 
   Widget _buildRail(BuildContext context) {
-    return NavigationRail(
-      minWidth: 84,
-      scrollable: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      labelType: NavigationRailLabelType.all,
-      onDestinationSelected: (i) =>
-          controller.setIndex(controller.navigationOrder[i]),
-      selectedIndex: (() {
-        final idx = controller.navigationOrder.indexOf(controller.index.value);
-        return idx >= 0 ? idx : 0;
-      })(),
-      leading: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.asset('assets/images/zaimanhua_x.png',
-              width: 40, height: 40),
+    final railSelectionShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+    return Theme(
+      // Material 2 NavigationRail hardcodes a circular InkResponse radius and
+      // ignores indicatorShape for hover. Material 3 routes ink through the
+      // configured custom border, keeping hover and selection rectangular.
+      data: Theme.of(context).copyWith(
+        // ignore: deprecated_member_use
+        useMaterial3: true,
+        navigationRailTheme: NavigationRailThemeData(
+          useIndicator: true,
+          indicatorColor: Colors.transparent,
+          indicatorShape: railSelectionShape,
         ),
       ),
-      selectedLabelTextStyle:
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-      unselectedLabelTextStyle: const TextStyle(fontSize: 12),
-      destinations: [
-        for (final i in controller.navigationOrder)
-          NavigationRailDestination(
-            icon: Icon(_icons[i]),
-            selectedIcon: Icon(_activeIcons[i]),
-            label: Text(_labels[i].ui),
+      child: NavigationRail(
+        minWidth: 84,
+        useIndicator: true,
+        indicatorColor: Colors.transparent,
+        indicatorShape: railSelectionShape,
+        scrollable: true,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        labelType: NavigationRailLabelType.all,
+        selectedIconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        unselectedIconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        onDestinationSelected: (i) =>
+            controller.setIndex(controller.navigationOrder[i]),
+        selectedIndex: (() {
+          final idx =
+              controller.navigationOrder.indexOf(controller.index.value);
+          return idx >= 0 ? idx : 0;
+        })(),
+        leading: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset('assets/images/zaimanhua_x.png',
+                width: 40, height: 40),
           ),
-      ],
+        ),
+        selectedLabelTextStyle: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          fontSize: 12,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        destinations: [
+          for (final i in controller.navigationOrder)
+            NavigationRailDestination(
+              icon: Icon(_icons[i]),
+              selectedIcon: Icon(_activeIcons[i]),
+              label: Text(_labels[i].ui),
+            ),
+        ],
+      ),
     );
   }
 

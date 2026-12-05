@@ -9,7 +9,7 @@ Header paperPlaneHeader({double triggerOffset = 100, bool clamping = true}) =>
     MaterialHeader2(
       triggerOffset: triggerOffset,
       clamping: clamping,
-      child: const AppLoaddingWidget.compact(width: 40),
+      child: const AppLoaddingWidget.compact(),
     );
 
 Footer paperPlaneFooter({
@@ -21,7 +21,7 @@ Footer paperPlaneFooter({
       triggerOffset: triggerOffset,
       infiniteOffset: infiniteOffset,
       clamping: clamping,
-      child: const AppLoaddingWidget.compact(width: 40),
+      child: const AppLoaddingWidget.compact(),
     );
 
 /// Material header.
@@ -348,10 +348,11 @@ class _MaterialIndicatorState extends State<_MaterialIndicator> {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          widget.child,
           if (_mode == IndicatorMode.inactive &&
               _result == IndicatorResult.noMore)
-            widget.noMoreIcon ?? const Icon(Icons.inbox_outlined),
+            widget.noMoreIcon ?? const Icon(Icons.inbox_outlined, size: 24)
+          else
+            widget.child,
         ],
       ),
     );

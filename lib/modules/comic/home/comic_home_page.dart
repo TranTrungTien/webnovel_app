@@ -23,6 +23,7 @@ class ComicHomePage extends GetView<ComicHomeController> {
         ],
         controller: controller.tabController,
         onSearchTap: controller.search,
+        sectionTitle: '漫画'.ui,
         searchPlaceholder: "搜索漫画、作者...".ui,
       ),
       body: TabBarView(

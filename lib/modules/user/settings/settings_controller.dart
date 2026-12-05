@@ -1,5 +1,6 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
+import 'package:zai_x/widgets/app_icon_button.dart';
 import 'package:zai_x/app/dialog_utils.dart';
 import 'package:zai_x/services/app_settings_service.dart';
 import 'package:zai_x/services/local_storage_service.dart';
@@ -192,7 +193,7 @@ class SettingsController extends GetxController {
               (path) => RadioListTile<String>(
                 title: Text(NovelFontService.instance.getFontName(path)),
                 controlAffinity: ListTileControlAffinity.leading,
-                secondary: IconButton(
+                secondary: AppIconButton(
                   tooltip: "删除字体".ui,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => deleteNovelReaderFont(path),
