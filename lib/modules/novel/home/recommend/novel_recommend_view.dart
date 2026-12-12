@@ -29,36 +29,87 @@ class NovelRecommendView extends StatelessWidget {
         showPageLoadding: true,
         itemBuilder: (context, i) {
           var item = controller.list[i];
+          final more = item.moreFeedId == null
+              ? null
+              : () => controller.openMore(item.moreFeedId!);
+
+          if (item.layout == 'banner_carousel.v1') {
+            return buildBanner(item);
+          }
+
+          if (item.layout == 'genre_chips.v1') {
+            return buildCard(
+              context,
+              title: item.title,
+              child: buildQuickPills(context, item.chips),
+            );
+          }
+
+          if (item.layout == 'vertical_list.v1') {
+            return buildCard(
+              context,
+              title: item.title,
+              action: more == null ? null : buildShowMore(onTap: more),
+              child: buildVerticalListView(item.data),
+            );
+          }
+
+          if (item.layout == 'ranked_list.v1') {
+            return buildCard(
+              context,
+              title: item.title,
+              action: more == null ? null : buildShowMore(onTap: more),
+              child: buildRankedListView(context, item.data),
+            );
+          }
+
+          if (item.layout == 'two_column_grid.v1') {
+            return buildCard(
+              context,
+              title: item.title,
+              action: more == null ? null : buildShowMore(onTap: more),
+              child: buildTwoColumnNovelGrid(context, item.data),
+            );
+          }
+
+          if (item.layout == 'horizontal_cards.v1') {
+            return buildCard(
+              context,
+              title: item.title,
+              action: more == null ? null : buildShowMore(onTap: more),
+              child: buildHorizontalCards(item.data),
+            );
+          }
 
           // Tier 1: Hero Banner + Tier 2: Quick Action Pills
-          if (item.categoryId == 57) {
+          if (item.layout == null && item.categoryId == 57) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 buildBanner(item),
                 const SizedBox(height: 12),
-                buildQuickPills(context),
+                buildQuickPills(context, const []),
                 const SizedBox(height: 6),
               ],
             );
           }
 
           // Tier 4: Ranked Horizontal Cards (#1 #2 #3) for Top Clicks
-          if (item.categoryId == 60) {
+          if (item.layout == null && item.categoryId == 60) {
             return buildCard(
               context,
               title: item.title.toString(),
-              action: buildShowMore(onTap: controller.toRank),
+              action: buildShowMore(onTap: more ?? controller.toRank),
               child: buildRankedListView(context, item.data),
             );
           }
 
           // Tier 5: 2-Column Compact Feature Cards for Completed Novels
-          if (item.categoryId == 61) {
+          if (item.layout == null && item.categoryId == 61) {
             return buildCard(
               context,
               title: item.title.toString(),
-              action: buildShowMore(onTap: controller.toLatest),
+              action: buildShowMore(onTap: more ?? controller.toLatest),
               child: buildTwoColumnNovelGrid(context, item.data),
             );
           }
@@ -67,7 +118,7 @@ class NovelRecommendView extends StatelessWidget {
           return buildCard(
             context,
             title: item.title.toString(),
-            action: buildShowMore(onTap: controller.toLatest),
+            action: buildShowMore(onTap: more ?? controller.toLatest),
             child: buildThreeColumnGridView(item.data),
           );
         },
@@ -75,7 +126,10 @@ class NovelRecommendView extends StatelessWidget {
     );
   }
 
-  Widget buildQuickPills(BuildContext context) {
+  Widget buildQuickPills(
+    BuildContext context,
+    List<HomeGenreChipModel> chips,
+  ) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final bg = isDark
@@ -83,7 +137,15 @@ class NovelRecommendView extends StatelessWidget {
         : theme.colorScheme.primary.withValues(alpha: 0.08);
     final fg = isDark ? Colors.white : theme.colorScheme.primary;
 
-    final pills = <({IconData icon, String label, VoidCallback onTap})>[
+    final pills = chips.isNotEmpty
+        ? chips
+            .map((chip) => (
+                  icon: Icons.auto_awesome_rounded,
+                  label: chip.label,
+                  onTap: () => controller.toSearch(keyword: chip.query),
+                ))
+            .toList()
+        : <({IconData icon, String label, VoidCallback onTap})>[
       (
         icon: Icons.auto_awesome_rounded,
         label: "Huyền huyễn",
@@ -109,7 +171,9 @@ class NovelRecommendView extends StatelessWidget {
         label: "Đồng nhân",
         onTap: () => controller.toSearch(keyword: "Đồng nhân"),
       ),
-    ];
+        ];
+
+    if (pills.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
       height: 36,
@@ -278,6 +342,63 @@ class NovelRecommendView extends StatelessWidget {
         },
       );
     });
+  }
+
+  Widget buildHorizontalCards(List<NovelRecommendItemModel> items) {
+    return SizedBox(
+      height: 190,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (_, index) {
+          final item = items[index];
+          return SizedBox(
+            width: 118,
+            child: InkWell(
+              onTap: () => controller.openDetail(item),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: AppStyle.radius4,
+                    child: AspectRatio(
+                      aspectRatio: 27 / 36,
+                      child: NetImage(item.cover, width: 118, height: 156),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.title.i18n,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, height: 1.2),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget buildVerticalListView(List<NovelRecommendItemModel> items) {
+    return Column(
+      children: [
+        for (final item in items)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: ClipRRect(
+              borderRadius: AppStyle.radius4,
+              child: NetImage(item.cover, width: 48, height: 64),
+            ),
+            title: Text(item.title.i18n, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(item.subTitle ?? item.status ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+            onTap: () => controller.openDetail(item),
+          ),
+      ],
+    );
   }
 
   /// Tier 4: Ranked horizontal list with #1/#2/#3 badges

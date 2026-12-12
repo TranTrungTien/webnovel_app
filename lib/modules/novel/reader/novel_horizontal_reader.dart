@@ -35,7 +35,9 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
   Size _viewportSize = Size.zero;
   TextStyle textStyle = const TextStyle();
   double maxWidth = 500;
+  double splitWidth = 500;
   double maxHeight = 800;
+  double horizontalTextInset = 0;
   String text = "";
   double fontHieght = 16.0;
   EdgeInsets padding = EdgeInsets.zero;
@@ -62,8 +64,26 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
     padding = widget.padding ?? EdgeInsets.zero;
     final viewW = _viewportSize.width > 0 ? _viewportSize.width : Get.width;
     final viewH = _viewportSize.height > 0 ? _viewportSize.height : Get.height;
+    // Keep long reading lines at a comfortable measure on desktop/tablet while
+    // retaining nearly the full width on phones. The page itself still fills
+    // the viewport so page turns and tap zones remain unchanged.
+    final horizontalInset = viewW >= 900
+        ? ((viewW - 760) / 2).clamp(padding.left, double.infinity)
+        : padding.left;
+    final rightInset = viewW >= 900
+        ? ((viewW - 760) / 2).clamp(padding.right, double.infinity)
+        : padding.right;
     maxWidth =
-        (viewW - padding.left - padding.right).clamp(60.0, double.infinity);
+        (viewW - horizontalInset - rightInset).clamp(60.0, double.infinity);
+    // The painter is laid out inside a centered, width-constrained box below,
+    // so it must draw from that box's left edge rather than offsetting within
+    // the full-screen page canvas.
+    horizontalTextInset = 0;
+    // The isolate's lightweight width estimator is intentionally approximate.
+    // Vietnamese glyphs with the configured fallback fonts paint wider than
+    // its Latin sample, so reserve extra width on the capped desktop column to
+    // prevent painted lines from escaping the reading measure.
+    splitWidth = viewW >= 900 ? maxWidth * 0.8 : maxWidth;
     maxHeight =
         (viewH - padding.top - padding.bottom).clamp(60.0, double.infinity);
     if (text.isEmpty) {
@@ -118,7 +138,7 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
       ComputeParameter(
         content: text,
         fontSize: fontSize.toDouble(),
-        width: maxWidth,
+        width: splitWidth,
         maxLine: maxLine,
         lineHeight: lineHeight,
         chineseWidth: chineseCharSize.width,
@@ -311,11 +331,18 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
                 itemBuilder: (_, i) {
                   return Container(
                     padding: widget.padding ?? EdgeInsets.zero,
-                    child: CustomPaint(
-                      painter: NovelTextPainter(
-                        textPages[i],
-                        style: widget.style,
-                        fontHieght: fontHieght,
+                    child: Center(
+                      child: SizedBox(
+                        width: maxWidth,
+                        height: maxHeight,
+                        child: CustomPaint(
+                          painter: NovelTextPainter(
+                            textPages[i],
+                            style: widget.style,
+                            fontHieght: fontHieght,
+                            horizontalInset: horizontalTextInset,
+                          ),
+                        ),
                       ),
                     ),
                   );
@@ -329,11 +356,13 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
 class NovelTextPainter extends CustomPainter {
   final TextStyle style;
   final double fontHieght;
+  final double horizontalInset;
   final List<String> text;
   NovelTextPainter(
     this.text, {
     required this.style,
     required this.fontHieght,
+    required this.horizontalInset,
   });
   @override
   void paint(Canvas canvas, Size size) {
@@ -354,7 +383,7 @@ class NovelTextPainter extends CustomPainter {
       );
       textPainter.layout(maxWidth: size.width);
 
-      final offset = Offset(0, i * fontHieght);
+      final offset = Offset(horizontalInset, i * fontHieght);
       textPainter.paint(canvas, offset);
 
       i++;
@@ -366,7 +395,8 @@ class NovelTextPainter extends CustomPainter {
   bool shouldRepaint(covariant NovelTextPainter oldDelegate) {
     return oldDelegate.style != style ||
         oldDelegate.text != text ||
-        oldDelegate.fontHieght != fontHieght;
+        oldDelegate.fontHieght != fontHieght ||
+        oldDelegate.horizontalInset != horizontalInset;
   }
 }
 

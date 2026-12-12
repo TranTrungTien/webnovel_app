@@ -2,6 +2,7 @@ import 'package:extended_image/extended_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/requests/common/api.dart';
 import 'package:zai_x/services/app_settings_service.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
@@ -87,7 +88,12 @@ class _NetImageState extends State<NetImage>
     return _buildImage(picUrl);
   }
 
-  Widget _buildImage(String picUrl, {int? cacheWidth}) => ClipRRect(
+  Widget _buildImage(
+    String picUrl, {
+    int? cacheWidth,
+    bool allowProxyFallback = true,
+  }) =>
+      ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: ExtendedImage.network(
           picUrl,
@@ -137,16 +143,15 @@ class _NetImageState extends State<NetImage>
             }
             if (e.extendedImageLoadState == LoadState.failed) {
               animationController.reset();
-              return Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: .1),
-                ),
-                child: const Icon(
-                  Icons.broken_image,
-                  color: Colors.grey,
-                  size: 24,
-                ),
-              );
+              final fallbackUrl =
+                  allowProxyFallback ? _proxyImageUrl(picUrl) : null;
+              return fallbackUrl != null
+                  ? _buildImage(
+                      fallbackUrl,
+                      cacheWidth: cacheWidth,
+                      allowProxyFallback: false,
+                    )
+                  : _buildFailedImage();
             }
             if (e.extendedImageLoadState == LoadState.completed) {
               _notifyLoaded();
@@ -163,6 +168,40 @@ class _NetImageState extends State<NetImage>
             }
             return null;
           },
+        ),
+      );
+
+  String? _proxyImageUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return null;
+    }
+
+    final host = uri.host.toLowerCase();
+    const proxyHosts = [
+      '69shuba.com',
+      '69shuba.cx',
+      '69shuba.pro',
+      'cdn.cdnshu.com',
+    ];
+    final shouldProxy = proxyHosts.any(
+      (allowed) => host == allowed || host.endsWith('.$allowed'),
+    );
+    if (!shouldProxy) return null;
+
+    return Uri.parse(Api.SERVER_ORIGIN)
+        .resolve('/api/proxy/image')
+        .replace(queryParameters: {'url': url}).toString();
+  }
+
+  Widget _buildFailedImage() => Container(
+        decoration: BoxDecoration(
+          color: Colors.grey.withValues(alpha: .1),
+        ),
+        child: const Icon(
+          Icons.broken_image,
+          color: Colors.grey,
+          size: 24,
         ),
       );
 

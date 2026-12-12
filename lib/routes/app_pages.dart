@@ -23,6 +23,7 @@ import 'package:zai_x/modules/index/index_page.dart';
 import 'package:zai_x/modules/news/detail/news_detail_page.dart';
 import 'package:zai_x/modules/novel/category_detail/novel_category_detail_page.dart';
 import 'package:zai_x/modules/novel/detail/novel_detail_page.dart';
+import 'package:zai_x/models/novel/novel_detail_model.dart';
 import 'package:zai_x/modules/novel/reader/novel_reader_controller.dart';
 import 'package:zai_x/modules/novel/reader/novel_reader_page.dart';
 import 'package:zai_x/modules/novel/search/novel_search_page.dart';
@@ -81,21 +82,29 @@ class AppPages {
     ),
     GetPage(
       name: RoutePath.kNovelReader,
-      page: () => const NovelReaderPage(),
-      binding: BindingsBuilder.put(
-        () => NovelReaderController(
-          novelId: Get.arguments["novelId"],
-          novelTitle: Get.arguments["novelTitle"],
-          novelCover: Get.arguments["novelCover"],
-          chapters: Get.arguments["chapters"],
-          chapter: Get.arguments["chapter"],
-          firstChapterPage: Get.arguments["firstChapterPage"] ?? 1,
-          lastChapterPage: Get.arguments["lastChapterPage"] ?? 1,
-          hasPreviousChapterPage:
-              Get.arguments["hasPreviousChapterPage"] ?? false,
-          hasNextChapterPage: Get.arguments["hasNextChapterPage"] ?? false,
-        ),
-      ),
+      page: () => _novelReaderArguments == null
+          ? const _MissingNovelReaderArgumentsPage()
+          : const NovelReaderPage(),
+      binding: BindingsBuilder(() {
+        final arguments = _novelReaderArguments;
+        if (arguments == null) return;
+
+        Get.put(
+          NovelReaderController(
+            novelId: _intArg(arguments['novelId']),
+            novelTitle: arguments['novelTitle'] as String,
+            novelCover: arguments['novelCover'] as String,
+            chapters:
+                (arguments['chapters'] as List).cast<NovelDetailChapter>(),
+            chapter: arguments['chapter'] as NovelDetailChapter,
+            firstChapterPage:
+                _intArg(arguments['firstChapterPage'], fallback: 1),
+            lastChapterPage: _intArg(arguments['lastChapterPage'], fallback: 1),
+            hasPreviousChapterPage: arguments['hasPreviousChapterPage'] == true,
+            hasNextChapterPage: arguments['hasNextChapterPage'] == true,
+          ),
+        );
+      }),
     ),
     GetPage(
       name: RoutePath.kUserExam,
@@ -110,6 +119,19 @@ class AppPages {
     if (arg is int) return arg;
     if (arg is num) return arg.toInt();
     return int.tryParse('${arg ?? ''}') ?? fallback;
+  }
+
+  static Map? get _novelReaderArguments {
+    final arguments = Get.arguments;
+    if (arguments is! Map ||
+        arguments['novelId'] is! num ||
+        arguments['novelTitle'] is! String ||
+        arguments['novelCover'] is! String ||
+        arguments['chapters'] is! List<NovelDetailChapter> ||
+        arguments['chapter'] is! NovelDetailChapter) {
+      return null;
+    }
+    return arguments;
   }
 
   /// 定义子路由
@@ -342,5 +364,38 @@ class AppPages {
       default:
         return GetPageRoute(page: () => const EmptyPage());
     }
+  }
+}
+
+class _MissingNovelReaderArgumentsPage extends StatelessWidget {
+  const _MissingNovelReaderArgumentsPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.menu_book_outlined, size: 40),
+                const SizedBox(height: 16),
+                const Text(
+                  'Unable to open reader because the novel data is missing.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => Get.offAllNamed(AppPages.kIndex),
+                  child: const Text('Back to home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

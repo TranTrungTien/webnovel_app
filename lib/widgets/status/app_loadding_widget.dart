@@ -3,7 +3,7 @@ import 'package:lottie/lottie.dart';
 
 class AppLoaddingWidget extends StatelessWidget {
   static const double pageSize = 200;
-  static const double compactSize = 32;
+  static const double compactSize = 128;
 
   final String? message;
   final Color? messageColor;

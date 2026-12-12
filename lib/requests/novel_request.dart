@@ -20,13 +20,21 @@ import 'package:zai_x/app/i18n.dart';
 class NovelRequest {
   /// 轻小说-推荐
   Future<List<NovelRecommendModel>> recommend() async {
-    var list = <NovelRecommendModel>[];
-    var result = await HttpClient.instance.getJson('/novel/recommend',
-        checkCode: true, withDefaultParameter: true);
-    for (var item in result["recommendList"]) {
-      list.add(NovelRecommendModel.fromJson(item));
+    dynamic result;
+    try {
+      result = await HttpClient.instance.getJson('/novel/home',
+          checkCode: true, withDefaultParameter: true);
+    } catch (_) {
+      result = await HttpClient.instance.getJson('/novel/recommend',
+          checkCode: true, withDefaultParameter: true);
     }
-    return list;
+    final sections = result is Map ? result["sections"] : null;
+    final legacyList = result is Map ? result["recommendList"] : null;
+    final items = sections is List ? sections : legacyList;
+    return [
+      for (final item in items ?? const [])
+        NovelRecommendModel.fromJson(Map<String, dynamic>.from(item as Map)),
+    ];
   }
 
   /// 轻小说-发现（男频 / 女频 / 完本）
@@ -34,14 +42,15 @@ class NovelRequest {
     String? channel,
     String? sort,
     int page = 1,
+    int size = 20,
   }) async {
     var result = await HttpClient.instance.getJson(
       '/novel/discover',
       queryParameters: {
-        if (channel != null && channel.isNotEmpty) "channel": channel,
+        if (channel != null && channel.isNotEmpty) "discover_channel": channel,
         if (sort != null && sort.isNotEmpty) "sort": sort,
         "page": page,
-        "size": 20,
+        "size": size,
       },
       checkCode: true,
     );

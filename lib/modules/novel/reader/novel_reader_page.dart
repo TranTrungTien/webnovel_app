@@ -137,6 +137,9 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                   ),
                 ),
                 buildBottomStatus(),
+                // Keep page-turn affordances visible when the toolbar is hidden.
+                // The chapter navigation buttons live in the toolbar below.
+                buildPageTurnAffordance(),
                 //顶部
                 Obx(
                   () => AnimatedPositioned(
@@ -204,6 +207,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                                     child: AppIconButton(
                                       onPressed: controller.forwardChapter,
                                       icon: const Icon(Remix.skip_back_line),
+                                      tooltip: "Chapter trước",
                                     ),
                                   ),
                                   Expanded(
@@ -222,6 +226,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                                     child: AppIconButton(
                                       onPressed: controller.nextChapter,
                                       icon: const Icon(Remix.skip_forward_line),
+                                      tooltip: "Chapter tiếp theo",
                                     ),
                                   ),
                                 ],
@@ -238,6 +243,49 @@ class NovelReaderPage extends GetView<NovelReaderController> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget buildPageTurnAffordance() {
+    return Obx(
+      () => Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: !controller.showControls.value &&
+                    !controller.pageLoadding.value &&
+                    !controller.pageError.value &&
+                    !controller.isPicture.value &&
+                    controller.direction.value != ReaderDirection.kUpToDown &&
+                    controller.maxPage.value > 1
+                ? 1.0
+                : 0.0,
+            duration: const Duration(milliseconds: 180),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _pageTurnChevron(Icons.chevron_left_rounded),
+                  _pageTurnChevron(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pageTurnChevron(IconData icon) {
+    return Container(
+      width: 56,
+      height: 56,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: AppStyle.radiusFull,
+      ),
+      child: Icon(icon, size: 28, color: color.withValues(alpha: 0.42)),
     );
   }
 
@@ -291,6 +339,8 @@ class NovelReaderPage extends GetView<NovelReaderController> {
               .novelThemes[controller.settings.novelReaderTheme.value]!.last,
         ),
         padding: AppStyle.edgeInsetsA12.copyWith(
+          left: 16,
+          right: 16,
           top: AppStyle.statusBarHeight + 12,
           bottom: (controller.settings.novelReaderShowStatus.value ? 24 : 12),
         ),
@@ -311,112 +361,133 @@ class NovelReaderPage extends GetView<NovelReaderController> {
         ),
         child: Padding(
           padding: AppStyle.edgeInsetsA12.copyWith(
+            left: 16,
+            right: 16,
             bottom: (controller.settings.novelReaderShowStatus.value ? 32 : 12),
           ),
-          child: EasyRefresh(
-            header: MaterialHeader2(
-              triggerOffset: 80,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: AppStyle.radius24,
-                ),
-                padding: AppStyle.edgeInsetsA12,
-                child: const Icon(
-                  Icons.arrow_circle_up,
-                  color: Colors.blue,
-                ),
-              ),
-            ),
-            footer: MaterialFooter2(
-              triggerOffset: 80,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: AppStyle.radius24,
-                ),
-                padding: AppStyle.edgeInsetsA12,
-                child: const Icon(
-                  Icons.arrow_circle_down,
-                  color: Colors.blue,
-                ),
-              ),
-            ),
-            refreshOnStart: false,
-            onRefresh: () async {
-              controller.forwardChapter();
-            },
-            onLoad: () async {
-              controller.nextChapter();
-            },
-            child: SingleChildScrollView(
-              controller: controller.scrollController,
-              child: Obx(() {
-                final textColor = AppColor
-                    .novelThemes[controller.settings.novelReaderTheme.value]!
-                    .last;
-                final textStyle = TextStyle(
-                  fontFamily: controller.settings.novelReaderFontFamily,
-                  fontWeight: FontWeight.w500,
-                  fontSize:
-                      controller.settings.novelReaderFontSize.value.toDouble(),
-                  height: controller.settings.novelReaderLineSpacing.value,
-                  color: textColor,
-                );
-                if (controller.paragraphs.isEmpty) {
-                  return Text(
-                    controller.content.value,
-                    textAlign: TextAlign.start,
-                    style: textStyle,
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final para in controller.paragraphs)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onLongPress: () => _showParagraphFeedbackSheet(para),
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: Text(
-                            para.isHumanLocked
-                                ? "　　${para.textVi} ✓"
-                                : "　　${para.textVi}",
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columnWidth =
+                  constraints.maxWidth >= 900 ? 760.0 : constraints.maxWidth;
+              return Center(
+                child: SizedBox(
+                  width: columnWidth,
+                  child: EasyRefresh(
+                    header: MaterialHeader2(
+                      triggerOffset: 80,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: AppStyle.radius24,
+                        ),
+                        padding: AppStyle.edgeInsetsA12,
+                        child: const Icon(
+                          Icons.arrow_circle_up,
+                          color: Colors.blue,
+                        ),
+                      ),
+                    ),
+                    footer: MaterialFooter2(
+                      triggerOffset: 80,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: AppStyle.radius24,
+                        ),
+                        padding: AppStyle.edgeInsetsA12,
+                        child: const Icon(
+                          Icons.arrow_circle_down,
+                          color: Colors.blue,
+                        ),
+                      ),
+                    ),
+                    refreshOnStart: false,
+                    onRefresh: () async {
+                      controller.forwardChapter();
+                    },
+                    onLoad: () async {
+                      controller.nextChapter();
+                    },
+                    child: SingleChildScrollView(
+                      controller: controller.scrollController,
+                      child: Obx(() {
+                        final textColor = AppColor
+                            .novelThemes[
+                                controller.settings.novelReaderTheme.value]!
+                            .last;
+                        final textStyle = TextStyle(
+                          fontFamily: controller.settings.novelReaderFontFamily,
+                          fontWeight: FontWeight.w500,
+                          fontSize: controller
+                              .settings.novelReaderFontSize.value
+                              .toDouble(),
+                          height:
+                              controller.settings.novelReaderLineSpacing.value,
+                          color: textColor,
+                        );
+                        final paragraphSpacing =
+                            (textStyle.fontSize! * 0.85).clamp(12.0, 28.0);
+                        if (controller.paragraphs.isEmpty) {
+                          return Text(
+                            controller.content.value,
                             textAlign: TextAlign.start,
                             style: textStyle,
-                          ),
-                        ),
-                      ),
-                    if (controller.isStreaming.value)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: textColor.withValues(alpha: 0.7),
+                            for (final para in controller.paragraphs)
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onLongPress: () =>
+                                    _showParagraphFeedbackSheet(para),
+                                child: Padding(
+                                  padding:
+                                      EdgeInsets.only(bottom: paragraphSpacing),
+                                  child: Text(
+                                    para.isHumanLocked
+                                        ? "　　${para.textVi} ✓"
+                                        : "　　${para.textVi}",
+                                    textAlign: TextAlign.start,
+                                    style: textStyle,
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              "AI đang dịch tiếp...",
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: textColor.withValues(alpha: 0.7),
+                            if (controller.isStreaming.value)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: textColor.withValues(alpha: 0.7),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      "AI đang dịch tiếp...",
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: textColor.withValues(alpha: 0.7),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
                           ],
-                        ),
-                      ),
-                  ],
-                );
-              }),
-            ),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -605,19 +676,19 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                   const Expanded(child: SizedBox()),
                   controller.direction.value != ReaderDirection.kUpToDown
                       ? Text(
-                          "${controller.currentIndex.value + 1} / ${controller.maxPage.value}",
+                          "Trang ${controller.currentIndex.value + 1} / ${controller.maxPage.value}",
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             height: 1.0,
-                            color: color.withValues(alpha: .6),
+                            color: color.withValues(alpha: .72),
                           ),
                         )
                       : Text(
                           "${(controller.progress.value * 100).toStringAsFixed(0)}%",
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             height: 1.0,
-                            color: color.withValues(alpha: .6),
+                            color: color.withValues(alpha: .72),
                           ),
                         ),
                 ],
@@ -668,12 +739,12 @@ class NovelReaderPage extends GetView<NovelReaderController> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 12, color: color.withValues(alpha: .6)),
+        Icon(icon, size: 14, color: color.withValues(alpha: .72)),
         AppStyle.hGap4,
         Text(
           name,
           style: TextStyle(
-              fontSize: 12, height: 1.0, color: color.withValues(alpha: .6)),
+              fontSize: 13, height: 1.0, color: color.withValues(alpha: .72)),
         ),
         AppStyle.hGap8,
       ],
@@ -710,7 +781,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
           Text(
             "电量 $battery%".ui,
             style: TextStyle(
-                fontSize: 12, height: 1.0, color: color.withValues(alpha: .6)),
+                fontSize: 13, height: 1.0, color: color.withValues(alpha: .72)),
           ),
           AppStyle.hGap8,
         ],

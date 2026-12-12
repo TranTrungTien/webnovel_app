@@ -64,6 +64,7 @@ class NovelDiscoverResponseModel {
     required this.capabilities,
     required this.channel,
     required this.sort,
+    required this.hasMore,
   });
 
   factory NovelDiscoverResponseModel.fromJson(Map<String, dynamic> json) =>
@@ -77,10 +78,12 @@ class NovelDiscoverResponseModel {
         ),
         channel: asString(json['channel']),
         sort: asString(json['sort']),
+        hasMore: asBool(asJsonMap(json['pagination'])['has_more']),
       );
 
   final List<NovelLatestModel> novels;
   final DiscoverCapabilitiesModel capabilities;
   final String channel;
   final String sort;
+  final bool hasMore;
 }

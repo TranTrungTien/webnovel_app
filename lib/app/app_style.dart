@@ -245,6 +245,7 @@ class AppStyle {
   static BorderRadius radius24 = BorderRadius.circular(24);
   static BorderRadius radius32 = BorderRadius.circular(32);
   static BorderRadius radius48 = BorderRadius.circular(48);
+  static BorderRadius radiusFull = BorderRadius.circular(9999);
 
   /// 顶部状态栏的高度
   static double get statusBarHeight => MediaQuery.of(Get.context!).padding.top;

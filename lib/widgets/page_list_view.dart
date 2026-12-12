@@ -21,7 +21,9 @@ class PageListView extends StatefulWidget {
   final bool showPageLoadding;
   final bool loadMore;
   final Widget? header;
+  final Widget? trailing;
   final String? loadingMessage;
+  final bool enableRefresh;
   const PageListView({
     required this.itemBuilder,
     required this.pageController,
@@ -32,7 +34,9 @@ class PageListView extends StatefulWidget {
     this.onLoginSuccess,
     this.loadMore = true,
     this.header,
+    this.trailing,
     this.loadingMessage,
+    this.enableRefresh = true,
     super.key,
   });
 
@@ -54,51 +58,54 @@ class _PageListViewState extends State<PageListView> {
   @override
   Widget build(BuildContext context) {
     final pageController = widget.pageController;
-    return Obx(
-      () => Stack(
-        children: [
-          EasyRefresh(
-            header: paperPlaneHeader(),
-            footer: widget.loadMore
-                ? paperPlaneFooter(
-                    clamping: false, infiniteOffset: 70, triggerOffset: 70)
-                : null,
-            controller: pageController.easyRefreshController,
-            onLoad: widget.loadMore ? pageController.loadMoreData : null,
-            onRefresh: () => pageController.refreshData(showPageLoading: false),
-            child: AppResponsive.constrainWidth(
-              ListView.separated(
-                padding: AppResponsive.scrollContentPadding(
-                  context,
-                  widget.padding ?? EdgeInsets.zero,
-                ),
-                controller: pageController.scrollController,
-                itemCount: widget.header == null
-                    ? pageController.list.length
-                    : pageController.list.length + 1,
-                itemBuilder: widget.header == null
-                    ? widget.itemBuilder
-                    : (context, index) {
-                        if (index == 0) {
-                          return widget.header!;
-                        }
-                        return widget.itemBuilder.call(context, index - 1);
-                      },
-                separatorBuilder: widget.header == null
-                    ? (widget.separatorBuilder ??
-                        (context, i) => const SizedBox())
-                    : (context, index) {
-                        if (index == 0) {
-                          return const SizedBox();
-                        }
-                        return widget.separatorBuilder
-                                ?.call(context, index - 1) ??
-                            const SizedBox();
-                      },
-              ),
-              maxWidth: AppResponsive.listContentMaxWidth,
-            ),
+    return Obx(() {
+      final list = AppResponsive.constrainWidth(
+        ListView.separated(
+          padding: AppResponsive.scrollContentPadding(
+            context,
+            widget.padding ?? EdgeInsets.zero,
           ),
+          controller: pageController.scrollController,
+          itemCount: pageController.list.length +
+              (widget.header == null ? 0 : 1) +
+              (widget.trailing == null ? 0 : 1),
+          itemBuilder: (context, index) {
+            final headerCount = widget.header == null ? 0 : 1;
+            if (headerCount == 1 && index == 0) return widget.header!;
+            final dataIndex = index - headerCount;
+            if (dataIndex >= pageController.list.length) {
+              return widget.trailing!;
+            }
+            return widget.itemBuilder.call(context, dataIndex);
+          },
+          separatorBuilder: (context, index) {
+            if (widget.header != null && index == 0) return const SizedBox();
+            final dataIndex = index - (widget.header == null ? 0 : 1);
+            return widget.separatorBuilder?.call(context, dataIndex) ??
+                const SizedBox();
+          },
+        ),
+        maxWidth: AppResponsive.listContentMaxWidth,
+      );
+      final scrollable = widget.enableRefresh || widget.loadMore
+          ? EasyRefresh(
+              header: widget.enableRefresh ? paperPlaneHeader() : null,
+              footer: widget.loadMore
+                  ? paperPlaneFooter(
+                      clamping: false, infiniteOffset: 70, triggerOffset: 70)
+                  : null,
+              controller: pageController.easyRefreshController,
+              onLoad: widget.loadMore ? pageController.loadMoreData : null,
+              onRefresh: widget.enableRefresh
+                  ? () => pageController.refreshData(showPageLoading: false)
+                  : null,
+              child: list,
+            )
+          : list;
+
+      return Stack(
+        children: [
+          scrollable,
           Visibility(
             visible: pageController.pageEmpty.value,
             child: AppEmptyWidget(
@@ -119,7 +126,7 @@ class _PageListViewState extends State<PageListView> {
             ),
           ),
         ],
-      ),
-    );
+      );
+    });
   }
 }

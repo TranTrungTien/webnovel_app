@@ -12,6 +12,7 @@ import 'package:zai_x/routes/app_navigator.dart';
 import 'package:zai_x/services/user_service.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/page_list_view.dart';
+import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class NovelDiscoverPage extends StatelessWidget {
   final NovelDiscoverController controller;
@@ -59,8 +60,11 @@ class NovelDiscoverPage extends StatelessWidget {
                         pageController: controller,
                         padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
                         firstRefresh: true,
+                        enableRefresh: false,
+                        loadMore: false,
                         showPageLoadding: true,
                         loadingMessage: "加载中...".ui,
+                        trailing: _buildLoadMoreButton(),
                         itemBuilder: (context, i) {
                           if (i % columns != 0) {
                             return const SizedBox.shrink();
@@ -98,8 +102,11 @@ class NovelDiscoverPage extends StatelessWidget {
                     pageController: controller,
                     padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
                     firstRefresh: true,
+                    enableRefresh: false,
+                    loadMore: false,
                     showPageLoadding: true,
                     loadingMessage: "加载中...".ui,
+                    trailing: _buildLoadMoreButton(),
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, i) {
                       final item = controller.list[i];
@@ -113,6 +120,25 @@ class NovelDiscoverPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildLoadMoreButton() {
+    return Obx(() {
+      if (!controller.canLoadMore.value) return const SizedBox.shrink();
+      final loading = controller.loadingMore.value;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: TextButton.icon(
+            onPressed: loading ? null : controller.loadMoreFromButton,
+            icon: loading
+                ? const AppLoaddingWidget.compact()
+                : const Icon(Icons.expand_more_rounded),
+            label: Text(loading ? "加载中".ui : "加载更多".ui),
+          ),
+        ),
+      );
+    });
   }
 
   Widget _buildHeader(BuildContext context, ThemeData theme, bool isDark) {

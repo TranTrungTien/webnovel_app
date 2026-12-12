@@ -9,9 +9,14 @@ class NovelRecommendModel {
     required this.title,
     required this.sort,
     required this.data,
+    this.sectionId,
+    this.layout,
+    this.moreFeedId,
+    this.chips = const [],
   });
 
   factory NovelRecommendModel.fromJson(Map<String, dynamic> json) {
+    final more = asJsonMap(json['more']);
     final data = asJsonList(json['data'])
         .whereType<Map>()
         .map((item) => NovelRecommendItemModel.fromJson(asJsonMap(item)))
@@ -22,6 +27,13 @@ class NovelRecommendModel {
       title: asString(json['title']),
       sort: asInt(json['sort']),
       data: data,
+      sectionId: asNullableString(json['id']),
+      layout: asNullableString(json['layout']),
+      moreFeedId: asNullableString(more['feed_id']),
+      chips: asJsonList(json['chips'])
+          .whereType<Map>()
+          .map((item) => HomeGenreChipModel.fromJson(asJsonMap(item)))
+          .toList(),
     );
   }
 
@@ -29,6 +41,10 @@ class NovelRecommendModel {
   String title;
   int sort;
   List<NovelRecommendItemModel> data;
+  String? sectionId;
+  String? layout;
+  String? moreFeedId;
+  List<HomeGenreChipModel> chips;
 
   @override
   String toString() {
@@ -40,7 +56,30 @@ class NovelRecommendModel {
         'title': title,
         'sort': sort,
         'data': data,
+        'id': sectionId,
+        'layout': layout,
+        'more': moreFeedId == null ? null : {'feed_id': moreFeedId},
+        'chips': chips,
       };
+}
+
+class HomeGenreChipModel {
+  const HomeGenreChipModel({
+    required this.id,
+    required this.label,
+    required this.query,
+  });
+
+  factory HomeGenreChipModel.fromJson(Map<String, dynamic> json) =>
+      HomeGenreChipModel(
+        id: asString(json['id']),
+        label: asString(json['label']),
+        query: asString(json['query']),
+      );
+
+  final String id;
+  final String label;
+  final String query;
 }
 
 class NovelRecommendItemModel {
@@ -65,6 +104,9 @@ class NovelRecommendItemModel {
         type: asNullableInt(json['type']),
         url: asNullableString(json['url']),
         objId: asNullableInt(json['obj_id']),
+        novelId: asNullableString(json['novel_id']),
+        legacyId: asNullableInt(json['legacy_id']),
+        dataOrigin: asNullableString(json['data_origin']),
         status: asNullableString(json['status']),
         metadata: asJsonList(json['metadata'])
             .whereType<Map>()
@@ -80,6 +122,9 @@ class NovelRecommendItemModel {
   int? type;
   String? url;
   int? objId;
+  String? novelId;
+  int? legacyId;
+  String? dataOrigin;
   String? status;
   List<NovelMetadataField> metadata;
 
@@ -96,6 +141,9 @@ class NovelRecommendItemModel {
         'type': type,
         'url': url,
         'obj_id': objId,
+        'novel_id': novelId,
+        'legacy_id': legacyId,
+        'data_origin': dataOrigin,
         'status': status,
         'metadata': metadata,
       };

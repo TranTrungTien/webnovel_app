@@ -117,7 +117,7 @@ class BasePageController<T> extends BaseController {
       var result = await getData(requestPage, pageSize);
       if (result.isNotEmpty) {
         currentPage = requestPage + 1;
-        canLoadMore.value = true;
+        canLoadMore.value = resolveHasMore(requestPage, result) ?? true;
         pageEmpty.value = false;
       } else {
         canLoadMore.value = false;
@@ -131,9 +131,7 @@ class BasePageController<T> extends BaseController {
         list.addAll(result);
       }
       _hasLoadedOnce = true;
-      return result.isEmpty
-          ? IndicatorResult.noMore
-          : IndicatorResult.success;
+      return result.isEmpty ? IndicatorResult.noMore : IndicatorResult.success;
     } catch (e) {
       handleError(e, showPageError: currentPage == 1 && list.isEmpty);
       return IndicatorResult.fail;
@@ -148,10 +146,12 @@ class BasePageController<T> extends BaseController {
   Future<IndicatorResult> loadMoreData() async {
     final result = await loadData(showPageLoading: false);
     if (result is IndicatorResult) return result;
-    return canLoadMore.value
-        ? IndicatorResult.success
-        : IndicatorResult.noMore;
+    return canLoadMore.value ? IndicatorResult.success : IndicatorResult.noMore;
   }
+
+  /// Lets APIs with explicit pagination metadata override the usual
+  /// non-empty-page heuristic. Return null to keep the default behavior.
+  bool? resolveHasMore(int page, List<T> result) => null;
 
   Future<List<T>> getData(int page, int pageSize) async {
     return [];

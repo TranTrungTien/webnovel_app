@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zai_x/widgets/adaptive_workspace.dart';
-import 'package:zai_x/app/responsive.dart';
 import 'package:zai_x/modules/common/empty_page.dart';
 import 'package:zai_x/modules/index/index_controller.dart';
 import 'package:zai_x/routes/app_navigator.dart';
@@ -18,7 +17,7 @@ class IndexPage extends GetView<IndexController> {
     final content = _buildContentNavigator();
     final indexStack = _buildIndexStack();
     return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth >= AppResponsive.navigationRailWidth;
+      final wide = constraints.maxWidth >= 840;
       return Obx(() => Scaffold(
             body: Row(
               children: [
@@ -38,22 +37,17 @@ class IndexPage extends GetView<IndexController> {
             bottomNavigationBar: wide || controller.showContent.value
                 ? null
                 : Theme(
-                    // BottomNavigationBar uses an unbounded InkResponse, whose
-                    // default circular splash spills outside the tab icon.
-                    // Selection feedback is drawn tightly around activeIcon.
+                    // Keep the original BottomNavigationBar layout while
+                    // preventing its unbounded InkResponse from painting a
+                    // circular hover/splash outside the destination.
                     data: Theme.of(context).copyWith(
                       splashFactory: NoSplash.splashFactory,
-                      splashColor: Colors.transparent,
-                      highlightColor: Colors.transparent,
                       hoverColor: Colors.transparent,
-                      focusColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
                     ),
                     child: BottomNavigationBar(
-                      currentIndex: (() {
-                        final idx = controller.navigationOrder
-                            .indexOf(controller.index.value);
-                        return idx >= 0 ? idx : 0;
-                      })(),
+                      currentIndex: controller.navigationOrder
+                          .indexOf(controller.index.value),
                       onTap: (i) =>
                           controller.setIndex(controller.navigationOrder[i]),
                       type: BottomNavigationBarType.fixed,
@@ -68,24 +62,12 @@ class IndexPage extends GetView<IndexController> {
                         for (final i in controller.navigationOrder)
                           BottomNavigationBarItem(
                             icon: Icon(_icons[i]),
-                            activeIcon: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: .09),
-                                borderRadius: BorderRadius.circular(11),
-                              ),
-                              child: Icon(_activeIcons[i]),
-                            ),
+                            activeIcon: Icon(_activeIcons[i]),
                             label: _labels[i].ui,
                           ),
                       ],
-                    )),
+                    ),
+                  ),
           ));
     });
   }
@@ -93,7 +75,7 @@ class IndexPage extends GetView<IndexController> {
   static const _labels = ['漫画', '发现', '轻小说', '书架', '我的', '画廊'];
   static const _icons = [
     Remix.book_2_line,
-    Remix.compass_3_line,
+    Remix.article_line,
     Remix.book_open_line,
     Remix.book_marked_line,
     Remix.user_smile_line,
@@ -101,7 +83,7 @@ class IndexPage extends GetView<IndexController> {
   ];
   static const _activeIcons = [
     Remix.book_2_fill,
-    Remix.compass_3_fill,
+    Remix.article_fill,
     Remix.book_open_fill,
     Remix.book_marked_fill,
     Remix.user_smile_fill,
@@ -109,68 +91,18 @@ class IndexPage extends GetView<IndexController> {
   ];
 
   Widget _buildRail(BuildContext context) {
-    final railSelectionShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    );
-    return Theme(
-      // Material 2 NavigationRail hardcodes a circular InkResponse radius and
-      // ignores indicatorShape for hover. Material 3 routes ink through the
-      // configured custom border, keeping hover and selection rectangular.
-      data: Theme.of(context).copyWith(
-        // ignore: deprecated_member_use
-        useMaterial3: true,
-        navigationRailTheme: NavigationRailThemeData(
-          useIndicator: true,
-          indicatorColor: Colors.transparent,
-          indicatorShape: railSelectionShape,
+    return _AreaHoverNavigationRail(
+      navigationOrder: controller.navigationOrder,
+      selectedIndex: controller.navigationOrder.indexOf(controller.index.value),
+      onDestinationSelected: (i) =>
+          controller.setIndex(controller.navigationOrder[i]),
+      leading: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset('assets/images/zaimanhua_x.png',
+              width: 40, height: 40),
         ),
-      ),
-      child: NavigationRail(
-        minWidth: 84,
-        useIndicator: true,
-        indicatorColor: Colors.transparent,
-        indicatorShape: railSelectionShape,
-        scrollable: true,
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        labelType: NavigationRailLabelType.all,
-        selectedIconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        unselectedIconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        onDestinationSelected: (i) =>
-            controller.setIndex(controller.navigationOrder[i]),
-        selectedIndex: (() {
-          final idx =
-              controller.navigationOrder.indexOf(controller.index.value);
-          return idx >= 0 ? idx : 0;
-        })(),
-        leading: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset('assets/images/zaimanhua_x.png',
-                width: 40, height: 40),
-          ),
-        ),
-        selectedLabelTextStyle: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        unselectedLabelTextStyle: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        destinations: [
-          for (final i in controller.navigationOrder)
-            NavigationRailDestination(
-              icon: Icon(_icons[i]),
-              selectedIcon: Icon(_activeIcons[i]),
-              label: Text(_labels[i].ui),
-            ),
-        ],
       ),
     );
   }
@@ -266,5 +198,200 @@ class SubNavigatorObserver extends NavigatorObserver {
     var routeName = previousRoute?.settings.name ?? "";
     AppNavigator.currentContentRouteName = routeName;
     Get.find<IndexController>().showContent.value = routeName != '/';
+  }
+}
+
+class _AreaHoverNavigationRail extends StatefulWidget {
+  const _AreaHoverNavigationRail({
+    required this.navigationOrder,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required this.leading,
+  });
+
+  final List<int> navigationOrder;
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final Widget leading;
+
+  @override
+  State<_AreaHoverNavigationRail> createState() =>
+      _AreaHoverNavigationRailState();
+}
+
+class _AreaHoverNavigationRailState extends State<_AreaHoverNavigationRail> {
+  final _railKey = GlobalKey();
+  late List<GlobalKey> _iconKeys;
+  late List<GlobalKey> _labelKeys;
+  Rect? _hoverRect;
+  int? _hoveredIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _makeDestinationKeys();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AreaHoverNavigationRail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.navigationOrder.length != widget.navigationOrder.length) {
+      _makeDestinationKeys();
+      _hoverRect = null;
+      _hoveredIndex = null;
+    }
+  }
+
+  void _makeDestinationKeys() {
+    _iconKeys =
+        List.generate(widget.navigationOrder.length, (_) => GlobalKey());
+    _labelKeys =
+        List.generate(widget.navigationOrder.length, (_) => GlobalKey());
+  }
+
+  Rect? _destinationRect(int index, RenderBox railBox) {
+    final iconObject = _iconKeys[index].currentContext?.findRenderObject();
+    final labelObject = _labelKeys[index].currentContext?.findRenderObject();
+    if (iconObject is! RenderBox || labelObject is! RenderBox) return null;
+
+    final iconTop =
+        railBox.globalToLocal(iconObject.localToGlobal(Offset.zero)).dy;
+    final labelBottom = railBox
+        .globalToLocal(
+            labelObject.localToGlobal(Offset(0, labelObject.size.height)))
+        .dy;
+    return Rect.fromLTRB(
+      4,
+      (iconTop - 5).clamp(0, railBox.size.height),
+      railBox.size.width - 4,
+      (labelBottom + 5).clamp(0, railBox.size.height),
+    );
+  }
+
+  void _updateHover(PointerHoverEvent event) {
+    final railObject = _railKey.currentContext?.findRenderObject();
+    if (railObject is! RenderBox) return;
+
+    for (var i = 0; i < widget.navigationOrder.length; i++) {
+      final rect = _destinationRect(i, railObject);
+      if (rect != null && rect.contains(event.localPosition)) {
+        if (_hoveredIndex != i || _hoverRect != rect) {
+          setState(() {
+            _hoveredIndex = i;
+            _hoverRect = rect;
+          });
+        }
+        return;
+      }
+    }
+    if (_hoveredIndex != null) {
+      setState(() {
+        _hoveredIndex = null;
+        _hoverRect = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final railShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+    final transparentPrimary = theme.colorScheme.copyWith(
+      primary: primary.withValues(alpha: 0),
+    );
+
+    return Material(
+      color: theme.scaffoldBackgroundColor,
+      child: MouseRegion(
+        key: _railKey,
+        onHover: _updateHover,
+        onExit: (_) {
+          if (_hoveredIndex != null) {
+            setState(() {
+              _hoveredIndex = null;
+              _hoverRect = null;
+            });
+          }
+        },
+        child: Stack(
+          children: [
+            if (_hoverRect case final rect?)
+              AnimatedPositioned.fromRect(
+                duration: const Duration(milliseconds: 100),
+                curve: Curves.easeOut,
+                rect: rect,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: .10),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            Theme(
+              data: theme.copyWith(
+                // ignore: deprecated_member_use
+                useMaterial3: true,
+                colorScheme: transparentPrimary,
+                navigationRailTheme: NavigationRailThemeData(
+                  useIndicator: true,
+                  indicatorColor: Colors.transparent,
+                  indicatorShape: railShape,
+                ),
+              ),
+              child: NavigationRail(
+                minWidth: 84,
+                useIndicator: true,
+                indicatorColor: Colors.transparent,
+                indicatorShape: railShape,
+                scrollable: true,
+                backgroundColor: Colors.transparent,
+                labelType: NavigationRailLabelType.all,
+                selectedIconTheme: IconThemeData(color: primary),
+                unselectedIconTheme: IconThemeData(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                onDestinationSelected: widget.onDestinationSelected,
+                selectedIndex: widget.selectedIndex,
+                leading: widget.leading,
+                selectedLabelTextStyle: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurface,
+                ),
+                unselectedLabelTextStyle: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurface,
+                ),
+                destinations: [
+                  for (var position = 0;
+                      position < widget.navigationOrder.length;
+                      position++)
+                    NavigationRailDestination(
+                      icon: KeyedSubtree(
+                        key: _iconKeys[position],
+                        child: Icon(
+                            IndexPage._icons[widget.navigationOrder[position]]),
+                      ),
+                      selectedIcon: Icon(IndexPage
+                          ._activeIcons[widget.navigationOrder[position]]),
+                      label: KeyedSubtree(
+                        key: _labelKeys[position],
+                        child: Text(IndexPage
+                            ._labels[widget.navigationOrder[position]].ui),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

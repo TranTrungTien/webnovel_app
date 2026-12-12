@@ -63,5 +63,21 @@ class NovelRecommendController extends BasePageController<NovelRecommendModel> {
     AppNavigator.toNovelSearch(keyword: keyword);
   }
 
+  void openMore(String feedId) {
+    switch (feedId) {
+      case 'ranking_clicks':
+        toRank();
+        return;
+      case 'categories':
+        toCategories();
+        return;
+      case 'latest_updated':
+      case 'completed':
+      default:
+        toLatest();
+        return;
+    }
+  }
+
   void toMySubscribe() {}
 }
