@@ -61,6 +61,7 @@ class CommentItem {
   int type;
   int originId;
   int toCommentId;
+
   /// 是否已点赞（响应式，支持实时切换点赞状态）
   Rx<bool>? isLike;
 }

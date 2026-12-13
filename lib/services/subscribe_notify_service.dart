@@ -182,4 +182,3 @@ class SubscribeUpdateItem {
     required this.chapterName,
   });
 }
-

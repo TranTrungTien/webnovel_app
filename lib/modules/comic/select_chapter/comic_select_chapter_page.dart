@@ -97,8 +97,8 @@ class ComicSelectChapterPage extends StatelessWidget {
                     Remix.download_line,
                     size: 20,
                   ),
-                  label:
-                      Obx(() => Text("下载选中(${controller.chapterIds.length})".i18n)),
+                  label: Obx(
+                      () => Text("下载选中(${controller.chapterIds.length})".i18n)),
                 ),
               ),
             ],

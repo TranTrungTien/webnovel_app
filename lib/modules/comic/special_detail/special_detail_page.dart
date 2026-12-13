@@ -200,8 +200,8 @@ class SpecialDetailPage extends StatelessWidget {
               ),
             ),
             Obx(() {
-              final subscribed =
-                  UserService.instance.subscribedComicIds.contains(item.comicId);
+              final subscribed = UserService.instance.subscribedComicIds
+                  .contains(item.comicId);
               return IconButton(
                 tooltip: (subscribed ? "取消订阅" : "订阅").i18n,
                 icon: Icon(subscribed ? Icons.favorite : Icons.favorite_border),

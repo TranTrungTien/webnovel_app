@@ -173,7 +173,8 @@ class ReadingStatsService extends GetxService {
   /// 丢掉太旧的记录
   Future<void> _cleanup() async {
     try {
-      var limit = keyOf(DateTime.now().subtract(const Duration(days: kKeepDays)));
+      var limit =
+          keyOf(DateTime.now().subtract(const Duration(days: kKeepDays)));
       var expired = statsBox.keys
           .where((k) => k.toString().compareTo(limit) < 0)
           .toList();

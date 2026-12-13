@@ -53,6 +53,7 @@ class NovelDetailDataModel {
     required this.authors,
     required this.firstLetter,
     required this.volume,
+    this.metadata,
   });
 
   factory NovelDetailDataModel.fromJson(Map<String, dynamic> json) {
@@ -73,6 +74,18 @@ class NovelDetailDataModel {
         }
       }
     }
+
+    final List<NovelMetadataField>? metadata =
+        json['metadata'] is List ? <NovelMetadataField>[] : null;
+    if (metadata != null) {
+      for (final dynamic item in json['metadata']!) {
+        if (item != null) {
+          metadata.add(
+              NovelMetadataField.fromJson(asT<Map<String, dynamic>>(item)!));
+        }
+      }
+    }
+
     return NovelDetailDataModel(
       novelId: asT<int>(json['novel_id'])!,
       name: asT<String>(json['name'])!,
@@ -90,6 +103,7 @@ class NovelDetailDataModel {
       authors: asT<String>(json['authors'])!,
       firstLetter: asT<String>(json['first_letter'])!,
       volume: volume!,
+      metadata: metadata,
     );
   }
 
@@ -109,6 +123,7 @@ class NovelDetailDataModel {
   String authors;
   String firstLetter;
   List<Volume> volume;
+  List<NovelMetadataField>? metadata;
 
   @override
   String toString() {
@@ -132,6 +147,40 @@ class NovelDetailDataModel {
         'authors': authors,
         'first_letter': firstLetter,
         'volume': volume,
+        'metadata': metadata,
+      };
+}
+
+class NovelMetadataField {
+  NovelMetadataField({
+    required this.key,
+    required this.label,
+    required this.type,
+    required this.value,
+    this.unit,
+  });
+
+  factory NovelMetadataField.fromJson(Map<String, dynamic> json) =>
+      NovelMetadataField(
+        key: asT<String>(json['key'])!,
+        label: asT<String>(json['label'])!,
+        type: asT<String>(json['type'])!,
+        value: json['value'],
+        unit: asT<String>(json['unit']),
+      );
+
+  String key;
+  String label;
+  String type;
+  dynamic value;
+  String? unit;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'key': key,
+        'label': label,
+        'type': type,
+        'value': value,
+        'unit': unit,
       };
 }
 

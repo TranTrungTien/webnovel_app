@@ -732,10 +732,13 @@ class NovelReaderController extends BaseController {
         () => SimpleDialog(
           title: Text("选择字体".i18n),
           children: [
+            // ignore: deprecated_member_use
             RadioListTile<String>(
               title: Text("系统默认".i18n),
               value: '',
+              // ignore: deprecated_member_use
               groupValue: settings.novelReaderFontPath.value,
+              // ignore: deprecated_member_use
               onChanged: (value) async {
                 Get.back();
                 await settings.setNovelReaderFontPath(value ?? '');
@@ -751,7 +754,9 @@ class NovelReaderController extends BaseController {
                   onPressed: () => deleteFont(path),
                 ),
                 value: path,
+                // ignore: deprecated_member_use
                 groupValue: settings.novelReaderFontPath.value,
+                // ignore: deprecated_member_use
                 onChanged: (value) async {
                   Get.back();
                   await settings.setNovelReaderFontPath(value ?? '');
@@ -764,7 +769,8 @@ class NovelReaderController extends BaseController {
               onTap: () async {
                 Get.back();
                 try {
-                  final path = await NovelFontService.instance.pickAndInstallFont(
+                  final path =
+                      await NovelFontService.instance.pickAndInstallFont(
                     existingFontPaths: settings.novelReaderFontPaths,
                   );
                   if (path != null) {

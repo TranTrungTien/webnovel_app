@@ -120,7 +120,9 @@ class NovelDetailPage extends StatelessWidget {
                           : Remix.heart_line,
                       size: 20,
                     ),
-                    label: Text(controller.subscribeStatus.value ? "取消".i18n : "订阅".i18n),
+                    label: Text(controller.subscribeStatus.value
+                        ? "取消".i18n
+                        : "订阅".i18n),
                   ),
                 ),
               ),
@@ -224,6 +226,24 @@ class NovelDetailPage extends StatelessWidget {
                         "${Utils.formatTimestampToDate(controller.detail.value.lastUpdateTime)} ${controller.detail.value.status}",
                     iconData: Icons.schedule,
                   ),
+                  ...?controller.detail.value.metadata?.map((field) {
+                    if (field.key == 'author' || field.type == 'long_text') {
+                      return const SizedBox.shrink();
+                    }
+                    String displayValue = "";
+                    if (field.value is List) {
+                      displayValue = (field.value as List).join(", ");
+                    } else {
+                      displayValue = field.value.toString();
+                    }
+                    if (field.unit != null) {
+                      displayValue += " ${field.unit}";
+                    }
+                    return _buildInfo(
+                      title: "${field.label}: $displayValue".i18n,
+                      iconData: _getMetadataIcon(field.key),
+                    );
+                  }),
                 ],
               ),
             ),
@@ -358,5 +378,30 @@ class NovelDetailPage extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  IconData _getMetadataIcon(String key) {
+    switch (key) {
+      case 'word_count':
+        return Remix.text_spacing;
+      case 'chapter_count':
+        return Remix.list_check;
+      case 'views':
+      case 'clicks':
+        return Remix.eye_line;
+      case 'recommends':
+      case 'weekly_recommends':
+        return Remix.thumb_up_line;
+      case 'monthly_tickets':
+        return Remix.ticket_2_line;
+      case 'favorites':
+        return Remix.bookmark_line;
+      case 'rating':
+        return Remix.star_line;
+      case 'rank':
+        return Remix.trophy_line;
+      default:
+        return Remix.information_line;
+    }
   }
 }

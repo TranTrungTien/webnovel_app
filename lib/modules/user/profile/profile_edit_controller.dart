@@ -98,7 +98,11 @@ class ProfileEditController extends BaseController {
       SimpleDialog(
         title: Text("性别".i18n),
         children: [
-          for (var item in const [[0, '保密'], [1, '男'], [2, '女']])
+          for (var item in const [
+            [0, '保密'],
+            [1, '男'],
+            [2, '女']
+          ])
             SimpleDialogOption(
               onPressed: () => Get.back(result: item[0] as int),
               child: Text((item[1] as String).i18n),

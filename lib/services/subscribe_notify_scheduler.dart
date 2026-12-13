@@ -36,8 +36,7 @@ class SubscribeNotifyScheduler {
           existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
         );
       } else {
-        await Workmanager()
-            .cancelByUniqueName(SubscribeNotifyService.taskName);
+        await Workmanager().cancelByUniqueName(SubscribeNotifyService.taskName);
       }
     } catch (e) {
       Log.logPrint(e);
@@ -72,4 +71,3 @@ class SubscribeNotifyScheduler {
     return true;
   }
 }
-

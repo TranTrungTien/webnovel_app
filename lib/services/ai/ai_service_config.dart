@@ -30,9 +30,8 @@ class AiServiceConfig {
 
   /// 读取明文设定（建置工具与测试使用），格式不对就回 null
   static AiServiceConfig? fromJson(Map<String, dynamic> json) {
-    final baseUrl = '${json['baseUrl'] ?? ''}'
-        .trim()
-        .replaceFirst(RegExp(r'/+$'), '');
+    final baseUrl =
+        '${json['baseUrl'] ?? ''}'.trim().replaceFirst(RegExp(r'/+$'), '');
     final apiKey = '${json['apiKey'] ?? ''}'.trim();
     final model = '${json['model'] ?? ''}'.trim();
     final uri = Uri.tryParse(baseUrl);
@@ -48,8 +47,7 @@ class AiServiceConfig {
   }) {
     final config = fromJson(json);
     if (config == null) {
-      throw const FormatException(
-          'AI 设定需要 https 的 baseUrl，以及 apiKey 与 model');
+      throw const FormatException('AI 设定需要 https 的 baseUrl，以及 apiKey 与 model');
     }
     final plain = utf8.encode(jsonEncode({
       'u': config.baseUrl,

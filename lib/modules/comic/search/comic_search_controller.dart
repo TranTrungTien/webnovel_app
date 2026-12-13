@@ -104,7 +104,8 @@ class ComicSearchController extends BasePageController<SearchComicItem> {
   }
 
   Future<void> removeHistory(String text) async {
-    await SearchHistoryService.remove(AppConstant.kTypeComic, text, ai: _aiMode);
+    await SearchHistoryService.remove(AppConstant.kTypeComic, text,
+        ai: _aiMode);
     loadHistory();
   }
 

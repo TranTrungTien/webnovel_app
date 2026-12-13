@@ -6,7 +6,7 @@ import 'package:zai_x/app/i18n.dart';
 
 class UserCommentPage extends StatelessWidget {
   final int userId;
-  UserCommentPage(this.userId, {super.key});
+  const UserCommentPage(this.userId, {super.key});
 
   @override
   Widget build(BuildContext context) {

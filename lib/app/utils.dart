@@ -98,12 +98,14 @@ class Utils {
     if (dt.year == dtNow.year &&
         dt.month == dtNow.month &&
         dt.day == dtNow.day) {
-      return "今天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".i18n;
+      return "今天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}"
+          .i18n;
     }
     if (dt.year == dtNow.year &&
         dt.month == dtNow.month &&
         dt.day == dtNow.day - 1) {
-      return "昨天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}".i18n;
+      return "昨天${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}"
+          .i18n;
     }
 
     if (dt.year == dtNow.year) {

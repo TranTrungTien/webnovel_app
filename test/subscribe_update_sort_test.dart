@@ -54,14 +54,20 @@ void main() {
   test('更新时间排序不能用章节 id 代替', () {
     // 实机资料：轮回的花瓣章节 id 比较大，但更新时间比魔法少女201旧
     var older = UserSubscribeComicItemModel.fromJson(
-      _item(id: 14883, title: '轮回的花瓣', chapterId: 190463, updateTime: 1788507226),
+      _item(
+          id: 14883, title: '轮回的花瓣', chapterId: 190463, updateTime: 1788507226),
     );
     var newer = UserSubscribeComicItemModel.fromJson(
-      _item(id: 60340, title: '魔法少女201', chapterId: 186156, updateTime: 1788758029),
+      _item(
+          id: 60340,
+          title: '魔法少女201',
+          chapterId: 186156,
+          updateTime: 1788758029),
     );
     var items = [older, newer];
 
-    items.sort((a, b) => b.lastUpdateChapterId.compareTo(a.lastUpdateChapterId));
+    items
+        .sort((a, b) => b.lastUpdateChapterId.compareTo(a.lastUpdateChapterId));
     expect(items.first.title, '轮回的花瓣', reason: '章节 id 排序会把旧的排到最前面');
 
     items.sort((a, b) => b.updateSortKey.compareTo(a.updateSortKey));
@@ -73,8 +79,7 @@ void main() {
 
   test('上次更新时间显示成相对时间', () {
     var now = DateTime.now();
-    int ts(Duration d) =>
-        now.subtract(d).millisecondsSinceEpoch ~/ 1000;
+    int ts(Duration d) => now.subtract(d).millisecondsSinceEpoch ~/ 1000;
 
     expect(Utils.friendlyTimestamp(0), '');
     expect(Utils.friendlyTimestamp(ts(const Duration(seconds: 5))), '刚刚');

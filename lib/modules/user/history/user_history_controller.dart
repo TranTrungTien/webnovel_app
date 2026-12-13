@@ -10,7 +10,8 @@ class UserHistoryController extends GetxController
 
   @override
   void onInit() {
-    tabController = TabController(length: 2, vsync: this, initialIndex: type.clamp(0, 1).toInt());
+    tabController = TabController(
+        length: 2, vsync: this, initialIndex: type.clamp(0, 1).toInt());
 
     super.onInit();
   }

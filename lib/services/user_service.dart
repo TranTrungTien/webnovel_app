@@ -257,9 +257,7 @@ class UserService extends GetxService {
     await AppNotification.show(
       id: AppNotification.kSignInNotifyId,
       title: success ? "签到成功".i18n : "签到失败".i18n,
-      body: success
-          ? "今天的每日签到已经完成".i18n
-          : "${"自动签到没有成功：".i18n}$message",
+      body: success ? "今天的每日签到已经完成".i18n : "${"自动签到没有成功：".i18n}$message",
       channel: NotifyChannel.signIn,
     );
   }

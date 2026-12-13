@@ -9,7 +9,7 @@ import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
 
 class NovelHomePage extends GetView<NovelHomeController> {
-  NovelHomePage({super.key});
+  const NovelHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {

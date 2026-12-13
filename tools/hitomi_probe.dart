@@ -8,7 +8,8 @@ Future<void> main(List<String> args) async {
   try {
     if (args.length == 1 && args.first == '--tags') {
       final tags = await source.allTags();
-      stdout.writeln('Full tag catalog: ${tags.length} tags; 27 groups loaded.');
+      stdout
+          .writeln('Full tag catalog: ${tags.length} tags; 27 groups loaded.');
       return;
     }
     await source.refreshRules();

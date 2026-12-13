@@ -42,8 +42,7 @@ class AppI18n {
       }
       final name = Platform.localeName;
       if (name.startsWith('zh') &&
-          (name.contains('Hant') ||
-              hantRegions.any((r) => name.contains(r)))) {
+          (name.contains('Hant') || hantRegions.any((r) => name.contains(r)))) {
         return true;
       }
     } catch (_) {}

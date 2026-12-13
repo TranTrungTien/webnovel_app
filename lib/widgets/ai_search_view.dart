@@ -150,9 +150,7 @@ class AiSearchResultView extends StatelessWidget {
       final failed = session.moreError.value.isNotEmpty;
       if (failed || session.moreEmpty.value) {
         children.add(Text(
-          failed
-              ? session.moreError.value.i18n
-              : "这一批候选里没有符合的作品".i18n,
+          failed ? session.moreError.value.i18n : "这一批候选里没有符合的作品".i18n,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: failed ? Colors.orange : Colors.grey,
@@ -357,9 +355,8 @@ class AiSearchResultView extends StatelessWidget {
   Widget _buildItem(BuildContext context, AiSearchResultItem item) {
     final work = item.work;
     final tags = work.tags.join('/');
-    final progress = [work.status, work.lastChapter]
-        .where((e) => e.isNotEmpty)
-        .join(' · ');
+    final progress =
+        [work.status, work.lastChapter].where((e) => e.isNotEmpty).join(' · ');
     return InkWell(
       onTap: () => onOpen(work.id),
       child: Padding(
@@ -454,7 +451,8 @@ class AiSearchResultView extends StatelessWidget {
                               ]),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13, height: 1.35),
+                              style:
+                                  const TextStyle(fontSize: 13, height: 1.35),
                             ),
                           ),
                         ],

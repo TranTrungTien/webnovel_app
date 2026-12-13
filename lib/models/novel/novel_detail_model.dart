@@ -28,6 +28,7 @@ class NovelDetailInfo {
     required this.authors,
     required this.firstLetter,
     required this.subscribeNum,
+    this.metadata,
   });
 
   factory NovelDetailInfo.empty() => NovelDetailInfo(
@@ -47,6 +48,7 @@ class NovelDetailInfo {
         authors: "",
         firstLetter: "",
         subscribeNum: 0,
+        metadata: [],
       );
   factory NovelDetailInfo.fromJson(NovelDetailDataModel item) =>
       NovelDetailInfo(
@@ -66,6 +68,7 @@ class NovelDetailInfo {
         authors: item.authors,
         firstLetter: item.firstLetter,
         subscribeNum: 0,
+        metadata: item.metadata,
       );
 
   factory NovelDetailInfo.fromV4(NovelDetailProto item) => NovelDetailInfo(
@@ -85,6 +88,7 @@ class NovelDetailInfo {
         authors: item.authors,
         firstLetter: item.firstLetter,
         subscribeNum: item.subscribeNum.toInt(),
+        metadata: [],
       );
 
   int novelId;
@@ -103,6 +107,7 @@ class NovelDetailInfo {
   String authors;
   String firstLetter;
   int subscribeNum;
+  List<NovelMetadataField>? metadata;
   RxList<NovelDetailVolume> volume = RxList<NovelDetailVolume>();
 }
 
