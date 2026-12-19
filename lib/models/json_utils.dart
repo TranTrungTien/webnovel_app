@@ -1,5 +1,5 @@
-/// Shared null-safe JSON parsing helpers for all models.
-/// Replaces duplicated top-level `asT<T>` definitions across model files.
+// Shared null-safe JSON parsing helpers for all models.
+// Replaces duplicated top-level `asT<T>` definitions across model files.
 
 T? asT<T>(dynamic value) {
   if (value is T) {

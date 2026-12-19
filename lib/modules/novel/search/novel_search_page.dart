@@ -11,15 +11,34 @@ import 'package:zai_x/widgets/search_suggestion_view.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/models/novel/metadata_field.dart';
+import 'package:zai_x/widgets/novel_source_badge.dart';
 
-class NovelSearchPage extends StatelessWidget {
+class NovelSearchPage extends StatefulWidget {
   final String keyword;
-  final NovelSearchController controller;
-  NovelSearchPage({this.keyword = "", super.key})
-      : controller = Get.put(
-          NovelSearchController(keyword),
-          tag: DateTime.now().millisecondsSinceEpoch.toString(),
-        );
+  const NovelSearchPage({this.keyword = "", super.key});
+
+  @override
+  State<NovelSearchPage> createState() => _NovelSearchPageState();
+}
+
+class _NovelSearchPageState extends State<NovelSearchPage> {
+  late final String _tag;
+  late final NovelSearchController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _tag = 'novel_search_${UniqueKey()}';
+    controller = Get.put(NovelSearchController(widget.keyword), tag: _tag);
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<NovelSearchController>(tag: _tag)) {
+      Get.delete<NovelSearchController>(tag: _tag);
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -161,10 +180,19 @@ class NovelSearchPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    item.title.i18n,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.title.i18n,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      NovelSourceBadge(fields: item.metadata),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text.rich(
@@ -187,11 +215,13 @@ class NovelSearchPage extends StatelessWidget {
                   AppStyle.vGap4,
                   Text((item.types ?? "").i18n,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
-                  if (novelMetadataSummary(item.metadata).isNotEmpty)
-                    Text(novelMetadataSummary(item.metadata),
+                  if (novelMetadataSummaryExcludingSource(item.metadata)
+                      .isNotEmpty)
+                    Text(novelMetadataSummaryExcludingSource(item.metadata),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12)),
                   AppStyle.vGap4,
                   Text((item.lastName ?? "").i18n,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),

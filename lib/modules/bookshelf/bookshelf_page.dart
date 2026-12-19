@@ -42,7 +42,7 @@ class BookshelfPage extends StatelessWidget {
                 controller: controller.tabController,
                 children: [
                   ComicSubscribeView(controllerTag: 'bookshelf-comics'),
-                  NovelSubscribeView(),
+                  NovelSubscribeView(controllerTag: 'bookshelf-novels'),
                 ],
               )
             : ListView(

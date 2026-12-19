@@ -122,8 +122,8 @@ void main() {
   test('无权限说明依登录状态不同', () {
     final guest = ComicRequest.chapterLockedMessage(false);
     final member = ComicRequest.chapterLockedMessage(true);
-    expect(guest, contains('登录'));
-    expect(member, contains('等级'));
+    expect(guest, contains('Sign in'));
+    expect(member, contains('level'));
     expect(guest, isNot(member));
   });
 

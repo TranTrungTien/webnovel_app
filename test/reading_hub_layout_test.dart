@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:zai_x/app/i18n.dart';
 import 'package:hive/hive.dart';
 import 'package:zai_x/models/db/comic_history.dart';
 import 'package:zai_x/modules/bookshelf/recent_comics.dart';
@@ -62,6 +63,7 @@ void main() {
   testWidgets(
       'recent history reacts to saved pages without reopening the shelf',
       (tester) async {
+    AppI18n.apply(AppI18n.simplifiedChinese);
     Get.testMode = true;
     if (!Hive.isAdapterRegistered(1)) {
       Hive.registerAdapter(ComicHistoryAdapter());

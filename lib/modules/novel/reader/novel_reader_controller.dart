@@ -9,6 +9,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zai_x/app/app_constant.dart';
+import 'package:zai_x/app/app_error.dart';
 import 'package:zai_x/models/db/download_status.dart';
 import 'package:zai_x/models/db/novel_download_info.dart';
 import 'package:zai_x/services/app_settings_service.dart';
@@ -59,6 +60,7 @@ class NovelReaderController extends BaseController {
         _lastChapterPage = lastChapterPage {
     final initialIndex = chapters.indexOf(chapter);
     chapterIndex.value = initialIndex < 0 ? 0 : initialIndex;
+    chapterTitle.value = chapter.chapterName;
   }
 
   /// 当前章节索引
@@ -97,6 +99,9 @@ class NovelReaderController extends BaseController {
 
   /// 文本内容
   var content = "".obs;
+
+  /// Reactive chapter title (updates immediately when SSE emits a translation).
+  var chapterTitle = "".obs;
 
   /// 结构化段落列表（支持 SSE 实时流式展示与长按校对）
   final RxList<NovelParagraphItem> paragraphs = <NovelParagraphItem>[].obs;
@@ -271,9 +276,14 @@ class NovelReaderController extends BaseController {
       content.value = "";
       paragraphs.clear();
       currentIndex.value = 0;
+      maxPage.value = 0;
+      progress.value = 0.0;
       isLocal = false;
+      isPicture.value = false;
+      pictures.clear();
       final targetChapter = chapters[chapterIndex.value];
       chapter = targetChapter;
+      chapterTitle.value = targetChapter.chapterName;
       _restoreIndex = _historyIndexForCurrentChapter();
 
       // 1. 查询离线下载
@@ -304,6 +314,12 @@ class NovelReaderController extends BaseController {
         if (isClosed || generation != _loadGeneration) return;
         if (streamedText != null) {
           contentLength = streamedText.length;
+          if (scrollController.hasClients) {
+            scrollController.jumpTo(0);
+            progress.value = 0.0;
+          }
+          _countChapterRead();
+          preloadContent();
           uploadHistory();
           restoreHistoryPosition();
           return;
@@ -355,8 +371,7 @@ class NovelReaderController extends BaseController {
       }
       _countChapterRead();
       preloadContent();
-      //TODO 阅读记录跳转
-      //上传记录
+      uploadHistory();
       restoreHistoryPosition();
     } catch (e) {
       if (isClosed || generation != _loadGeneration) return;
@@ -378,6 +393,7 @@ class NovelReaderController extends BaseController {
 
       var text = await file.readAsString();
       if (isClosed || activeGeneration != _loadGeneration) return;
+      contentLength = text.length;
 
       //检查是否是插画
       if (local.isImage) {
@@ -401,15 +417,16 @@ class NovelReaderController extends BaseController {
             .convert(text)
             .replaceAll("<br/>", "\n")
             .replaceAll('<br />', "\n");
+        _syncParagraphsFromPlainText(text);
         content.value = NovelContentFormatter.format(text);
       }
       if (scrollController.hasClients) {
         scrollController.jumpTo(0);
         progress.value = 0.0;
       }
+      _countChapterRead();
       preloadContent();
-      //TODO 阅读记录跳转
-      //上传记录
+      uploadHistory();
       restoreHistoryPosition();
     } catch (e) {
       if (isClosed || activeGeneration != _loadGeneration) return;
@@ -831,6 +848,24 @@ class NovelReaderController extends BaseController {
   }) async {
     final bySeq = <int, NovelParagraphItem>{};
     bool receivedAnyParagraph = false;
+    int pendingFlushCount = 0;
+    DateTime lastContentFlush = DateTime.fromMillisecondsSinceEpoch(0);
+
+    void flushDisplayContent({bool force = false}) {
+      final now = DateTime.now();
+      if (!force &&
+          pendingFlushCount < 3 &&
+          now.difference(lastContentFlush).inMilliseconds < 350) {
+        return;
+      }
+      final ordered = bySeq.values.toList()
+        ..sort((a, b) => a.seqIndex.compareTo(b.seqIndex));
+      paragraphs.assignAll(ordered);
+      isPicture.value = false;
+      content.value = _composeParagraphsForDisplay();
+      pendingFlushCount = 0;
+      lastContentFlush = now;
+    }
 
     try {
       isStreaming.value = true;
@@ -841,7 +876,13 @@ class NovelReaderController extends BaseController {
       )) {
         if (isClosed || generation != _loadGeneration) return null;
 
-        if (ev.type == 'paragraph_translated' &&
+        if (ev.type == 'title_translated' &&
+            ev.titleVi != null &&
+            ev.titleVi!.trim().isNotEmpty) {
+          final newTitle = ev.titleVi!.trim();
+          targetChapter.chapterName = newTitle;
+          chapterTitle.value = newTitle;
+        } else if (ev.type == 'paragraph_translated' &&
             ev.seqIndex != null &&
             ev.textVi != null &&
             ev.textVi!.trim().isNotEmpty) {
@@ -850,26 +891,28 @@ class NovelReaderController extends BaseController {
             textVi: ev.textVi!.trim(),
             isHumanLocked: ev.isHumanLocked,
           );
-          final ordered = bySeq.values.toList()
-            ..sort((a, b) => a.seqIndex.compareTo(b.seqIndex));
-          paragraphs.assignAll(ordered);
-          isPicture.value = false;
-          content.value = _composeParagraphsForDisplay();
+          pendingFlushCount++;
 
           if (!receivedAnyParagraph) {
             receivedAnyParagraph = true;
+            flushDisplayContent(force: true);
             pageLoadding.value = false;
+          } else {
+            flushDisplayContent();
           }
         } else if (ev.type == 'done') {
+          if (receivedAnyParagraph) flushDisplayContent(force: true);
           break;
         } else if (ev.type == 'error') {
           if (!receivedAnyParagraph) return null;
+          flushDisplayContent(force: true);
           SmartDialog.showToast(ev.message ?? "Dịch chương gặp gián đoạn");
           break;
         }
       }
 
       if (!receivedAnyParagraph) return null;
+      flushDisplayContent(force: true);
       final plainText = paragraphs.map((p) => p.textVi).join('\n\n');
       await LocalStorageService.instance.saveNovelContent(
         volumeId: targetChapter.volumeId,
@@ -879,7 +922,14 @@ class NovelReaderController extends BaseController {
       return plainText;
     } catch (e) {
       if (cancelToken.isCancelled) rethrow;
+      if (e is DioException && e.response?.statusCode == 429) {
+        throw AppError(
+          "Thao tác quá nhanh, vui lòng thử lại sau ít phút",
+          code: 429,
+        );
+      }
       Log.logPrint("[NovelSSE] Fallback to plain-text due to: $e");
+      if (receivedAnyParagraph) flushDisplayContent(force: true);
       return receivedAnyParagraph
           ? paragraphs.map((p) => p.textVi).join('\n\n')
           : null;

@@ -10,6 +10,7 @@ class UserSubscribePage extends StatelessWidget {
   final UserSubscribeController controller;
   final int type;
   final String comicControllerTag = UniqueKey().toString();
+  final String novelControllerTag = UniqueKey().toString();
   UserSubscribePage({this.type = 0, super.key})
       : controller = Get.put(
           UserSubscribeController(type),
@@ -45,7 +46,7 @@ class UserSubscribePage extends StatelessWidget {
         controller: controller.tabController,
         children: [
           ComicSubscribeView(controllerTag: comicControllerTag),
-          NovelSubscribeView(),
+          NovelSubscribeView(controllerTag: novelControllerTag),
           // NewsSubscribeView(),
         ],
       ),

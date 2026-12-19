@@ -8,6 +8,7 @@ import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 class NovelHorizontalReader extends StatefulWidget {
   final String text;
+  final int? chapterId;
   final EdgeInsets? padding;
   final TextStyle style;
   final PageController? controller;
@@ -15,6 +16,7 @@ class NovelHorizontalReader extends StatefulWidget {
   final Function(int index, int max)? onPageChanged;
   const NovelHorizontalReader(
     this.text, {
+    this.chapterId,
     required this.style,
     this.controller,
     this.padding,
@@ -98,14 +100,27 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
   @override
   void didUpdateWidget(covariant NovelHorizontalReader oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final chapterChanged = widget.chapterId != oldWidget.chapterId;
     if ((widget.text != oldWidget.text) ||
+        chapterChanged ||
         widget.style != oldWidget.style ||
         widget.padding != oldWidget.padding) {
-      if (widget.text != oldWidget.text) {
+      final isSameChapterAppend = !chapterChanged &&
+          oldWidget.text.isNotEmpty &&
+          widget.text.startsWith(oldWidget.text);
+      if (chapterChanged ||
+          (widget.text != oldWidget.text && !isSameChapterAppend)) {
         index = 0;
         setState(() {
           textPages = [];
         });
+        if (chapterChanged && widget.controller?.hasClients == true) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && widget.controller?.hasClients == true) {
+              widget.controller!.jumpToPage(0);
+            }
+          });
+        }
       }
       resetText();
     }
@@ -150,6 +165,9 @@ class _NovelHorizontalReaderState extends State<NovelHorizontalReader> {
     if (!mounted || generation != _layoutGeneration) return;
     Log.d("耗时:${DateTime.now().millisecondsSinceEpoch - startTime}ms".ui);
     Log.d("页数:${pages.length}".ui);
+    if (pages.isNotEmpty && index >= pages.length) {
+      index = pages.length - 1;
+    }
     widget.onPageChanged?.call(index, pages.length);
     setState(() {
       textPages = pages;

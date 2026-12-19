@@ -10,15 +10,35 @@ import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/models/novel/metadata_field.dart';
+import 'package:zai_x/widgets/novel_source_badge.dart';
 
-class NovelCategoryDetailPage extends StatelessWidget {
+class NovelCategoryDetailPage extends StatefulWidget {
   final int id;
-  final NovelCategoryDetailController controller;
-  NovelCategoryDetailPage(this.id, {super.key})
-      : controller = Get.put(
-          NovelCategoryDetailController(id),
-          tag: DateTime.now().millisecondsSinceEpoch.toString(),
-        );
+  const NovelCategoryDetailPage(this.id, {super.key});
+
+  @override
+  State<NovelCategoryDetailPage> createState() =>
+      _NovelCategoryDetailPageState();
+}
+
+class _NovelCategoryDetailPageState extends State<NovelCategoryDetailPage> {
+  late final String _tag;
+  late final NovelCategoryDetailController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _tag = 'novel_category_${widget.id}_${UniqueKey()}';
+    controller = Get.put(NovelCategoryDetailController(widget.id), tag: _tag);
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<NovelCategoryDetailController>(tag: _tag)) {
+      Get.delete<NovelCategoryDetailController>(tag: _tag);
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -144,14 +164,24 @@ class NovelCategoryDetailPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (novelMetadataSummary(item.metadata).isNotEmpty)
+                  if (novelSourceSite(item.metadata) != null)
+                    Padding(
+                      padding: AppStyle.edgeInsetsH4,
+                      child: NovelSourceBadge(
+                        fields: item.metadata,
+                        compact: true,
+                      ),
+                    ),
+                  if (novelMetadataSummaryExcludingSource(item.metadata)
+                      .isNotEmpty)
                     Padding(
                       padding: AppStyle.edgeInsetsH4,
                       child: Text(
-                        novelMetadataSummary(item.metadata),
+                        novelMetadataSummaryExcludingSource(item.metadata),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.grey, fontSize: 11),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 11),
                       ),
                     ),
                   AppStyle.vGap4,

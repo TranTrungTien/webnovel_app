@@ -8,26 +8,48 @@ import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
 
-class NovelDownloadedDetailPage extends StatelessWidget {
+class NovelDownloadedDetailPage extends StatefulWidget {
   final NovelDownloadedItem info;
-  final NovelDownloadedDetailController controller;
-  NovelDownloadedDetailPage(this.info, {super.key})
-      : controller = Get.put(
-          NovelDownloadedDetailController(info),
-          tag: DateTime.now().millisecondsSinceEpoch.toString(),
-        );
+  const NovelDownloadedDetailPage(this.info, {super.key});
+
+  @override
+  State<NovelDownloadedDetailPage> createState() =>
+      _NovelDownloadedDetailPageState();
+}
+
+class _NovelDownloadedDetailPageState extends State<NovelDownloadedDetailPage> {
+  late final String _tag;
+  late final NovelDownloadedDetailController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _tag = 'novel_downloaded_${widget.info.novelId}_${UniqueKey()}';
+    controller = Get.put(
+      NovelDownloadedDetailController(widget.info),
+      tag: _tag,
+    );
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<NovelDownloadedDetailController>(tag: _tag)) {
+      Get.delete<NovelDownloadedDetailController>(tag: _tag);
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(info.novelName.i18n),
+        title: Text(widget.info.novelName.i18n),
       ),
       body: ListView.builder(
         padding: AppStyle.edgeInsetsA12,
-        itemCount: info.volumes.length,
+        itemCount: widget.info.volumes.length,
         itemBuilder: (_, i) {
-          var item = info.volumes[i];
+          var item = widget.info.volumes[i];
           return _buildChapters(item);
         },
       ),

@@ -67,31 +67,34 @@ class _PageGridViewState extends State<PageGridView> {
             controller: pageController.easyRefreshController,
             onLoad: widget.loadMore ? pageController.loadMoreData : null,
             onRefresh: () => pageController.refreshData(showPageLoading: false),
-            child: AppResponsive.constrainWidth(
-              LayoutBuilder(builder: (context, constraints) {
-                final padding = AppResponsive.scrollContentPadding(
-                  context,
-                  widget.padding ?? EdgeInsets.zero,
-                );
-                final maxColumns = AppResponsive.gridColumns(
-                  constraints.maxWidth,
-                  minTileWidth: 136,
-                  spacing: widget.crossAxisSpacing,
-                  horizontalPadding: padding.horizontal,
-                );
-                return MasonryGridView.count(
-                  padding: padding,
-                  controller: pageController.scrollController,
-                  itemCount: pageController.list.length,
-                  itemBuilder: widget.itemBuilder,
-                  crossAxisCount:
-                      widget.crossAxisCount.clamp(1, maxColumns).toInt(),
-                  crossAxisSpacing: widget.crossAxisSpacing,
-                  mainAxisSpacing: widget.mainAxisSpacing,
-                );
-              }),
-              maxWidth: AppResponsive.gridContentMaxWidth,
-            ),
+            child: LayoutBuilder(builder: (context, constraints) {
+              final basePadding = widget.padding ?? EdgeInsets.zero;
+              final padding = AppResponsive.centeredScrollPadding(
+                viewportWidth: constraints.maxWidth,
+                maxContentWidth: AppResponsive.gridContentMaxWidth,
+                padding: basePadding,
+              );
+              final contentWidth =
+                  constraints.maxWidth < AppResponsive.gridContentMaxWidth
+                      ? constraints.maxWidth
+                      : AppResponsive.gridContentMaxWidth;
+              final maxColumns = AppResponsive.gridColumns(
+                contentWidth,
+                minTileWidth: 136,
+                spacing: widget.crossAxisSpacing,
+                horizontalPadding: basePadding.horizontal,
+              );
+              return MasonryGridView.count(
+                padding: padding,
+                controller: pageController.scrollController,
+                itemCount: pageController.list.length,
+                itemBuilder: widget.itemBuilder,
+                crossAxisCount:
+                    widget.crossAxisCount.clamp(1, maxColumns).toInt(),
+                crossAxisSpacing: widget.crossAxisSpacing,
+                mainAxisSpacing: widget.mainAxisSpacing,
+              );
+            }),
           ),
           Visibility(
             visible: pageController.pageEmpty.value,
@@ -102,7 +105,10 @@ class _PageGridViewState extends State<PageGridView> {
           Visibility(
             visible: ((widget.showPageLoadding || widget.firstRefresh) &&
                 pageController.pageLoadding.value),
-            child: AppLoaddingWidget(message: widget.loadingMessage),
+            child: AppLoaddingWidget(
+              key: const ValueKey('page-grid-loading'),
+              message: widget.loadingMessage,
+            ),
           ),
           Visibility(
             visible: pageController.pageError.value,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/modules/hitomi/hitomi_source.dart';
 import 'package:zai_x/modules/hitomi/hitomi_tag_picker.dart';
 
@@ -23,6 +24,8 @@ class _Source extends HitomiSource {
 }
 
 void main() {
+  setUp(() => AppI18n.apply(AppI18n.simplifiedChinese));
+
   test('catalog extracts decoded unique tags without external links', () {
     expect(
         HitomiSource.parseTags(

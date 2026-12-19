@@ -59,33 +59,30 @@ class _PageListViewState extends State<PageListView> {
   Widget build(BuildContext context) {
     final pageController = widget.pageController;
     return Obx(() {
-      final list = AppResponsive.constrainWidth(
-        ListView.separated(
-          padding: AppResponsive.scrollContentPadding(
-            context,
-            widget.padding ?? EdgeInsets.zero,
-          ),
-          controller: pageController.scrollController,
-          itemCount: pageController.list.length +
-              (widget.header == null ? 0 : 1) +
-              (widget.trailing == null ? 0 : 1),
-          itemBuilder: (context, index) {
-            final headerCount = widget.header == null ? 0 : 1;
-            if (headerCount == 1 && index == 0) return widget.header!;
-            final dataIndex = index - headerCount;
-            if (dataIndex >= pageController.list.length) {
-              return widget.trailing!;
-            }
-            return widget.itemBuilder.call(context, dataIndex);
-          },
-          separatorBuilder: (context, index) {
-            if (widget.header != null && index == 0) return const SizedBox();
-            final dataIndex = index - (widget.header == null ? 0 : 1);
-            return widget.separatorBuilder?.call(context, dataIndex) ??
-                const SizedBox();
-          },
-        ),
-        maxWidth: AppResponsive.listContentMaxWidth,
+      final list = ListView.separated(
+        padding: widget.padding ?? EdgeInsets.zero,
+        controller: pageController.scrollController,
+        itemCount: pageController.list.length +
+            (widget.header == null ? 0 : 1) +
+            (widget.trailing == null ? 0 : 1),
+        itemBuilder: (context, index) {
+          final headerCount = widget.header == null ? 0 : 1;
+          final child = headerCount == 1 && index == 0
+              ? widget.header!
+              : index - headerCount >= pageController.list.length
+                  ? widget.trailing!
+                  : widget.itemBuilder.call(context, index - headerCount);
+          return AppResponsive.constrainScrollContent(
+            child,
+            maxWidth: AppResponsive.listContentMaxWidth,
+          );
+        },
+        separatorBuilder: (context, index) {
+          if (widget.header != null && index == 0) return const SizedBox();
+          final dataIndex = index - (widget.header == null ? 0 : 1);
+          return widget.separatorBuilder?.call(context, dataIndex) ??
+              const SizedBox();
+        },
       );
       final scrollable = widget.enableRefresh || widget.loadMore
           ? EasyRefresh(

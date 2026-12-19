@@ -11,14 +11,33 @@ import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
 
-class NovelSelectChapterPage extends StatelessWidget {
+class NovelSelectChapterPage extends StatefulWidget {
   final int novelId;
-  final NovelSelectChapterController controller;
-  NovelSelectChapterPage(this.novelId, {super.key})
-      : controller = Get.put(
-          NovelSelectChapterController(novelId),
-          tag: DateTime.now().millisecondsSinceEpoch.toString(),
-        );
+  const NovelSelectChapterPage(this.novelId, {super.key});
+
+  @override
+  State<NovelSelectChapterPage> createState() => _NovelSelectChapterPageState();
+}
+
+class _NovelSelectChapterPageState extends State<NovelSelectChapterPage> {
+  late final String _tag;
+  late final NovelSelectChapterController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _tag = 'novel_select_chapter_${widget.novelId}_${UniqueKey()}';
+    controller =
+        Get.put(NovelSelectChapterController(widget.novelId), tag: _tag);
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<NovelSelectChapterController>(tag: _tag)) {
+      Get.delete<NovelSelectChapterController>(tag: _tag);
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +159,7 @@ class NovelSelectChapterPage extends StatelessWidget {
                     item.chapters
                         .where((x) => !NovelDownloadService.instance.downloadIds
                             .contains(
-                                "${novelId}_${x.volumeId}_${x.chapterId}"))
+                                "${widget.novelId}_${x.volumeId}_${x.chapterId}"))
                         .map((e) => e.chapterId),
                   );
                 } else {
@@ -159,9 +178,9 @@ class NovelSelectChapterPage extends StatelessWidget {
                   style: Get.textTheme.titleSmall,
                 ),
                 enabled: !NovelDownloadService.instance.downloadIds.contains(
-                    "${novelId}_${chapter.volumeId}_${chapter.chapterId}"),
+                    "${widget.novelId}_${chapter.volumeId}_${chapter.chapterId}"),
                 subtitle: NovelDownloadService.instance.downloadIds.contains(
-                        "${novelId}_${chapter.volumeId}_${chapter.chapterId}")
+                        "${widget.novelId}_${chapter.volumeId}_${chapter.chapterId}")
                     ? Text("已下载".ui)
                     : null,
                 onChanged: (e) {

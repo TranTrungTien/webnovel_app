@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:zai_x/app/app_error.dart';
 import 'package:zai_x/models/novel/category_filter_model.dart';
 import 'package:zai_x/models/novel/category_model.dart';
 import 'package:zai_x/models/novel/category_novel_model.dart';
@@ -24,7 +25,8 @@ class NovelRequest {
     try {
       result = await HttpClient.instance.getJson('/novel/home',
           checkCode: true, withDefaultParameter: true);
-    } catch (_) {
+    } on AppError catch (e) {
+      if (e.code != 404) rethrow;
       result = await HttpClient.instance.getJson('/novel/recommend',
           checkCode: true, withDefaultParameter: true);
     }
@@ -279,7 +281,7 @@ class NovelRequest {
         baseUrl: "",
         withDefaultParameter: false,
         cancel: cancel,
-        timeoutRetries: 4,
+        timeoutRetries: 1,
       );
     } catch (_) {
       if (cancel?.isCancelled ?? false) rethrow;
@@ -373,6 +375,7 @@ class NovelRequest {
         if (correctedVi != null && correctedVi.trim().isNotEmpty)
           'correctedVi': correctedVi.trim(),
       },
+      needLogin: true,
       checkCode: true,
     );
     return result is Map<String, dynamic> ? result : <String, dynamic>{};

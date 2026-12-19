@@ -13,6 +13,7 @@ import 'package:zai_x/services/user_service.dart';
 import 'package:zai_x/widgets/net_image.dart';
 import 'package:zai_x/widgets/page_list_view.dart';
 import 'package:zai_x/widgets/status/app_loadding_widget.dart';
+import 'package:zai_x/widgets/novel_source_badge.dart';
 
 class NovelDiscoverPage extends StatelessWidget {
   final NovelDiscoverController controller;
@@ -179,7 +180,7 @@ class NovelDiscoverPage extends StatelessWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              "Tìm truyện, dán link 69shuba...",
+                              "搜索小说、作者或粘贴链接...".ui,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style:
@@ -471,34 +472,38 @@ class NovelDiscoverPage extends StatelessWidget {
                         ],
                       ),
                     ],
-                    if (tags.isNotEmpty) ...[
+                    if (tags.isNotEmpty ||
+                        item.metadata
+                            .any((field) => field.key == 'source_site')) ...[
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
-                        children: tags
-                            .map(
-                              (tag) => Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary
-                                      .withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  tag.i18n,
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: theme.colorScheme.primary,
-                                  ),
+                        children: [
+                          NovelSourceBadge(
+                              fields: item.metadata, compact: true),
+                          ...tags.map(
+                            (tag) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary
+                                    .withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                tag.i18n,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.colorScheme.primary,
                                 ),
                               ),
-                            )
-                            .toList(),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                     if (synopsis.isNotEmpty) ...[
@@ -591,6 +596,10 @@ class NovelDiscoverPage extends StatelessWidget {
                   height: 1.25,
                 ),
               ),
+              if (item.metadata.any((field) => field.key == 'source_site')) ...[
+                AppStyle.vGap4,
+                NovelSourceBadge(fields: item.metadata, compact: true),
+              ],
               const SizedBox(height: 3),
               Text(
                 (item.authors ?? item.types ?? '').trim(),

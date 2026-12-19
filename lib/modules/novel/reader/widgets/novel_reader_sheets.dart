@@ -303,30 +303,32 @@ class NovelReaderSheets {
         () => SimpleDialog(
           title: Text("选择字体".ui),
           children: [
-            RadioListTile<String>(
-              title: Text("系统默认".ui),
-              value: '',
+            RadioGroup<String>(
               groupValue: controller.settings.novelReaderFontPath.value,
               onChanged: (value) async {
                 Get.back();
                 await controller.settings.setNovelReaderFontPath(value ?? '');
               },
-            ),
-            ...controller.settings.novelReaderFontPaths.map(
-              (path) => RadioListTile<String>(
-                title: Text(NovelFontService.instance.getFontName(path)),
-                controlAffinity: ListTileControlAffinity.leading,
-                secondary: AppIconButton(
-                  tooltip: "删除字体".ui,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => deleteFont(controller, path),
-                ),
-                value: path,
-                groupValue: controller.settings.novelReaderFontPath.value,
-                onChanged: (value) async {
-                  Get.back();
-                  await controller.settings.setNovelReaderFontPath(value ?? '');
-                },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RadioListTile<String>(
+                    title: Text("系统默认".ui),
+                    value: '',
+                  ),
+                  ...controller.settings.novelReaderFontPaths.map(
+                    (path) => RadioListTile<String>(
+                      title: Text(NovelFontService.instance.getFontName(path)),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      secondary: AppIconButton(
+                        tooltip: "删除字体".ui,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => deleteFont(controller, path),
+                      ),
+                      value: path,
+                    ),
+                  ),
+                ],
               ),
             ),
             ListTile(

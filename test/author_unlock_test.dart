@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/modules/hitomi/author_unlock.dart';
 
 Future<void> _tapAuthor(WidgetTester tester, int times) async {
@@ -25,7 +26,10 @@ void main() {
           }),
         ),
       );
-  setUp(() => unlocks = 0);
+  setUp(() {
+    unlocks = 0;
+    AppI18n.apply(AppI18n.simplifiedChinese);
+  });
 
   testWidgets('ten taps ask for a command without revealing it',
       (tester) async {

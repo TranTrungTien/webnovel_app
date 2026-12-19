@@ -12,6 +12,7 @@ import 'package:zai_x/widgets/page_list_view.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/models/novel/metadata_field.dart';
+import 'package:zai_x/widgets/novel_source_badge.dart';
 
 class NovelRankView extends StatelessWidget {
   final NovelRankController controller;
@@ -165,10 +166,19 @@ class NovelRankView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    item.name.i18n,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.name.i18n,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      NovelSourceBadge(fields: item.metadata, compact: true),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(item.authors.i18n,
@@ -179,11 +189,13 @@ class NovelRankView extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(item.status.i18n,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
-                  if (novelMetadataSummary(item.metadata).isNotEmpty)
-                    Text(novelMetadataSummary(item.metadata),
+                  if (novelMetadataSummaryExcludingSource(item.metadata)
+                      .isNotEmpty)
+                    Text(novelMetadataSummaryExcludingSource(item.metadata),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12)),
                   Text(item.lastUpdateChapterName,
                       style: const TextStyle(color: Colors.grey, fontSize: 14)),
                   const SizedBox(height: 2),

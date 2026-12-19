@@ -13,8 +13,15 @@ import 'package:zai_x/app/i18n.dart';
 
 class NovelSubscribeView extends StatelessWidget {
   final NovelSubscribeController controller;
-  NovelSubscribeView({super.key})
-      : controller = Get.put(NovelSubscribeController());
+  NovelSubscribeView({super.key, String? controllerTag})
+      : controller = Get.put(NovelSubscribeController(), tag: controllerTag);
+
+  static bool isOngoingStatus(String? status) {
+    final normalized = (status ?? '').trim().toLowerCase();
+    return normalized.contains('连载') ||
+        normalized.contains('đang đăng') ||
+        normalized.contains('ongoing');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,8 +148,9 @@ class NovelSubscribeView extends StatelessWidget {
                     bottom: 0,
                     child: Container(
                       decoration: BoxDecoration(
-                        color:
-                            item.status == "连载中" ? Colors.blue : Colors.orange,
+                        color: isOngoingStatus(item.status)
+                            ? Colors.blue
+                            : Colors.orange,
                         borderRadius: const BorderRadius.only(
                           topRight: Radius.circular(4),
                           bottomLeft: Radius.circular(4),

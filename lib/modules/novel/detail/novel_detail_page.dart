@@ -14,14 +14,32 @@ import 'package:intl/intl.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:zai_x/app/i18n.dart';
 
-class NovelDetailPage extends StatelessWidget {
+class NovelDetailPage extends StatefulWidget {
   final int id;
-  final NovelDetailControler controller;
-  NovelDetailPage(this.id, {super.key})
-      : controller = Get.put(
-          NovelDetailControler(id),
-          tag: DateTime.now().millisecondsSinceEpoch.toString(),
-        );
+  const NovelDetailPage(this.id, {super.key});
+
+  @override
+  State<NovelDetailPage> createState() => _NovelDetailPageState();
+}
+
+class _NovelDetailPageState extends State<NovelDetailPage> {
+  late final String _tag;
+  late final NovelDetailControler controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _tag = 'novel_detail_${widget.id}_${UniqueKey()}';
+    controller = Get.put(NovelDetailControler(widget.id), tag: _tag);
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<NovelDetailControler>(tag: _tag)) {
+      Get.delete<NovelDetailControler>(tag: _tag);
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,40 +67,46 @@ class NovelDetailPage extends StatelessWidget {
               child: EasyRefresh(
                 header: paperPlaneHeader(),
                 onRefresh: controller.refreshDetail,
-                child: AppResponsive.constrainWidth(
-                  ListView(
-                    padding: AppStyle.edgeInsetsA12,
-                    children: [
-                      _buildHeader(),
-                      Obx(
-                        () => Offstage(
-                          offstage: controller.history.value == null,
-                          child: Column(
-                            children: [
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  "上次看到：${controller.history.value?.volumeName ?? ""} ${controller.history.value?.chapterName ?? ""}"
-                                      .ui,
-                                  style: Get.textTheme.titleSmall,
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    AppResponsive.constrainScrollContent(
+                      Padding(
+                        padding: AppStyle.edgeInsetsA12,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildHeader(context),
+                            Obx(
+                              () => Offstage(
+                                offstage: controller.history.value == null,
+                                child: Column(
+                                  children: [
+                                    ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: Text(
+                                        "上次看到：${controller.history.value?.volumeName ?? ""} ${controller.history.value?.chapterName ?? ""}"
+                                            .ui,
+                                        style: Get.textTheme.titleSmall,
+                                      ),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: controller.read,
+                                    ),
+                                    Divider(
+                                      color: Colors.grey.withValues(alpha: .2),
+                                      height: 1.0,
+                                    ),
+                                  ],
                                 ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () {
-                                  controller.read();
-                                },
                               ),
-                              Divider(
-                                color: Colors.grey.withValues(alpha: .2),
-                                height: 1.0,
-                              ),
-                            ],
-                          ),
+                            ),
+                            _buildChapter(),
+                          ],
                         ),
                       ),
-                      _buildChapter(),
-                    ],
-                  ),
-                  maxWidth: AppResponsive.listContentMaxWidth,
+                      maxWidth: AppResponsive.listContentMaxWidth,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -169,7 +193,7 @@ class NovelDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     final detail = controller.detail.value;
     final metadata = detail.metadata.toList();
     // Some origins expose word count only through the stable top-level field.
@@ -219,7 +243,7 @@ class NovelDetailPage extends StatelessWidget {
                   ),
                   if (compactMetadata.isNotEmpty) AppStyle.vGap8,
                   for (final field in compactMetadata)
-                    _buildMetadataField(field),
+                    _buildMetadataField(context, field),
                 ],
               ),
             ),
@@ -227,7 +251,7 @@ class NovelDetailPage extends StatelessWidget {
         ),
         for (final field in descriptions) ...[
           AppStyle.vGap12,
-          _buildDescription(field),
+          _buildDescription(context, field),
         ],
         AppStyle.vGap12,
         Divider(
@@ -238,7 +262,7 @@ class NovelDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildMetadataTags(NovelMetadataField field) {
+  Widget _buildMetadataTags(BuildContext context, NovelMetadataField field) {
     final rawTags = field.value;
     if (rawTags is! List) return const SizedBox.shrink();
     final tags = rawTags
@@ -248,7 +272,7 @@ class NovelDetailPage extends StatelessWidget {
         .toList();
     if (tags.isEmpty) return const SizedBox.shrink();
 
-    final theme = Theme.of(Get.context!);
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Wrap(
@@ -284,10 +308,10 @@ class NovelDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildMetadataField(NovelMetadataField field) {
-    final theme = Theme.of(Get.context!);
+  Widget _buildMetadataField(BuildContext context, NovelMetadataField field) {
+    final theme = Theme.of(context);
     final label = field.label.ui;
-    if (field.type == 'tags') return _buildMetadataTags(field);
+    if (field.type == 'tags') return _buildMetadataTags(context, field);
     final value = _formatMetadataValue(field);
     if (value.isEmpty) return const SizedBox.shrink();
     final valueWidget = Text(
@@ -345,7 +369,7 @@ class NovelDetailPage extends StatelessWidget {
     return raw.toString();
   }
 
-  Widget _buildDescription(NovelMetadataField field) {
+  Widget _buildDescription(BuildContext context, NovelMetadataField field) {
     return Obx(() {
       final text = field.value?.toString().trim() ?? '';
       if (text.isEmpty) return const SizedBox.shrink();
@@ -359,7 +383,7 @@ class NovelDetailPage extends StatelessWidget {
               field.label.ui,
               style: TextStyle(
                 fontSize: 12,
-                color: Theme.of(Get.context!).hintColor,
+                color: Theme.of(context).hintColor,
                 fontWeight: FontWeight.w600,
               ),
             ),

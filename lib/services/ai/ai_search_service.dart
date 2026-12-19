@@ -178,11 +178,11 @@ class AppAiSearchBackend implements AiSearchBackend {
           ),
       ];
     }
-    // 小说分类接口的页码其实从 1 开始（传 0 与 1 会拿到同一页）
+    // `/app/v1/novel/filter/list` with `tagId` uses 0-based pagination on webnovel-server.
     final list = await _novel.categoryNovel(
       cateId: tag?.id ?? 0,
       sort: plan.preferNew ? 1 : 0,
-      page: page + 1,
+      page: page,
     );
     return [
       for (final e in list)

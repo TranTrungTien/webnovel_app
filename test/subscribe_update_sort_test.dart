@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/app/utils.dart';
 import 'package:zai_x/models/user/subscribe_comic_model.dart';
 
@@ -35,6 +36,8 @@ Map<String, dynamic> _item({
     };
 
 void main() {
+  setUp(() => AppI18n.apply(AppI18n.simplifiedChinese));
+
   test('订阅列表会读到 last_updatetime', () {
     var item = UserSubscribeComicItemModel.fromJson(
       _item(id: 1, title: 'A', chapterId: 190463, updateTime: 1788507226),

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/modules/hitomi/hitomi_page.dart';
 import 'package:zai_x/modules/hitomi/hitomi_source.dart';
 import 'package:zai_x/modules/hitomi/hitomi_library.dart';
@@ -18,6 +19,8 @@ class _Source extends HitomiSource {
 }
 
 void main() {
+  setUp(() => AppI18n.apply(AppI18n.simplifiedChinese));
+
   testWidgets('independent shelf, history and hide action fit phone and tablet',
       (tester) async {
     late Directory dir;

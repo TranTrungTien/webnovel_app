@@ -15,6 +15,7 @@ import 'package:zai_x/services/user_service.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
+import 'package:share_plus/share_plus.dart';
 
 class NovelDetailControler extends BaseController {
   final int novelId;
@@ -218,9 +219,15 @@ class NovelDetailControler extends BaseController {
 
   ///  分享
   void share() {
-    Utils.share(
-      "http://q.idmzj.com/$novelId/index.shtml",
-      content: detail.value.name,
+    final title = detail.value.name.trim();
+    if (title.isEmpty) return;
+    final author = detail.value.authors.trim();
+    final shareText = author.isNotEmpty ? '$title - $author' : title;
+    SharePlus.instance.share(
+      ShareParams(
+        text: shareText,
+        sharePositionOrigin: Utils.sharePositionOrigin(),
+      ),
     );
   }
 

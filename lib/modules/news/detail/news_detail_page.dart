@@ -135,48 +135,57 @@ class NewsDetailPage extends StatelessWidget {
 
   Widget buildHtml() {
     return Obx(
-      () => AppResponsive.constrainWidth(
-        ListView(
-          padding: AppStyle.edgeInsetsA12,
-          children: [
-            Text(
-              controller.title.i18n,
-              style: Get.textTheme.titleLarge,
-            ),
-            AppStyle.vGap4,
-            Text(
-              "${controller.author.value}    ${controller.src.value}    ${controller.time.value}"
-                  .i18n,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            AppStyle.vGap12,
-            HtmlWidget(
-              controller.htmlContent.value.i18n,
-              textStyle: TextStyle(
-                fontSize: controller.settings.newsFontSize.value.toDouble(),
-              ),
-              customWidgetBuilder: (e) {
-                if (e.localName == "img") {
-                  var imgSrc = e.attributes["src"];
-                  imgSrc ??= e.attributes["data-original"];
-                  return GestureDetector(
-                    child: NetImage(
-                      imgSrc!,
-                      borderRadius: 4,
+      () => ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          AppResponsive.constrainScrollContent(
+            Padding(
+              padding: AppStyle.edgeInsetsA12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    controller.title.i18n,
+                    style: Get.textTheme.titleLarge,
+                  ),
+                  AppStyle.vGap4,
+                  Text(
+                    "${controller.author.value}    ${controller.src.value}    ${controller.time.value}"
+                        .i18n,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  AppStyle.vGap12,
+                  HtmlWidget(
+                    controller.htmlContent.value.i18n,
+                    textStyle: TextStyle(
+                      fontSize:
+                          controller.settings.newsFontSize.value.toDouble(),
                     ),
-                    onTap: () {
-                      controller.showImageView(imgSrc ?? "");
-                    },
-                  );
-                }
+                    customWidgetBuilder: (e) {
+                      if (e.localName == "img") {
+                        var imgSrc = e.attributes["src"];
+                        imgSrc ??= e.attributes["data-original"];
+                        return GestureDetector(
+                          child: NetImage(
+                            imgSrc!,
+                            borderRadius: 4,
+                          ),
+                          onTap: () {
+                            controller.showImageView(imgSrc ?? "");
+                          },
+                        );
+                      }
 
-                return null;
-              },
-              onTapUrl: controller.onTapUrl,
+                      return null;
+                    },
+                    onTapUrl: controller.onTapUrl,
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-        maxWidth: 900,
+            maxWidth: 900,
+          ),
+        ],
       ),
     );
   }

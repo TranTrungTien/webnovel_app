@@ -64,16 +64,24 @@ class ComicDetailPage extends StatelessWidget {
               child: EasyRefresh(
                 header: paperPlaneHeader(),
                 onRefresh: controller.refreshDetail,
-                child: AppResponsive.constrainWidth(
-                  ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    children: [
-                      _buildHeader(),
-                      _buildResume(context),
-                      _buildChapter(),
-                    ],
-                  ),
-                  maxWidth: AppResponsive.listContentMaxWidth,
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    AppResponsive.constrainScrollContent(
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildHeader(),
+                            _buildResume(context),
+                            _buildChapter(),
+                          ],
+                        ),
+                      ),
+                      maxWidth: AppResponsive.listContentMaxWidth,
+                    ),
+                  ],
                 ),
               ),
             ),

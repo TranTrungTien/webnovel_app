@@ -81,6 +81,24 @@ class NovelRecommendView extends StatelessWidget {
             );
           }
 
+          if (item.layout == 'three_column_grid.v1') {
+            return buildCard(
+              context,
+              title: item.title,
+              action: more == null ? null : buildShowMore(onTap: more),
+              child: buildThreeColumnGridView(item.data),
+            );
+          }
+
+          if (item.layout != null && item.layout!.isNotEmpty) {
+            return buildCard(
+              context,
+              title: item.title,
+              action: more == null ? null : buildShowMore(onTap: more),
+              child: buildVerticalListView(item.data),
+            );
+          }
+
           // Tier 1: Hero Banner + Tier 2: Quick Action Pills
           if (item.layout == null && item.categoryId == 57) {
             return Column(
@@ -146,32 +164,32 @@ class NovelRecommendView extends StatelessWidget {
                 ))
             .toList()
         : <({IconData icon, String label, VoidCallback onTap})>[
-      (
-        icon: Icons.auto_awesome_rounded,
-        label: "Huyền huyễn",
-        onTap: () => controller.toSearch(keyword: "Huyền huyễn"),
-      ),
-      (
-        icon: Icons.local_fire_department_rounded,
-        label: "Tiên hiệp",
-        onTap: () => controller.toSearch(keyword: "Tiên hiệp"),
-      ),
-      (
-        icon: Icons.location_city_rounded,
-        label: "Đô thị",
-        onTap: () => controller.toSearch(keyword: "Đô thị"),
-      ),
-      (
-        icon: Icons.rocket_launch_rounded,
-        label: "Khoa huyễn",
-        onTap: () => controller.toSearch(keyword: "Khoa huyễn"),
-      ),
-      (
-        icon: Icons.theater_comedy_rounded,
-        label: "Đồng nhân",
-        onTap: () => controller.toSearch(keyword: "Đồng nhân"),
-      ),
-        ];
+            (
+              icon: Icons.auto_awesome_rounded,
+              label: "Huyền huyễn",
+              onTap: () => controller.toSearch(keyword: "Huyền huyễn"),
+            ),
+            (
+              icon: Icons.local_fire_department_rounded,
+              label: "Tiên hiệp",
+              onTap: () => controller.toSearch(keyword: "Tiên hiệp"),
+            ),
+            (
+              icon: Icons.location_city_rounded,
+              label: "Đô thị",
+              onTap: () => controller.toSearch(keyword: "Đô thị"),
+            ),
+            (
+              icon: Icons.rocket_launch_rounded,
+              label: "Khoa huyễn",
+              onTap: () => controller.toSearch(keyword: "Khoa huyễn"),
+            ),
+            (
+              icon: Icons.theater_comedy_rounded,
+              label: "Đồng nhân",
+              onTap: () => controller.toSearch(keyword: "Đồng nhân"),
+            ),
+          ];
 
     if (pills.isEmpty) return const SizedBox.shrink();
 
@@ -393,8 +411,10 @@ class NovelRecommendView extends StatelessWidget {
               borderRadius: AppStyle.radius4,
               child: NetImage(item.cover, width: 48, height: 64),
             ),
-            title: Text(item.title.i18n, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(item.subTitle ?? item.status ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+            title: Text(item.title.i18n,
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(item.subTitle ?? item.status ?? '',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
             onTap: () => controller.openDetail(item),
           ),
       ],

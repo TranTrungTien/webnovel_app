@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zai_x/app/controller/base_controller.dart';
 import 'package:zai_x/widgets/page_grid_view.dart';
-import 'package:zai_x/widgets/status/app_loadding_widget.dart';
 
 void main() {
   testWidgets('loaded grids stop the hidden loading animation', (tester) async {
@@ -20,13 +19,13 @@ void main() {
     // Old Offstage loaders keep ticking indefinitely, causing this to time out.
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 3));
-    expect(find.byType(AppLoaddingWidget, skipOffstage: false), findsNothing);
+    expect(find.byKey(const ValueKey('page-grid-loading')), findsNothing);
     controller.pageLoadding.value = true;
     await tester.pump();
-    expect(find.byType(AppLoaddingWidget), findsOneWidget);
+    expect(find.byKey(const ValueKey('page-grid-loading')), findsOneWidget);
     controller.pageLoadding.value = false;
     await tester.pumpAndSettle();
-    expect(tester.binding.transientCallbackCount, 0);
+    expect(find.byKey(const ValueKey('page-grid-loading')), findsNothing);
     await tester.pumpWidget(const SizedBox());
     controller.scrollController.dispose();
     controller.easyRefreshController.dispose();

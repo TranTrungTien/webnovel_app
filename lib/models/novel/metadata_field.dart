@@ -56,3 +56,21 @@ String novelMetadataSummary(List<NovelMetadataField> fields) {
   }
   return values.join(' · ');
 }
+
+/// Extracts the origin badge (`source_site`) if supplied by the backend.
+String? novelSourceSite(List<NovelMetadataField> fields) {
+  for (final field in fields) {
+    if (field.key == 'source_site') {
+      final raw = field.value?.toString().trim() ?? '';
+      if (raw.isNotEmpty) return raw;
+    }
+  }
+  return null;
+}
+
+/// Summary text excluding `source_site` when a dedicated badge is rendered.
+String novelMetadataSummaryExcludingSource(List<NovelMetadataField> fields) {
+  return novelMetadataSummary(
+    fields.where((field) => field.key != 'source_site').toList(),
+  );
+}

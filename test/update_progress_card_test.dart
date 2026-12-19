@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/app_style.dart';
+import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/services/app_update_service.dart';
 
 double _contrast(Color a, Color b) {
@@ -20,6 +21,7 @@ void main() {
   }.entries) {
     testWidgets('update progress title stays readable in ${entry.key} theme',
         (tester) async {
+      AppI18n.apply(AppI18n.simplifiedChinese);
       await tester.pumpWidget(GetMaterialApp(
         theme: entry.value,
         home: const Material(

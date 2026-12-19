@@ -41,6 +41,64 @@ class HttpClient {
     }
   }
 
+  /// Maps non-2xx responses while preserving backend auth, rate-limit, and
+  /// plain-text error details.
+  static AppError errorFromBadResponse(
+    int statusCode,
+    dynamic rawData, {
+    void Function()? onUnauthorized,
+  }) {
+    Map<String, dynamic>? jsonMap;
+    String? plainText;
+
+    if (rawData is Map) {
+      jsonMap = Map<String, dynamic>.from(rawData);
+    } else if (rawData is String) {
+      final trimmed = rawData.trim();
+      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try {
+          final decoded = jsonDecode(trimmed);
+          if (decoded is Map) jsonMap = Map<String, dynamic>.from(decoded);
+        } catch (_) {
+          plainText = trimmed;
+        }
+      } else if (trimmed.isNotEmpty) {
+        plainText = trimmed;
+      }
+    }
+
+    final errno = int.tryParse('${jsonMap?['errno'] ?? 0}') ?? 0;
+    final errmsg = jsonMap?['errmsg']?.toString().trim() ?? '';
+
+    if (statusCode == 401 || errno == 99) {
+      onUnauthorized?.call();
+      return AppError(
+        errmsg.isNotEmpty ? errmsg : '登录已过期，请重新登录'.ui,
+        code: errno == 99 ? 99 : 401,
+      );
+    }
+
+    if (statusCode == 429) {
+      final retryAfter =
+          int.tryParse('${jsonMap?['retry_after_seconds'] ?? ''}');
+      final message = retryAfter != null && retryAfter > 0
+          ? 'Thao tác quá nhanh, vui lòng thử lại sau ${retryAfter}s'
+          : 'Thao tác quá nhanh, vui lòng thử lại sau ít phút';
+      return AppError(message, code: 429);
+    }
+
+    if (statusCode == 503 && plainText != null) {
+      return AppError(plainText, code: 503);
+    }
+
+    if (errmsg.isNotEmpty) {
+      return AppError(errmsg, code: errno != 0 ? errno : statusCode);
+    }
+
+    return AppError('请求失败：${statusCode > 0 ? statusCode : -1}'.ui,
+        code: statusCode);
+  }
+
   /// Get请求
   Future<dynamic> get(
     String path, {
@@ -101,7 +159,12 @@ class HttpClient {
           continue;
         }
         if (e.type == DioExceptionType.badResponse) {
-          return throw AppError("请求失败：${e.response?.statusCode ?? -1}".ui);
+          throw errorFromBadResponse(
+            e.response?.statusCode ?? -1,
+            e.response?.data,
+            onUnauthorized: () =>
+                unawaited(UserService.instance.onLoginRequired()),
+          );
         }
         throw AppError("请求失败,请检查网络".ui);
       }
@@ -250,7 +313,12 @@ class HttpClient {
         rethrow;
       }
       if (e.type == DioExceptionType.badResponse) {
-        return throw AppError("请求失败:状态码：${e.response?.statusCode ?? -1}".ui);
+        throw errorFromBadResponse(
+          e.response?.statusCode ?? -1,
+          e.response?.data,
+          onUnauthorized: () =>
+              unawaited(UserService.instance.onLoginRequired()),
+        );
       }
       throw AppError("请求失败,请检查网络".ui);
     }

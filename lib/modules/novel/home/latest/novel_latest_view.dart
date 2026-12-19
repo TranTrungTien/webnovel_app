@@ -12,6 +12,7 @@ import 'package:zai_x/widgets/page_list_view.dart';
 import 'package:get/get.dart';
 import 'package:zai_x/app/i18n.dart';
 import 'package:zai_x/models/novel/metadata_field.dart';
+import 'package:zai_x/widgets/novel_source_badge.dart';
 
 class NovelLatestView extends StatelessWidget {
   final NovelLatestController controller;
@@ -60,14 +61,24 @@ class NovelLatestView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    item.title.i18n,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.title.i18n,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      NovelSourceBadge(fields: item.metadata, compact: true),
+                    ],
                   ),
-                  if (novelMetadataSummary(item.metadata).isNotEmpty)
+                  if (novelMetadataSummaryExcludingSource(item.metadata)
+                      .isNotEmpty)
                     Text(
-                      novelMetadataSummary(item.metadata),
+                      novelMetadataSummaryExcludingSource(item.metadata),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.grey, fontSize: 12),

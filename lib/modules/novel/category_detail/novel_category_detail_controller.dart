@@ -12,6 +12,7 @@ class NovelCategoryDetailController
   NovelCategoryDetailController(this.id);
   final NovelRequest request = NovelRequest();
   RxList<NovelCategoryFilterModel> filters = RxList<NovelCategoryFilterModel>();
+  NovelCategoryFilterModel? _genreFilter;
 
   @override
   void onInit() {
@@ -35,7 +36,9 @@ class NovelCategoryDetailController
 
   void loadFilter() async {
     try {
-      filters.value = await request.categoryFilter();
+      final genreGroups = await request.categoryFilter();
+      _genreFilter = genreGroups.isNotEmpty ? genreGroups.first : null;
+      filters.value = genreGroups;
       for (var item in filters) {
         var tag = item.items.firstWhereOrNull((x) => x.tagId == id);
         if (tag != null) {
@@ -58,7 +61,7 @@ class NovelCategoryDetailController
           title: "状态".ui,
           items: [
             NovelCategoryFilterItemModel(tagId: 0, tagName: "全部".ui),
-            NovelCategoryFilterItemModel(tagId: 1, tagName: "连载中"),
+            NovelCategoryFilterItemModel(tagId: 1, tagName: "连载中".ui),
             NovelCategoryFilterItemModel(tagId: 2, tagName: "已完结".ui),
           ],
         ),
@@ -75,9 +78,7 @@ class NovelCategoryDetailController
     } else {
       var sort = filters.first.selectId.value;
       var status = filters[1].selectId.value;
-      var cateId =
-          filters.firstWhereOrNull((x) => x.title == "题材".ui)?.selectId.value ??
-              0;
+      var cateId = _genreFilter?.selectId.value ?? 0;
 
       return await request.categoryNovel(
           cateId: cateId, status: status, sort: sort, page: page - 1);

@@ -15,7 +15,7 @@ class NetImage extends StatefulWidget {
   final bool progress;
   final bool thumbnail;
   final VoidCallback? onLoaded;
-  final Map<String, String> headers;
+  final Map<String, String>? headers;
   const NetImage(this.picUrl,
       {this.width,
       this.height,
@@ -24,8 +24,64 @@ class NetImage extends StatefulWidget {
       this.progress = false,
       this.thumbnail = false,
       this.onLoaded,
-      this.headers = const {'Referer': 'http://www.zaimanhua.com/'},
+      this.headers,
       super.key});
+
+  static const List<String> _dmzjHosts = [
+    'zaimanhua.com',
+    'dmzj.com',
+    'idmzj.com',
+    'muwai.com',
+  ];
+
+  static bool _isHostInList(String host, List<String> allowed) {
+    final lower = host.toLowerCase();
+    return allowed.any(
+      (domain) => lower == domain || lower.endsWith('.$domain'),
+    );
+  }
+
+  /// Attach the legacy DMZJ Referer only to DMZJ and zaimanhua images.
+  static Map<String, String>? resolveHeaders(
+    String url,
+    Map<String, String>? customHeaders,
+  ) {
+    if (customHeaders != null) return customHeaders;
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.host.isEmpty) return null;
+    if (_isHostInList(uri.host, _dmzjHosts)) {
+      return const {'Referer': 'http://www.zaimanhua.com/'};
+    }
+    return null;
+  }
+
+  /// Build a source-neutral proxy fallback and leave host allowlisting to BE.
+  static String? buildProxyFallbackUrl(
+    String url, {
+    String serverOrigin = Api.SERVER_ORIGIN,
+  }) {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
+      return null;
+    }
+
+    final serverUri = Uri.tryParse(serverOrigin);
+    if (serverUri != null &&
+        uri.scheme.toLowerCase() == serverUri.scheme.toLowerCase() &&
+        uri.host.toLowerCase() == serverUri.host.toLowerCase() &&
+        uri.port == serverUri.port) {
+      return null;
+    }
+    if (_isHostInList(uri.host, [..._dmzjHosts, 'placehold.co'])) {
+      return null;
+    }
+
+    return Uri.parse(serverOrigin)
+        .resolve('/api/proxy/image')
+        .replace(queryParameters: {'url': url}).toString();
+  }
 
   @override
   State<NetImage> createState() => _NetImageState();
@@ -105,7 +161,8 @@ class _NetImageState extends State<NetImage>
           shape: BoxShape.rectangle,
           handleLoadingProgress: widget.progress,
           borderRadius: BorderRadius.circular(widget.borderRadius),
-          headers: kIsWeb ? null : widget.headers,
+          headers:
+              kIsWeb ? null : NetImage.resolveHeaders(picUrl, widget.headers),
           loadStateChanged: (e) {
             if (e.extendedImageLoadState == LoadState.loading) {
               animationController.reset();
@@ -171,28 +228,7 @@ class _NetImageState extends State<NetImage>
         ),
       );
 
-  String? _proxyImageUrl(String url) {
-    final uri = Uri.tryParse(url);
-    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
-      return null;
-    }
-
-    final host = uri.host.toLowerCase();
-    const proxyHosts = [
-      '69shuba.com',
-      '69shuba.cx',
-      '69shuba.pro',
-      'cdn.cdnshu.com',
-    ];
-    final shouldProxy = proxyHosts.any(
-      (allowed) => host == allowed || host.endsWith('.$allowed'),
-    );
-    if (!shouldProxy) return null;
-
-    return Uri.parse(Api.SERVER_ORIGIN)
-        .resolve('/api/proxy/image')
-        .replace(queryParameters: {'url': url}).toString();
-  }
+  String? _proxyImageUrl(String url) => NetImage.buildProxyFallbackUrl(url);
 
   Widget _buildFailedImage() => Container(
         decoration: BoxDecoration(

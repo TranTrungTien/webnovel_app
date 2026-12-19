@@ -14,6 +14,7 @@ import 'package:zai_x/app/log.dart';
 import 'package:zai_x/modules/novel/reader/novel_horizontal_reader.dart';
 
 import 'package:zai_x/modules/novel/reader/novel_reader_controller.dart';
+import 'package:zai_x/services/user_service.dart';
 import 'package:zai_x/widgets/custom_header.dart';
 import 'package:zai_x/widgets/local_image.dart';
 import 'package:zai_x/widgets/net_image.dart';
@@ -73,48 +74,49 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                     ),
                   ),
                 ),
-                Positioned.fill(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 1,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          onTap: () {
-                            controller.leftHandMode
-                                ? controller.nextPage()
-                                : controller.forwardPage();
-                          },
-                          child: Container(
-                            width: double.infinity,
-                            height: double.infinity,
-                            color: Colors.transparent,
+                if (controller.direction.value != ReaderDirection.kUpToDown)
+                  Positioned.fill(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 1,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onTap: () {
+                              controller.leftHandMode
+                                  ? controller.nextPage()
+                                  : controller.forwardPage();
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              height: double.infinity,
+                              color: Colors.transparent,
+                            ),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        flex: 8,
-                        child: Container(),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          onTap: () {
-                            controller.leftHandMode
-                                ? controller.forwardPage()
-                                : controller.nextPage();
-                          },
-                          child: Container(
-                            width: double.infinity,
-                            height: double.infinity,
-                            color: Colors.transparent,
+                        Expanded(
+                          flex: 8,
+                          child: Container(),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onTap: () {
+                              controller.leftHandMode
+                                  ? controller.forwardPage()
+                                  : controller.nextPage();
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              height: double.infinity,
+                              color: Colors.transparent,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
                 Obx(
                   () => Visibility(
                     visible: controller.pageLoadding.value,
@@ -164,8 +166,11 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                           AppStyle.hGap12,
                           Expanded(
                             child: Text(
-                              controller.chapters[controller.chapterIndex.value]
-                                  .chapterName,
+                              controller.chapterTitle.value.isNotEmpty
+                                  ? controller.chapterTitle.value
+                                  : controller
+                                      .chapters[controller.chapterIndex.value]
+                                      .chapterName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -216,6 +221,15 @@ class NovelReaderPage extends GetView<NovelReaderController> {
                                       icon: const Icon(Remix.file_list_line),
                                     ),
                                   ),
+                                  if (controller.direction.value !=
+                                      ReaderDirection.kUpToDown)
+                                    Expanded(
+                                      child: AppIconButton(
+                                        onPressed: _showParagraphPickerSheet,
+                                        icon: const Icon(Remix.edit_2_line),
+                                        tooltip: "Hiệu đính bản dịch",
+                                      ),
+                                    ),
                                   Expanded(
                                     child: AppIconButton(
                                       onPressed: controller.showSettings,
@@ -328,6 +342,7 @@ class NovelReaderPage extends GetView<NovelReaderController> {
       },
       child: NovelHorizontalReader(
         controller.content.value,
+        chapterId: controller.chapter.chapterId,
         controller: controller.pageController,
         reverse: controller.direction.value == ReaderDirection.kRightToLeft,
         style: TextStyle(
@@ -789,7 +804,86 @@ class NovelReaderPage extends GetView<NovelReaderController> {
     );
   }
 
-  void _showParagraphFeedbackSheet(NovelParagraphItem para) {
+  void _showParagraphPickerSheet() {
+    if (controller.paragraphs.isEmpty) {
+      SmartDialog.showToast("Chưa có đoạn văn để hiệu đính");
+      return;
+    }
+    controller.setShowControls();
+    Get.bottomSheet(
+      SafeArea(
+        child: Container(
+          height: Get.height * 0.65,
+          decoration: BoxDecoration(
+            color: AppStyle.darkTheme.scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          ),
+          child: Theme(
+            data: AppStyle.darkTheme,
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text(
+                    "Chọn đoạn để hiệu đính (${controller.paragraphs.length})",
+                  ),
+                  trailing: AppIconButton(
+                    onPressed: () => Get.back(),
+                    icon: const Icon(Icons.close),
+                  ),
+                  contentPadding: AppStyle.edgeInsetsL12,
+                ),
+                Divider(height: 1, color: Colors.grey.withValues(alpha: .2)),
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: controller.paragraphs.length,
+                    separatorBuilder: (_, __) => Divider(
+                      height: 1,
+                      color: Colors.grey.withValues(alpha: .15),
+                    ),
+                    itemBuilder: (_, idx) {
+                      final para = controller.paragraphs[idx];
+                      return ListTile(
+                        leading: Text(
+                          "#${para.seqIndex}",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        title: Text(
+                          para.textVi,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: para.isHumanLocked
+                            ? const Icon(
+                                Icons.lock_outline,
+                                size: 16,
+                                color: Colors.blueAccent,
+                              )
+                            : null,
+                        onTap: () {
+                          Get.back();
+                          _showParagraphFeedbackSheet(para);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      isScrollControlled: true,
+    );
+  }
+
+  Future<void> _showParagraphFeedbackSheet(NovelParagraphItem para) async {
+    if (!UserService.instance.logined.value) {
+      final loggedIn = await UserService.instance.login();
+      if (!loggedIn) return;
+    }
     final textController = TextEditingController(text: para.textVi);
     String selectedIssue = 'WRONG_PRONOUN';
     bool submitting = false;

@@ -8,7 +8,7 @@ import 'package:zai_x/app/i18n.dart';
 class CommentPage extends StatelessWidget {
   final int objId;
   final int type;
-  CommentPage({required this.objId, required this.type, super.key});
+  const CommentPage({required this.objId, required this.type, super.key});
 
   @override
   Widget build(BuildContext context) {
